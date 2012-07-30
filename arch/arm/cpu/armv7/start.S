@@ -124,7 +124,7 @@ IRQ_STACK_START_IN:
  */
 
 reset:
-	bl	save_boot_params
+	bl	lowlevel_init
 	/*
 	 * set the cpu to SVC32 mode
 	 */
