@@ -21,10 +21,8 @@ include $(TOPDIR)/config.mk
 
 LIB	= $(obj)lib$(BOARD).o
 
-SOBJS	:= lowlevel_init.o
-
 ifndef CONFIG_SPL_BUILD
-COBJS	+= atlas6cb.o
+#COBJS	+= $(BOARD).o
 endif
 
 SRCS	:= $(COBJS:.o=.c) $(SOBJS:.o=.S)

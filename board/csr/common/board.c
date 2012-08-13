@@ -37,7 +37,7 @@ int dram_init (void)
 
 int board_init (void)
 {
-	gd->bd->bi_arch_number = MACH_TYPE_ATLAS6_EVB;
+	gd->bd->bi_arch_number = CONFIG_MACH_TYPE;
 
 	gd->bd->bi_boot_params = CONFIG_SYS_BOOT_PARAM_ADDR;
 

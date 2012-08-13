@@ -30,7 +30,7 @@ SECTIONS
 	{
 		__image_copy_start = .;
 		arch/arm/cpu/armv7/start.o (.text)
-		board/csr/atlas6cb/libatlas6cb.o (.text)
+		board/csr/common/libcsr.o (.text)
 		*(.text)
 	}
 
