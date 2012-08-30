@@ -20,7 +20,11 @@
 #ifndef __SIRF_USB_H
 #define __SIRF_USB_H
 
+#ifdef CONFIG_ARCH_MARCO
+#define USB_REG_BASE(idx)		(0xCE000000 + (idx) * 0x10000)
+#else
 #define USB_REG_BASE(idx)		(0xb8000000 + (idx) * 0x10000)
+#endif
 
 #define HCCR_OFFSET			0x0100
 #define HCOR_OFFSET			0x0140

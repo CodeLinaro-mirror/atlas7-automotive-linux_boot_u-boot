@@ -20,7 +20,11 @@
 #ifndef __SIRF_UART_H_
 #define __SIRF_UART_H_
 
+#ifdef CONFIG_ARCH_MARCO
+#define UART1_MODULE_BASE			0xCC060000
+#else
 #define UART1_MODULE_BASE			0xB0060000
+#endif
 #define UART_REG(offset)			(UART1_MODULE_BASE + (offset))
 
 #define UART1_LINE_CTRL				UART_REG(0x0040)

@@ -20,7 +20,11 @@
 #ifndef __SIRF_EFUSE_H
 #define __SIRF_EFUSE_H
 
+#ifdef CONFIG_ARCH_MARCO
+#define EFUSE_BASE		0xCC140000
+#else
 #define EFUSE_BASE		0xb0140000
+#endif
 #define EFUSE0_OUT0		(EFUSE_BASE + 0x0000)
 #define EFUSE0_OUT1		(EFUSE_BASE + 0x0004)
 

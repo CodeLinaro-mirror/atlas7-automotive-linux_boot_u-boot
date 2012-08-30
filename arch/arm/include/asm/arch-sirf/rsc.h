@@ -19,10 +19,20 @@
 #ifndef __SIRF_RSC_H_
 #define __SIRF_RSC_H_
 
+#ifdef CONFIG_ARCH_MARCO
+#define RSC_BASE				0xC3010000
+#define RSC_USB_UART_SHARE_SET			(RSC_BASE + 0x0000)
+#define RSC_USB_UART_SHARE_CLR			(RSC_BASE + 0x0004)
+#define RSC_PIN_MUX_SET				(RSC_BASE + 0x0008)
+#define RSC_PIN_MUX_CLR				(RSC_BASE + 0x000C)
+#define RSC_USB_CTRL_SET			(RSC_BASE + 0x0010)
+#define RSC_USB_CTRL_CLR			(RSC_BASE + 0x0014)
+#else
 #define RSC_BASE				0x88020000
 #define RSC_USB_UART_SHARE			(RSC_BASE + 0x0000)
 #define RSC_PIN_MUX				(RSC_BASE + 0x0004)
 #define RSC_USBPHY_PLL_CTRL			(RSC_BASE + 0x0008)
+#endif
 
 #define USBONLY					(1 << 0)
 #define USBUART_SHARE_EN			(1 << 1)

@@ -20,7 +20,11 @@
 #ifndef __SIRF_CLK_H
 #define __SIRF_CLK_H
 
+#ifdef CONFIG_ARCH_MARCO
+#define CLK_CTRL_BASE				0xC3000000
+#else
 #define CLK_CTRL_BASE				0x88000000
+#endif
 #define CLKC_CLK_EN0				(CLK_CTRL_BASE + 0x0000)
 #define CLKC_CLK_EN1				(CLK_CTRL_BASE + 0x0004)
 

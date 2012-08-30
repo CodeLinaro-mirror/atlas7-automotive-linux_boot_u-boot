@@ -28,6 +28,15 @@ DECLARE_GLOBAL_DATA_PTR;
 
 int timer_init(void)
 {
+#ifdef CONFIG_ARCH_MARCO
+	u32 timer_div;
+	timer_div = CONFIG_IO_CLK_FREQ / CONFIG_CLOCK_TICK_RATE / 2 - 1;
+	writel((timer_div << 16) | readl(TIMER_64COUNTER_CTRL), TIMER_64COUNTER_CTRL);
+	writel(0, TIMER_64COUNTER_LOAD_LO);
+	writel(0, TIMER_64COUNTER_LOAD_HI);
+	writel(readl(TIMER_64COUNTER_CTRL) | 0x2, TIMER_64COUNTER_CTRL);
+	writel(readl(TIMER_64COUNTER_CTRL) & ~0x2, TIMER_64COUNTER_CTRL);
+#endif
 	gd->lastinc = 0;
 	gd->tbl = 0;
 
@@ -48,12 +57,22 @@ void __udelay(unsigned long usec)
 	unsigned long tmo = SIRF_USEC_TO_REGV(usec);
 	unsigned long now, last;
 
+#ifdef CONFIG_ARCH_MARCO
+	writel(readl(TIMER_64COUNTER_CTRL) | 0x1, TIMER_64COUNTER_CTRL);
+	last = readl(TIMER_64COUNTER_RLATCHED_LO);
+#else
 	writel(0x1, TIMER_LATCH);
 	last = readl(TIMER_LATCHED_LO);
+#endif
 
-	while (tmo > 0) {
+	while ((long)tmo > 0) {
+#ifdef CONFIG_ARCH_MARCO
+		writel(readl(TIMER_64COUNTER_CTRL) | 0x1, TIMER_64COUNTER_CTRL);
+		now = readl(TIMER_64COUNTER_RLATCHED_LO);
+#else
 		writel(0x1, TIMER_LATCH);
 		now = readl(TIMER_LATCHED_LO);
+#endif
 		tmo -= now - last;
 		last = now;
 	}
@@ -63,8 +82,13 @@ unsigned long get_timer_masked(void)
 {
 	unsigned long now;
 
+#ifdef CONFIG_ARCH_MARCO
+	writel(readl(TIMER_64COUNTER_CTRL) | 0x1, TIMER_64COUNTER_CTRL);
+	now = readl(TIMER_64COUNTER_RLATCHED_LO);
+#else
 	writel(0x1, TIMER_LATCH);
 	now = readl(TIMER_LATCHED_LO);
+#endif
 
 	now = SIRF_REGV_TO_MS(now);
 	gd->tbl += now - gd->lastinc;

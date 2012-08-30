@@ -50,7 +50,11 @@ static void sirf_gpio_output(int group, int index, int value)
 
 static void usbcd_pad_share(int action)
 {
+#ifdef CONFIG_ARCH_MARCO
+	if (!get_bit(RSC_USB_UART_SHARE_SET, USBUART_SHARE_EN))
+#else
 	if (!get_bit(RSC_USB_UART_SHARE, USBUART_SHARE_EN))
+#endif
 		action = 0;
 
 	if (action) {
@@ -60,10 +64,18 @@ static void usbcd_pad_share(int action)
 	} else {
 		/* switch to USB mode */
 		debug("%s: switching to USB mode.\n", __func__);
+#ifdef CONFIG_ARCH_MARCO
+		setbits_le32(RSC_USB_UART_SHARE_CLR, USBUART_SHARE_EN);
+#else
 		clrbits_le32(RSC_USB_UART_SHARE, USBUART_SHARE_EN);
+#endif
 		setbits_le32(USB_REG(USBPHY_PROGRAM), USBPHY_DRVVBUS);
 		udelay(100);
+#ifdef CONFIG_ARCH_MARCO
+		setbits_le32(RSC_USB_UART_SHARE_SET, USB1_MODE_SEL);
+#else
 		setbits_le32(RSC_USB_UART_SHARE, USB1_MODE_SEL);
+#endif
 		udelay(100);
 		clrbits_le32(USB_REG(USBPHY_PROGRAM), USBPHY_POR);
 	}
@@ -133,12 +145,28 @@ static void sirf_usbcd_init(void)
 	usbcd_db.hccr		= usbcd_db.regbase + HCCR_OFFSET;
 	usbcd_db.hcor		= usbcd_db.regbase + HCOR_OFFSET;
 
+#ifdef CONFIG_ARCH_MARCO
+	setbits_le32(RESET_SR0_SET, USB1_RESET);
+#else
 	setbits_le32(RESET_SR0, USB1_RESET);
+#endif
 	udelay(500);
+#ifdef CONFIG_ARCH_MARCO
+	setbits_le32(RESET_SR0_CLR, USB1_RESET);
+#else
 	clrbits_le32(RESET_SR0, USB1_RESET);
+#endif
 
+#ifdef CONFIG_ARCH_MARCO
+	setbits_le32(RSC_USB_CTRL_CLR, USBPHY_PLL_POWERDOWN);
+#else
 	clrbits_le32(RSC_USBPHY_PLL_CTRL, USBPHY_PLL_POWERDOWN);
+#endif
+#ifdef CONFIG_ARCH_MARCO
+	on_bit_set(RSC_USB_CTRL_CLR, USBPHY_PLL_LOCK, 500);
+#else
 	on_bit_clear(RSC_USBPHY_PLL_CTRL, USBPHY_PLL_LOCK, 500);
+#endif
 
 	clrbits_le32(USB_REG(USBPHY_PROGRAM), USBPHY_POR);
 

@@ -22,6 +22,7 @@
 #include <asm/io.h>
 #include <asm/arch/mmc.h>
 #include <asm/arch/efuse.h>
+#include <asm/arch/rst.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -37,8 +38,9 @@ int dram_init (void)
 
 int board_init (void)
 {
+#ifdef	CONFIG_MACH_TYPE
 	gd->bd->bi_arch_number = CONFIG_MACH_TYPE;
-
+#endif
 	gd->bd->bi_boot_params = CONFIG_SYS_BOOT_PARAM_ADDR;
 
 	return 0;
@@ -46,6 +48,8 @@ int board_init (void)
 
 void reset_cpu(unsigned long ignored)
 {
+	writel(SYS_RST, RESET_SR0_SET);
+	while(1);
 }
 
 int board_mmc_init(struct mmc *mmc)
