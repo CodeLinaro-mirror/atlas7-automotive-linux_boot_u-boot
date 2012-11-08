@@ -100,7 +100,7 @@
 #define CONFIG_SYS_MMC_ENV_DEV			0
 #define CONFIG_SYS_MALLOC_LEN			(CONFIG_ENV_SIZE + (10 << 20))
 
-#define CONFIG_BOOTARGS_COMMON			"no_console_suspend mem=256M console=ttySiRF1 retain_initrd earlyprintk"
+#define CONFIG_BOOTARGS_COMMON			"no_console_suspend mem=512M console=ttySiRF1 retain_initrd earlyprintk"
 #define CONFIG_BOOTARGS_SD			\
 CONFIG_BOOTARGS_COMMON" real_root=/dev/mmcblk0p2 resume=/dev/mmcblk0p7"
 #define CONFIG_BOOTARGS				CONFIG_BOOTARGS_SD
