@@ -23,6 +23,14 @@
 #include <asm/arch/mmc.h>
 #include <asm/arch/efuse.h>
 #include <asm/arch/rst.h>
+#include <asm/arch/rsc.h>
+#include <asm/arch/rom.h>
+#include <asm/arch/gpio.h>
+#include <asm/arch/clk.h>
+
+#ifndef bool_WAS_DEFINED
+typedef enum { false = 0, true = 1 } bool;
+#endif
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -43,12 +51,13 @@ int board_init (void)
 #endif
 	gd->bd->bi_boot_params = CONFIG_SYS_BOOT_PARAM_ADDR;
 
+	sirf_dm9000_hw_init();
 	return 0;
 }
 
 void reset_cpu(unsigned long ignored)
 {
-	writel(SYS_RST, RESET_SR0_SET);
+	writel(RESET_SR_SYS_RST, RESET_SR0_SET);
 	while(1);
 }
 
@@ -62,4 +71,63 @@ void get_board_serial(struct tag_serialnr *serialnr)
 {
 	serialnr->low = readl(EFUSE0_OUT0);
 	serialnr->high= readl(EFUSE0_OUT1);
+}
+
+void sirf_dm9000_hw_init(void)
+{
+#ifdef CONFIG_SIRFSOC_FPGA
+	extern bool i2cDevRegBitSet(int u_portIndex, u32 u_devAdrs, u32 u_regAdrs, u8 u_bitMap);
+	extern bool i2cDevRegBitClear(int u_portIndex, u32 u_devAdrs, u32 u_regAdrs, u8 u_bitMap);
+	writel(0x01 << 2, GPIO_PAD_EN_SET(0));
+	writel(((~0x7F) & 0xFFFFFFFF) | readl(GPIO_BASE + GPIO_PAD_EN_SET(3)), GPIO_BASE + GPIO_PAD_EN_SET(3));
+#if 0
+	/*
+	 * Select DM9000 through CPLD
+	 */
+	if(false == i2cDevRegBitClear(0, 0x5a, 0x0f, 0x03))
+	{
+		printf("%s:i2cDevRegBitClear\n", __func__);
+		return;
+	}
+	if(false == i2cDevRegBitSet(0, 0x5a, 0x0f, 0x02))
+	{
+		printf("%s:i2cDevRegBitSet\n", __func__);
+		return;
+	}
+	/*
+	 * Reset DM9000 through CPLD
+	 */
+	if(false == i2cDevRegBitClear(0, 0x5a, 0x08, 1 << 7))
+	{
+		printf("%s:i2cDevRegBitClear\n", __func__);
+		return;
+	}
+	udelay(100);
+	if(false == i2cDevRegBitSet(0, 0x5a, 0x08, 1 << 7))
+	{
+		printf("%s:i2cDevRegBitSet\n", __func__);
+		return;
+	}
+	udelay(100);
+#endif
+
+#ifdef CONFIG_ARCH_MARCO
+	writel(readl(CLKC_CLK_EN1) | CLK_ROM_EN, CLKC_CLK_EN1);
+#else
+	writel(readl(CLKC_CLK_EN1) | CLK_ROM_EN, CLKC_CLK_EN1);
+#endif
+	writel(0x01, RSC_PIN_MUX_SET);
+	writel(0x80000000, GPIO_PAD_EN_CLR(2));
+	writel(0x7ff, GPIO_PAD_EN_CLR(3));
+	udelay(100);
+
+	/*
+	 * Set ROM config register
+	 */
+	writel((ROM_SET_WGAP(0x10) | ROM_SET_TACC(0xc) | ROM_SET_TCES(0x1)
+		| ROM_SET_TNACC(0xc) | ROM_SET_TDF(0x5) | ROM_DWORD_ACCESS_DIS
+		| ROM_BURST_READ_DIS | ROM_BURST_WRITE_DIS | ROM_VARI_ACCESS_DIS
+		| ROM_BE_ACTIVE1 | ROM_WRITE_EN | ROM_BUS_8), ROM_CFG_CS1);
+	udelay(500000);
+#endif
 }
