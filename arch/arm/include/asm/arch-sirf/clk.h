@@ -28,6 +28,25 @@
 #define CLKC_CLK_EN0				(CLK_CTRL_BASE + 0x0000)
 #define CLKC_CLK_EN1				(CLK_CTRL_BASE + 0x0004)
 
-#define CLK_USB1_EN				(1 << 17)
+/*
+ * bit define for rCLKC_CLK_EN0
+ */
+#define CLK_DSP_EN				0x00000001
+#define CLK_USB0_EN				0x00010000
+#define CLK_USB1_EN				0x00020000
+#define CLK_SECURITY_EN				0x00080000
+
+/*
+ * bit define for rCLKC_CLK_EN1
+ */
+#define CLK_NAND_EN				0x00000004  /* default is enabled */
+#define CLK_UART1_EN				0x00000020
+#define CLK_I2C0_EN				0x00004000
+#define CLK_I2C1_EN				0x00008000
+#define CLK_EFUSESYS_EN				0x00020000  /* default is enabled */
+#define CLK_ROM_EN				0x02000000  /* default is enabled */
+#define CLK_SDIO01_EN				0x08000000
+#define CLK_SDIO23_EN				0x10000000
+#define CLK_SDIO45_EN				0x20000000
 
 #endif
