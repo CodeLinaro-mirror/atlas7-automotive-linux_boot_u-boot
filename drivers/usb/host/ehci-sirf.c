@@ -146,15 +146,15 @@ static void sirf_usbcd_init(void)
 	usbcd_db.hcor		= usbcd_db.regbase + HCOR_OFFSET;
 
 #ifdef CONFIG_ARCH_MARCO
-	setbits_le32(RESET_SR0_SET, USB1_RESET);
+	setbits_le32(RESET_SR0_SET, RESET_SR_USB1_RST);
 #else
-	setbits_le32(RESET_SR0, USB1_RESET);
+	setbits_le32(RESET_SR0, RESET_SR_USB1_RST);
 #endif
 	udelay(500);
 #ifdef CONFIG_ARCH_MARCO
-	setbits_le32(RESET_SR0_CLR, USB1_RESET);
+	setbits_le32(RESET_SR0_CLR, RESET_SR_USB1_RST);
 #else
-	clrbits_le32(RESET_SR0, USB1_RESET);
+	clrbits_le32(RESET_SR0, RESET_SR_USB1_RST);
 #endif
 
 #ifdef CONFIG_ARCH_MARCO
