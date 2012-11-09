@@ -58,6 +58,7 @@
 #define CONFIG_SYS_MEMTEST_END		(CONFIG_SYS_SDRAM_BASE + 0x10000000)
 
 #define CONFIG_ARCH_MARCO			1
+#define CONFIG_SIRFSOC_FPGA			1
 
 /* FLASH and environment organization */
 #define CONFIG_SYS_NO_FLASH			1
