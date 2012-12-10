@@ -27,6 +27,7 @@
 #include <asm/arch/rom.h>
 #include <asm/arch/gpio.h>
 #include <asm/arch/clk.h>
+#include <sdhci.h>
 
 #ifndef bool_WAS_DEFINED
 typedef enum { false = 0, true = 1 } bool;
@@ -57,13 +58,19 @@ int board_init (void)
 
 void reset_cpu(unsigned long ignored)
 {
+#ifdef CONFIG_ARCH_MARCO
 	writel(RESET_SR_SYS_RST, RESET_SR0_SET);
+#else
+	writel(RESET_SR_SYS_RST, RESET_SR0);
+#endif
 	while(1);
 }
 
 int board_mmc_init(struct mmc *mmc)
 {
-	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC_IDX), 25000000, 400000, 2);
+	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC_IDX), 25000000, 400000,
+			(SDHCI_QUIRK_REG32_RW | SDHCI_QUIRK_BROKEN_VOLTAGE |
+			SDHCI_QUIRK_BROKEN_R1B | SDHCI_QUIRK_32BIT_DMA_ADDR));
 	return 0;
 }
 
