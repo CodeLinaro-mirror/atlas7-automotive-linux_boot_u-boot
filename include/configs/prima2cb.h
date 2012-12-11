@@ -100,10 +100,12 @@
 #define CONFIG_CMD_USB				1
 
 /* Size of malloc() pool */
-#define CONFIG_ENV_SIZE				(16 << 10)
-#define CONFIG_ENV_IS_NOWHERE			1
+#define CONFIG_ENV_SIZE  			0x10000 /* Total Size of Environment Sector */
+#define CONFIG_KERNEL_IMAGE_START		0x300000
+#define CONFIG_ENV_OFFSET			(CONFIG_KERNEL_IMAGE_START-CONFIG_ENV_SIZE)      /* environment starts here  */
+#define CONFIG_ENV_IS_IN_MMC			1
 #define CONFIG_SYS_MMC_ENV_DEV			0
-#define CONFIG_SYS_MALLOC_LEN			(CONFIG_ENV_SIZE + (10 << 20))
+#define CONFIG_SYS_MALLOC_LEN			(CONFIG_ENV_SIZE + (128 * 4096))
 
 #define CONFIG_BOOTDELAY			3
 
@@ -131,5 +133,6 @@
 #define CONFIG_SYS_CBSIZE			256
 #define CONFIG_SYS_PBSIZE			256
 #define CONFIG_SYS_MAXARGS			16
+
 
 #endif	/* __PRIMA2CB_CONFIG_H */
