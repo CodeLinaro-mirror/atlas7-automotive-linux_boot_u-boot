@@ -181,7 +181,7 @@ echo "#define CONFIG_SYS_BOARD \"${board}\"" >> config.h
 #
 # Add board default config for SiRF SoC
 #
-if [ "${soc}" == "sirf" ]; then
+if [ "${soc}" = "sirf" ]; then
 	if [ "$BSPCFG_H_FILE" = "" ] || [ ! -f "$BSPCFG_H_FILE" ]
 	then
 		echo "$0: invalid bsp config head file: \"$BSPCFG_H_FILE\""
