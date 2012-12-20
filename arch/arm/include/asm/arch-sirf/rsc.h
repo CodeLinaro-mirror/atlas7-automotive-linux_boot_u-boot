@@ -32,6 +32,8 @@
 #define RSC_USB_UART_SHARE			(RSC_BASE + 0x0000)
 #define RSC_PIN_MUX				(RSC_BASE + 0x0004)
 #define RSC_USBPHY_PLL_CTRL			(RSC_BASE + 0x0008)
+#define PADCTRL_BASE				0x88024000
+#define PADCTRL_PAD_CD_0			(PADCTRL_BASE + 0x0070)
 #endif
 
 #define USBONLY					(1 << 0)
