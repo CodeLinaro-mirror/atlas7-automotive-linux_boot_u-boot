@@ -24,6 +24,7 @@ LIB	= $(obj)lib$(SOC).o
 
 COBJS	+= timer.o
 COBJS	+= i2c.o
+COBJS	+= headhyper.o
 
 SRCS	:= $(COBJS:.o=.c)
 OBJS	:= $(addprefix $(obj),$(COBJS))

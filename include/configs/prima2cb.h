@@ -41,6 +41,9 @@
 #define CONFIG_SKIP_LOWLEVEL_INIT	1
 #define CONFIG_SYS_LDSCRIPT		"board/csr/prima2cb/u-boot.lds"
 
+/* hypervisor */
+#define CONFIG_SIRF_HYERVISOR
+
 /* Serial */
 #define CONFIG_SYS_BAUDRATE_TABLE	{9600, 19200, 38400, 57600, 115200}
 #define CONFIG_BAUDRATE			115200
