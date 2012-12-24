@@ -2,11 +2,9 @@
 #define _SIRF_HYPER_H
 
 #ifdef CONFIG_SIRF_HYERVISOR
-extern void save_context(void);
-extern voide restore_context(void);
+extern int save_context(void);
 #else
-static inline void save_context(void) {}
-static inline void restore_context(void) {}
+static inline int save_context(void) { return 0; }
 #endif
 
 #endif

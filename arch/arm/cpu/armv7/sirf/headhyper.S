@@ -24,8 +24,6 @@
 #include <asm/ptrace.h>
 #include <linux/linkage.h>
 
-#ifdef CONFIG_SIRF_HYERVISOR
-
 #define NS_BIT 0x1
 
 .macro cmode  mode, tmpreg
@@ -146,5 +144,3 @@ ENTRY(save_context)
 	mov     r0, #0
 	bx      lr
 ENDPROC(save_context)
-
-#endif
