@@ -43,6 +43,7 @@
 #include <post.h>
 #include <linux/ctype.h>
 #include <menu.h>
+#include <asm/arch-sirf/hyper.h>
 
 #if defined(CONFIG_SILENT_CONSOLE) || defined(CONFIG_POST) || defined(CONFIG_CMDLINE_EDITING)
 DECLARE_GLOBAL_DATA_PTR;
@@ -379,22 +380,43 @@ void main_loop (void)
 	}
 	else
 #endif /* CONFIG_BOOTCOUNT_LIMIT */
-		s = getenv ("bootcmd");
+		if (save_context()) {
+			/* back from restore_context, which return 1, boot the frontend OS */
+			s = getenv ("bootcmd2");
 
-	debug ("### main_loop: bootcmd=\"%s\"\n", s ? s : "<UNDEFINED>");
+			debug ("### main_loop: bootcmd2=\"%s\"\n", s ? s : "<UNDEFINED>");
 
-	if (bootdelay != -1 && s && !abortboot(bootdelay)) {
+			/* replace the bootargs by bootargs2 to avoid change bootz/bootm */
+			setenv("bootargs", getenv("bootargs2"));
+			if (bootdelay != -1 && s && !abortboot(bootdelay)) {
 # ifdef CONFIG_AUTOBOOT_KEYED
-		int prev = disable_ctrlc(1);	/* disable Control C checking */
+				int prev = disable_ctrlc(1);	/* disable Control C checking */
 # endif
 
-		run_command_list(s, -1, 0);
+				run_command_list(s, -1, 0);
 
 # ifdef CONFIG_AUTOBOOT_KEYED
-		disable_ctrlc(prev);	/* restore Control C checking */
+				disable_ctrlc(prev);	/* restore Control C checking */
 # endif
-	}
+			}
+		} else {
+			/* back from save_context, which returns 0, boot the backend OS */
+			s = getenv ("bootcmd");
 
+			debug ("### main_loop: bootcmd=\"%s\"\n", s ? s : "<UNDEFINED>");
+
+			if (bootdelay != -1 && s && !abortboot(bootdelay)) {
+# ifdef CONFIG_AUTOBOOT_KEYED
+				int prev = disable_ctrlc(1);	/* disable Control C checking */
+# endif
+
+				run_command_list(s, -1, 0);
+
+# ifdef CONFIG_AUTOBOOT_KEYED
+				disable_ctrlc(prev);	/* restore Control C checking */
+# endif
+			}
+		}
 # ifdef CONFIG_MENUKEY
 	if (menukey == CONFIG_MENUKEY) {
 		s = getenv("menucmd");
