@@ -24,10 +24,12 @@ LIB	= $(obj)lib$(SOC).o
 
 COBJS	+= timer.o
 COBJS	+= i2c.o
-COBJS	+= headhyper.o
+SOBJS	+= headhyper.o
 
 SRCS	:= $(COBJS:.o=.c)
+SRCS	:= $(SOBJS:.o=.S)
 OBJS	:= $(addprefix $(obj),$(COBJS))
+OBJS	+= $(addprefix $(obj),$(SOBJS))
 
 all:	 $(obj).depend $(LIB)
 
