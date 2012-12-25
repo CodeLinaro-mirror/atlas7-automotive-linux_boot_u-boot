@@ -68,7 +68,11 @@ void reset_cpu(unsigned long ignored)
 
 int board_mmc_init(struct mmc *mmc)
 {
+#ifdef CONFIG_ARCH_MARCO
+	writel(0x00000fff, PADCTRL_PAD_CD_0_SET);
+#else
 	writel((readl(PADCTRL_PAD_CD_0) | 0x00000fff), PADCTRL_PAD_CD_0);
+#endif
 	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC_IDX), 100000000, 400000,
 			(SDHCI_QUIRK_REG32_RW | SDHCI_QUIRK_BROKEN_VOLTAGE |
 			SDHCI_QUIRK_BROKEN_R1B | SDHCI_QUIRK_32BIT_DMA_ADDR));
