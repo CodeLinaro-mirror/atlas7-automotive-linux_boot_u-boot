@@ -82,7 +82,6 @@
 
 /* SD/MMC */
 #define CONFIG_MMC				1
-#define CONFIG_MMC_TRACE			1
 #define CONFIG_GENERIC_MMC			1
 #define CONFIG_SIRF_MMC				1
 #define CONFIG_SIRF_MMC_IDX			0
