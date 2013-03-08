@@ -127,6 +127,8 @@
 #define CONFIG_CMD_MMC				1
 #define CONFIG_CMD_STORAGE			1
 #define CONFIG_CMD_FAT				1
+#define CONFIG_CMDLINE_EDITING
+#define CONFIG_AUTO_COMPLETE
 
 /* Miscellaneous configurable options */
 #define CONFIG_SYS_CBSIZE			256
