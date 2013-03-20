@@ -21,6 +21,7 @@
 #include <common.h>
 #include <asm/io.h>
 #include <asm/arch/mmc.h>
+#include <asm/arch/nand.h>
 #include <asm/arch/efuse.h>
 #include <asm/arch/rst.h>
 #include <asm/arch/rsc.h>
@@ -76,6 +77,19 @@ int board_mmc_init(struct mmc *mmc)
 	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC_IDX), 100000000, 400000,
 			(SDHCI_QUIRK_REG32_RW | SDHCI_QUIRK_BROKEN_VOLTAGE |
 			SDHCI_QUIRK_BROKEN_R1B | SDHCI_QUIRK_32BIT_DMA_ADDR));
+	return 0;
+}
+
+/*
+ *
+ *
+ */
+int misc_init_r(void)
+{
+#ifdef CONFIG_SIRF_NANDDISK
+	nanddisk_init();
+#endif
+
 	return 0;
 }
 

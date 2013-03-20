@@ -64,6 +64,10 @@
 #define CONFIG_SYS_MEMTEST_START	CONFIG_SYS_SDRAM_BASE
 #define CONFIG_SYS_MEMTEST_END		(CONFIG_SYS_SDRAM_BASE + 0x10000000)
 
+#define KERNEL_MEM_BASE		0xC0000000
+#define PHYS_DRAM_BASE		0x00000000
+#define PHYS_DRAM_SIZE		(SDRAM_SIZE * 0x100000)
+
 /* Mach Type */
 #include <asm/mach-types.h>
 #define CONFIG_MACH_TYPE			MACH_TYPE_ATLAS6_EVB
@@ -80,6 +84,8 @@
 #define CONFIG_SYS_CLK_FREQ			24000000
 #define CONFIG_SYS_HZ				1000
 
+#define CONFIG_MISC_INIT_R
+
 /* SD/MMC */
 #define CONFIG_MMC				1
 #define CONFIG_GENERIC_MMC			1
@@ -87,6 +93,24 @@
 #define CONFIG_SIRF_MMC_IDX			0
 #define CONFIG_SDHCI				1
 #define CONFIG_SIRF_SDHCI			1
+
+/* NAND */
+#define CONFIG_SIRF_NANDDISK
+#ifdef CONFIG_SIRF_NANDDISK
+ /*
+  * when use USB MSD to update uboot, we do not know what is the total size
+  * of uboot. The update shell will write to this sector to indicate the
+  * uboot has been finished to transfer
+  */
+#define CONFIG_UBOOT_COMMIT_FLAG_ADDR	0x200000
+#define CONFIG_NANDDISK_CODE_SIZE	(0x200000)
+/*fix at 96M, so that need not rebuild nanddisk.bin for each ram size*/
+#define CONFIG_NANDDISK_CODE_PHYADDR	0x06000000
+#define CONFIG_NANDDISK_CODE_ADDR	\
+	(KERNEL_MEM_BASE + CONFIG_NANDDISK_CODE_PHYADDR)
+#define CONFIG_CMD_NANDDISK
+#define CONFIG_NANDDISK_DEBUG		0
+#endif /*CONFIG_SIRF_NANDDISK*/
 
 /* Partition */
 #define CONFIG_PARTITIONS			1
