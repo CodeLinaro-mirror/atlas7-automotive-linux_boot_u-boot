@@ -153,6 +153,8 @@
 #define CONFIG_CMD_FAT				1
 #define CONFIG_CMDLINE_EDITING
 #define CONFIG_AUTO_COMPLETE
+/* undef to save memory */
+#define CONFIG_SYS_LONGHELP
 
 /* Miscellaneous configurable options */
 #define CONFIG_SYS_CBSIZE			256
