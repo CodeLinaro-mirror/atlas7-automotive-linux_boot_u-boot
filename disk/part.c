@@ -66,6 +66,9 @@ static const struct block_drvr block_drvr[] = {
 #if defined(CONFIG_SYSTEMACE)
 	{ .name = "ace", .get_dev = systemace_get_dev, },
 #endif
+#if defined(CONFIG_SIRF_NANDDISK)
+	{ .name = "nanddisk", .get_dev = nanddisk_get_dev, },
+#endif
 	{ },
 };
 
