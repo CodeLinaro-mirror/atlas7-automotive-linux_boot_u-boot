@@ -47,11 +47,14 @@
 
 #ifdef CONFIG_ARCH_MARCO
 #define SRAM_BASE			0xCA008000
-#else
-#define SRAM_BASE			0xA8008000
-#endif
 #define ROM_RETURN_ADRS			(SRAM_BASE  - 0x400)
 #define P_BOOTLOADER_LOAD_ADRS		(ROM_RETURN_ADRS + 0x4)
 #define P_BOOTLOADER_LAUNCH_ADRS	(ROM_RETURN_ADRS + 0x8)
+#else
+#define SRAM_BASE			0xA8008000
+#define ROM_RETURN_ADRS                        (SRAM_BASE + 0x20)
+#define P_BOOTLOADER_LOAD_ADRS         (SRAM_BASE + 0x24)
+#define P_BOOTLOADER_LAUNCH_ADRS       (SRAM_BASE + 0x28)
+#endif
 
 #endif
