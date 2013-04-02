@@ -95,7 +95,9 @@
 #define CONFIG_SIRF_SDHCI			1
 
 /* NAND */
-#define CONFIG_SIRF_NANDDISK
+
+/* #define CONFIG_SIRF_NANDDISK */
+
 #ifdef CONFIG_SIRF_NANDDISK
  /*
   * when use USB MSD to update uboot, we do not know what is the total size
