@@ -39,6 +39,7 @@
      defined(CONFIG_CMD_SATA) || \
      defined(CONFIG_CMD_SCSI) || \
      defined(CONFIG_CMD_USB) || \
+	defined(CONFIG_CMD_NANDDISK) || \
      defined(CONFIG_MMC) || \
      defined(CONFIG_SYSTEMACE) )
 
@@ -60,14 +61,14 @@ static const struct block_drvr block_drvr[] = {
 #if defined(CONFIG_CMD_USB) && defined(CONFIG_USB_STORAGE)
 	{ .name = "usb", .get_dev = usb_stor_get_dev, },
 #endif
+#if defined(CONFIG_CMD_NANDDISK)
+	{ .name = "nanddisk", .get_dev = nanddisk_get_dev, },
+#endif
 #if defined(CONFIG_MMC)
 	{ .name = "mmc", .get_dev = mmc_get_dev, },
 #endif
 #if defined(CONFIG_SYSTEMACE)
 	{ .name = "ace", .get_dev = systemace_get_dev, },
-#endif
-#if defined(CONFIG_SIRF_NANDDISK)
-	{ .name = "nanddisk", .get_dev = nanddisk_get_dev, },
 #endif
 	{ },
 };
@@ -111,6 +112,7 @@ block_dev_desc_t *get_dev(const char *ifname, int dev)
      defined(CONFIG_CMD_SATA) || \
      defined(CONFIG_CMD_SCSI) || \
      defined(CONFIG_CMD_USB) || \
+	defined(CONFIG_CMD_NANDDISK) || \
      defined(CONFIG_MMC) || \
      defined(CONFIG_SYSTEMACE) )
 
@@ -246,6 +248,7 @@ void dev_print (block_dev_desc_t *dev_desc)
      defined(CONFIG_CMD_SATA) || \
      defined(CONFIG_CMD_SCSI) || \
      defined(CONFIG_CMD_USB) || \
+	defined(CONFIG_CMD_NANDDISK) || \
      defined(CONFIG_MMC)		|| \
      defined(CONFIG_SYSTEMACE) )
 
@@ -391,6 +394,7 @@ int get_partition_info(block_dev_desc_t *dev_desc, int part
 	defined(CONFIG_CMD_SATA) || \
 	defined(CONFIG_CMD_SCSI) || \
 	defined(CONFIG_CMD_USB) || \
+	defined(CONFIG_CMD_NANDDISK) || \
 	defined(CONFIG_MMC) || \
 	defined(CONFIG_SYSTEMACE)
 

@@ -736,7 +736,7 @@ int nanddisk_init(void)
 	memset(&nanddisk_dev_desc, 0, sizeof(struct block_dev_desc));
 	nanddisk_dev_desc.if_type = IF_TYPE_SATA;
 	nanddisk_dev_desc.dev = 0;
-	nanddisk_dev_desc.part_type = PART_TYPE_UNKNOWN;
+	nanddisk_dev_desc.part_type = PART_TYPE_DOS;
 	nanddisk_dev_desc.type = DEV_TYPE_HARDDISK;
 	nanddisk_dev_desc.lba =
 		nand_zone[FTL_ZONE].log_block_num *
