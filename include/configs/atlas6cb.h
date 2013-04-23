@@ -96,7 +96,7 @@
 
 /* NAND */
 
-/* #define CONFIG_SIRF_NANDDISK */
+#define CONFIG_SIRF_NANDDISK
 
 #ifdef CONFIG_SIRF_NANDDISK
  /*
