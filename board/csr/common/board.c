@@ -28,6 +28,7 @@
 #include <asm/arch/rom.h>
 #include <asm/arch/gpio.h>
 #include <asm/arch/clk.h>
+#include <asm/arch/cpu.h>
 #include <sdhci.h>
 
 #ifndef bool_WAS_DEFINED
@@ -80,16 +81,21 @@ int board_mmc_init(struct mmc *mmc)
 	return 0;
 }
 
-/*
- *
- *
- */
 int misc_init_r(void)
 {
-#ifdef CONFIG_SIRF_NANDDISK
-	nanddisk_init();
-#endif
+	unsigned int boot_media = readl(SRAM_BASE + 0x34) & 0x7;
 
+	printf("boot media is 0x%x!\n", boot_media);
+
+#ifdef CONFIG_SIRF_NANDDISK
+	/*
+	 * nand and sd0 share the same slot
+	 * 0x3: sd0
+	 * 0x7: sd0 boot partition
+	 */
+	if (boot_media != 0x3 && boot_media != 0x7)
+		nanddisk_init();
+#endif
 	return 0;
 }
 
