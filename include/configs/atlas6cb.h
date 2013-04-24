@@ -75,11 +75,6 @@
 /* FLASH and environment organization */
 #define CONFIG_SYS_NO_FLASH			1
 
-/* Keep L2 Cache Disabled */
-#define CONFIG_L2_OFF				1
-#define CONFIG_SYS_ICACHE_OFF			1
-#define CONFIG_SYS_DCACHE_OFF			1
-
 /* Clock */
 #define CONFIG_SYS_CLK_FREQ			24000000
 #define CONFIG_SYS_HZ				1000
@@ -95,7 +90,6 @@
 #define CONFIG_SIRF_SDHCI			1
 
 /* NAND */
-
 #define CONFIG_SIRF_NANDDISK
 
 #ifdef CONFIG_SIRF_NANDDISK

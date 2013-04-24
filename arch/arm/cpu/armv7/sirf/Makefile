@@ -22,7 +22,7 @@ include $(TOPDIR)/config.mk
 
 LIB	= $(obj)lib$(SOC).o
 
-COBJS	+= timer.o
+COBJS	+= timer.o soc.o
 COBJS	+= i2c.o
 SOBJS	+= headhyper.o
 
