@@ -37,8 +37,8 @@ int timer_init(void)
 	writel(readl(TIMER_64COUNTER_CTRL) | 0x2, TIMER_64COUNTER_CTRL);
 	writel(readl(TIMER_64COUNTER_CTRL) & ~0x2, TIMER_64COUNTER_CTRL);
 #endif
-	gd->lastinc = 0;
-	gd->tbl = 0;
+	gd->arch.lastinc = 0;
+	gd->arch.tbl = 0;
 
 	return 0;
 }
@@ -91,10 +91,10 @@ unsigned long get_timer_masked(void)
 #endif
 
 	now = SIRF_REGV_TO_MS(now);
-	gd->tbl += now - gd->lastinc;
-	gd->lastinc = now;
+	gd->arch.tbl += now - gd->arch.lastinc;
+	gd->arch.lastinc = now;
 
-	return gd->tbl;
+	return gd->arch.tbl;
 }
 
 /*
