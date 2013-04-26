@@ -120,6 +120,7 @@ ResetBoot:
 	ldr	sp, =(CONFIG_SYS_INIT_SP_ADDR)
 	bic	sp, sp, #7 /* 8-byte alignment for ABI compliance */
 	ldr	r0,=0x00000000
-	ldr pc, __board_init_f__
+	ldr pc, __main__
 
 __board_init_f__: .word board_init_f
+__main__: .word _main

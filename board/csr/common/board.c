@@ -31,10 +31,6 @@
 #include <asm/arch/cpu.h>
 #include <sdhci.h>
 
-#ifndef bool_WAS_DEFINED
-typedef enum { false = 0, true = 1 } bool;
-#endif
-
 DECLARE_GLOBAL_DATA_PTR;
 
 int dram_init (void)

@@ -20,6 +20,7 @@
 #include <common.h>
 #include <asm/io.h>
 #include <asm/arch/uart.h>
+#include <serial.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -77,7 +78,7 @@ void _serial_setbrg (const int port)
 	uart_config(gd->baudrate);
 }
 
-void serial_putc(const char c)
+void sirfsoc_serial_putc(const char c)
 {
 	_serial_putc(c, CONFIG_CONS_INDEX);
 }
@@ -87,27 +88,43 @@ void serial_putc_raw(const char c)
 	_serial_putc_raw(c, CONFIG_CONS_INDEX);
 }
 
-void serial_puts(const char *s)
-{
-	_serial_puts(s, CONFIG_CONS_INDEX);
-}
-
-int serial_getc(void)
+int sirfsoc_serial_getc(void)
 {
 	return _serial_getc(CONFIG_CONS_INDEX);
 }
 
-int serial_tstc(void)
+int sirfsoc_serial_tstc(void)
 {
 	return _serial_tstc(CONFIG_CONS_INDEX);
 }
 
-void serial_setbrg(void)
+void sirfsoc_serial_setbrg(void)
 {
 
 }
 
-int serial_init (void)
+int sirfsoc_serial_init (void)
 {
 	return 0;
+}
+
+static struct serial_device sirfsoc_serial_drv = {
+	.name	= "sirfsoc_serial",
+	.start	= sirfsoc_serial_init,
+	.stop	= NULL,
+	.setbrg	= sirfsoc_serial_setbrg,
+	.putc	= sirfsoc_serial_putc,
+	.puts	= default_serial_puts,
+	.getc	= sirfsoc_serial_getc,
+	.tstc	= sirfsoc_serial_tstc,
+};
+
+void sirfsoc_serial_initialize(void)
+{
+	serial_register(&sirfsoc_serial_drv);
+}
+
+__weak struct serial_device *default_serial_console(void)
+{
+	return &sirfsoc_serial_drv;
 }

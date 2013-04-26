@@ -29,7 +29,6 @@
 #include <asm/arch/bitops.h>
 
 #include "ehci.h"
-#include "ehci-core.h"
 
 static struct usbcd_db usbcd_db;
 
@@ -182,15 +181,15 @@ static void sirf_usbcd_init(void)
  * Create the appropriate control structures to manage
  * a new EHCI host controller.
  */
-int ehci_hcd_init(void)
+int ehci_hcd_init(int index, struct ehci_hccr **hccr, struct ehci_hcor **hcor)
 {
 	sirf_usbcd_init();
-	hccr = (struct ehci_hccr *)(usbcd_db.hccr);
-	hcor = (struct ehci_hcor *)(usbcd_db.hcor);
+	*hccr = (struct ehci_hccr *)(usbcd_db.hccr);
+	*hcor = (struct ehci_hcor *)(usbcd_db.hcor);
 
 	debug("SiRF-ehci: init hccr %x and hcor %x hc_length %d\n",
-		(uint32_t)hccr, (uint32_t)hcor,
-		(uint32_t)HC_LENGTH(ehci_readl(&hccr->cr_capbase)));
+		(uint32_t)*hccr, (uint32_t)*hcor,
+		(uint32_t)HC_LENGTH(ehci_readl(&(*hccr)->cr_capbase)));
 
 	return 0;
 }
@@ -199,7 +198,7 @@ int ehci_hcd_init(void)
  * Destroy the appropriate control structures corresponding
  * the EHCI host controller.
  */
-int ehci_hcd_stop()
+int ehci_hcd_stop(int index)
 {
 	return 0;
 }

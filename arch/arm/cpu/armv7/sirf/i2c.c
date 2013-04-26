@@ -7,9 +7,6 @@
 
 typedef u32 UINT32;
 typedef volatile UINT32 VUINT32;
-#ifndef bool_WAS_DEFINED
-typedef enum { false = 0, true = 1 } bool;
-#endif
 typedef struct SIRF_I2C_REG
 {
 	VUINT32 clkCtrl;
