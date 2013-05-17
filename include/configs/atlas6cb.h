@@ -37,6 +37,7 @@
 /* kernel image */
 #define CONFIG_BOOTM_LINUX			1
 #define CONFIG_CMD_BOOTZ			1
+#define CONFIG_CMD_SWSUSP			1
 
 /* linkage */
 #define CONFIG_SKIP_LOWLEVEL_INIT	1
@@ -124,7 +125,7 @@
 #define CONFIG_ENV_SIZE				(16 << 10)
 #define CONFIG_ENV_IS_NOWHERE			1
 #define CONFIG_SYS_MMC_ENV_DEV			0
-#define CONFIG_SYS_MALLOC_LEN			(CONFIG_ENV_SIZE + (10 << 20))
+#define CONFIG_SYS_MALLOC_LEN			(CONFIG_ENV_SIZE + (2 << 20))
 
 #define CONFIG_BOOTDELAY			3
 
