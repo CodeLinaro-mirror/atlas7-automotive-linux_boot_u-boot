@@ -113,7 +113,7 @@
 #define CONFIG_BOOTDELAY			3
 
 #define CONFIG_BOOTARGS_COMMON			"no_console_suspend mem=512M console=ttySiRF1 retain_initrd earlyprintk lpj=7995392"
-#define CONFIG_BOOTARGS_SD 			CONFIG_BOOTARGS_COMMON" real_root=/dev/mmcblk0p2 resume=/dev/mmcblk0p6 mmcboot=1 scert_start=0x3800 scert_size=0x1000"
+#define CONFIG_BOOTARGS_SD			CONFIG_BOOTARGS_COMMON" real_root=/dev/mmcblk0p2 resume=/dev/mmcblk0p6 resumewait mmcboot=1 scert_start=0x3800 scert_size=0x1000"
 #define CONFIG_BOOTARGS 			CONFIG_BOOTARGS_SD
 #define CONFIG_BOOTCOMMAND			"mmc rescan;mmc read 0x03608000 0x3780 0x80;mmc read 0x02008000 0x1800 0x2000;fdt addr 0x03608000; fdt resize; bootz 0x02008000 - 0x03608000"
 
