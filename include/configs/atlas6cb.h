@@ -83,6 +83,12 @@
 
 #define CONFIG_MISC_INIT_R
 
+/**
+ * #define CONFIG_L2_OFF				1
+ * #define CONFIG_SYS_ICACHE_OFF			1
+ * #define CONFIG_SYS_DCACHE_OFF			1
+ */
+
 /* SD/MMC */
 #define CONFIG_MMC				1
 #define CONFIG_GENERIC_MMC			1
@@ -121,6 +127,10 @@
 #define CONFIG_USB_EHCI_SIRF	        	1
 #define CONFIG_USB_STORAGE			1
 #define CONFIG_CMD_USB				1
+
+/* USB Device */
+#define CONFIG_USB_DEVICE
+#define CONFIG_SIRF_UMS
 
 /* Size of malloc() pool */
 #define CONFIG_ENV_SIZE				(16 << 10)
