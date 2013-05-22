@@ -38,6 +38,7 @@
 #define CONFIG_BOOTM_LINUX			1
 #define CONFIG_CMD_BOOTZ			1
 #define CONFIG_CMD_SWSUSP			1
+#define CONFIG_LZO				1
 
 /* linkage */
 #define CONFIG_SKIP_LOWLEVEL_INIT	1
