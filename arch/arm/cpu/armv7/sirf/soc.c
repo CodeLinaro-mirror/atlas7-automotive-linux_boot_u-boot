@@ -8,10 +8,51 @@
 
 #include <common.h>
 
+DECLARE_GLOBAL_DATA_PTR;
+
 #ifndef CONFIG_SYS_DCACHE_OFF
 void enable_caches(void)
 {
+	u32 *page_table = (u32 *)gd->arch.tlb_addr;
+	u32 *remap_table = NULL;
+	u32 i;
+
 	/* Enable D-cache. I-cache is already enabled in start.S */
 	dcache_enable();
+
+	/* remap for nanddisk firmware and usb data buffer */
+	debug("page table is at 0x%p!\n", page_table);
+	debug("remap 0x%x to 0x%x with size 0x%x!\n",
+	      KERNEL_MEM_BASE, PHYS_DRAM_BASE, PHYS_DRAM_SIZE);
+
+	remap_table = page_table + (KERNEL_MEM_BASE >> 20);
+
+	/* flush cache for remap */
+	flush_dcache_all();
+
+	/*
+	 * translation table entry
+	 * bit[20~31]: section base address
+	 * bit[10~11..15]: read/write, at any privilege level
+	 * bit[2~3]: uncacheable and unbufferable
+	 * bit[0~1]: section
+	 */
+	for (i = 0; i < PHYS_DRAM_SIZE >> 20; i++)
+		remap_table[i] = (((PHYS_DRAM_BASE >> 20) + i) << 20) |
+				(3 << 10) | 0x2;
+	debug("remap is ok!\n");
+
+	/* Invalidate entire unified TLB */
+	asm volatile ("mcr p15, 0, %0, c8, c7, 0" : : "r" (0));
+	/* Invalidate entire data TLB */
+	asm volatile ("mcr p15, 0, %0, c8, c6, 0" : : "r" (0));
+	/* Invalidate entire instruction TLB */
+	asm volatile ("mcr p15, 0, %0, c8, c5, 0" : : "r" (0));
+	/* Full system DSB - make sure that the invalidation is complete */
+	asm volatile ("dsb");
+	/* Full system ISB - make sure the instruction stream sees it */
+	asm volatile ("isb");
+
+	invalidate_icache_all();
 }
 #endif
