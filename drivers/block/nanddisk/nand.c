@@ -452,26 +452,6 @@ static int nand_format(void)
 	return 0;
 }
 
-static uchar compute_log2(uint number)
-{
-	uchar log2 = 0;
-
-	/* 1. SPECIAL CASE: 2 raised to any exponent never equals 0 */
-	if (number == 0)
-		return 0;
-
-	/* 2. Keep dividing by 2 until the LSB is 1 */
-	while (!(number & 0x000000001)) {
-		number >>= 1;
-		log2++;
-	}
-
-	if (number >> 1)
-		return 0;
-
-	return log2;
-}
-
 int nanddisk_init(void)
 {
 	unsigned  version;
@@ -577,7 +557,7 @@ int nanddisk_init(void)
 	}
 
 	/* enable nanddisk debug message */
-	enable = 0;
+	enable = 1;
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_ENABLE_MSG, &enable,
 		sizeof(unsigned), NULL, 0, NULL)) {
 		NANDDISK_PRINTF("NAND_IOCTRL_ENABLE_MSG failed.\n");
@@ -687,7 +667,7 @@ int nanddisk_init(void)
 	}
 
 	sector_size_shift =
-		compute_log2(nand_chip_info.io_bdev_info.byte_per_sector);
+		LOG2(nand_chip_info.io_bdev_info.byte_per_sector);
 	NANDDISK_PRINTF("sector size shift=%d\n", sector_size_shift);
 
 	uboot_commit_flag_sector =
@@ -742,6 +722,7 @@ int nanddisk_init(void)
 		nand_zone[FTL_ZONE].log_block_num *
 		nand_zone[FTL_ZONE].io_bdev_info.sector_per_block;
 	nanddisk_dev_desc.blksz = 1 << sector_size_shift;
+	nanddisk_dev_desc.log2blksz = sector_size_shift;
 	nanddisk_dev_desc.block_read = nanddisk_read;
 	nanddisk_dev_desc.block_write = nanddisk_write;
 	sprintf(nanddisk_dev_desc.revision, "%x", version);
