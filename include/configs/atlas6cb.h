@@ -147,8 +147,9 @@
  * we always enable swsusp mmc 0:6, if there is a hibernation image, uboot will load it,
  * otherwise, uboot will load cold linux
  */
-#define CONFIG_BOOTCOMMAND			"mmc rescan; swsusp mmc 0:6;" \
-	"mmc read 0x03608000 0x3780 0x80;mmc read 0x02008000 0x1800 0x1900;" \
+#define CONFIG_BOOTCOMMAND	"mmc rescan; swsusp mmc 0:6;" \
+	"ext4load mmc 0:2 0x03608000 /boot/atlas6-evb.dtb;" \
+	"ext4load mmc 0:2 0x2008000 /boot/uImage;" \
 	"fdt addr 0x03608000; fdt resize; bootz 0x02008000 - 0x03608000"
 
 /* kernel image */
@@ -165,6 +166,7 @@
 #define CONFIG_CMD_MMC				1
 #define CONFIG_CMD_STORAGE			1
 #define CONFIG_CMD_FAT				1
+#define CONFIG_CMD_EXT4
 #define CONFIG_CMDLINE_EDITING
 #define CONFIG_AUTO_COMPLETE
 /* undef to save memory */
