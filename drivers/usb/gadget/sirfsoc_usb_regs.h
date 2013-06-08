@@ -575,7 +575,7 @@
 
 /* RAM address definitions, MUST consider the whole memory map */
 /* the later 8MB of the 128M SDRAM */
-#define USB_RUNTIME_MEM_BASE		(0x08000000 - 0x00800000)
+#define USB_RUNTIME_MEM_BASE		(0xc8000000 - 0x00800000)
 
 #define CTRL_PHYS_ADDR_QH	        USB_RUNTIME_MEM_BASE
 #define CTRL_PHYS_ADDR_TD		(CTRL_PHYS_ADDR_QH + 0x1000)
