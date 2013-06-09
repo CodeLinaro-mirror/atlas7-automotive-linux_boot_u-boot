@@ -60,8 +60,6 @@
 #define CONFIG_SYS_SDRAM_SIZE		(SDRAM_SIZE * 0x100000)
 #define CONFIG_SYS_SDRAM_SIZE_M		SDRAM_SIZE
 
-#define CONFIG_SYS_BOOT_PARAM_ADDR	0x00000100
-
 #define CONFIG_SYS_LOAD_ADDR		0x02008000
 #define CONFIG_SYS_MEMTEST_START	CONFIG_SYS_SDRAM_BASE
 #define CONFIG_SYS_MEMTEST_END		(CONFIG_SYS_SDRAM_BASE + 0x10000000)
@@ -72,7 +70,6 @@
 
 /* Mach Type */
 #include <asm/mach-types.h>
-#define CONFIG_MACH_TYPE			MACH_TYPE_ATLAS6_EVB
 
 /* FLASH and environment organization */
 #define CONFIG_SYS_NO_FLASH			1
@@ -80,8 +77,6 @@
 /* Clock */
 #define CONFIG_SYS_CLK_FREQ			24000000
 #define CONFIG_SYS_HZ				1000
-
-#define CONFIG_MISC_INIT_R
 
 /**
  * #define CONFIG_L2_OFF				1

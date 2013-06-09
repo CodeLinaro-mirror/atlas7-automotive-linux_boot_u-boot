@@ -45,10 +45,21 @@ int dram_init (void)
 
 int board_init (void)
 {
-#ifdef	CONFIG_MACH_TYPE
-	gd->bd->bi_arch_number = CONFIG_MACH_TYPE;
+	unsigned int boot_media;
+
+	boot_media = readl(SRAM_BASE + 0x34) & 0x7;
+
+	printf("boot media is 0x%x!\n", boot_media);
+
+#ifdef CONFIG_SIRF_NANDDISK
+	/*
+	 * nand and sd0 share the same slot
+	 * 0x3: sd0
+	 * 0x7: sd0 boot partition
+	 */
+	if (boot_media != 0x3 && boot_media != 0x7)
+		nanddisk_init();
 #endif
-	gd->bd->bi_boot_params = CONFIG_SYS_BOOT_PARAM_ADDR;
 
 	sirf_dm9000_hw_init();
 	return 0;
@@ -74,24 +85,6 @@ int board_mmc_init(struct mmc *mmc)
 	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC_IDX), 100000000, 400000,
 			(SDHCI_QUIRK_REG32_RW | SDHCI_QUIRK_BROKEN_VOLTAGE |
 			SDHCI_QUIRK_BROKEN_R1B | SDHCI_QUIRK_32BIT_DMA_ADDR));
-	return 0;
-}
-
-int misc_init_r(void)
-{
-	unsigned int boot_media = readl(SRAM_BASE + 0x34) & 0x7;
-
-	printf("boot media is 0x%x!\n", boot_media);
-
-#ifdef CONFIG_SIRF_NANDDISK
-	/*
-	 * nand and sd0 share the same slot
-	 * 0x3: sd0
-	 * 0x7: sd0 boot partition
-	 */
-	if (boot_media != 0x3 && boot_media != 0x7)
-		nanddisk_init();
-#endif
 	return 0;
 }
 
