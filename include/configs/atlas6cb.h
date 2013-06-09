@@ -152,6 +152,11 @@
 	"ext4load mmc 0:2 0x2008000 /boot/uImage;" \
 	"fdt addr 0x03608000; fdt resize; bootz 0x02008000 - 0x03608000"
 
+#define CONFIG_BOOTCOMMAND_NAND	\
+	"ext4load nanddisk 0:2 0x03608000 /boot/atlas6-evb.dtb;"	\
+	"ext4load nanddisk 0:2 0x2008000 /boot/uImage;"	\
+	"fdt addr 0x03608000; fdt resize; bootz 0x02008000 - 0x03608000"
+
 /* kernel image */
 #define CONFIG_BOOTM_LINUX			1
 
