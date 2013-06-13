@@ -133,24 +133,50 @@
 #define CONFIG_SYS_MMC_ENV_DEV			0
 #define CONFIG_SYS_MALLOC_LEN			(CONFIG_ENV_SIZE + (2 << 20))
 
+#define CONFIG_BOARD_LATE_INIT
+/*
+ * we always enable swsusp mmc 0:6, if there is a hibernation image,
+ * uboot will load it, otherwise, uboot will load cold linux
+ */
+#define CONFIG_EXTRA_ENV_SETTINGS \
+	"bootinf=nanddisk\0" \
+	"bootdev=0\0" \
+	"rootpart=2\0" \
+	"resumepart=6\0" \
+	"fdtaddr=0x03608000\0" \
+	"imgaddr=0x02008000\0" \
+	"meminfo=0\0" \
+	"fdtfile=/boot/atlas6-evb.dtb\0" \
+	"imgfile=/boot/uImage\0" \
+	"devargs=" \
+		"setenv bootargs no_console_suspend retain_initrd " \
+		"earlyprintk resumewait " \
+		"mem=${meminfo} " \
+		"console=ttySiRF1 " \
+		"lpj=7995392 " \
+		"real_root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
+		"resume=/dev/${bootinf}blk${bootdev}p${resumepart} "\
+		"scert_start=0x3800 " \
+		"scert_size=0x1000\0" \
+	"loadfdt=" \
+		"ext4load ${bootinf} ${bootdev}:${rootpart} "\
+		"${fdtaddr} ${fdtfile}\0" \
+	"loadimage=" \
+		"ext4load ${bootinf} ${bootdev}:${rootpart} "\
+		"${imgaddr} ${imgfile}\0" \
+	"fdtresize=" \
+		"fdt addr ${fdtaddr};" \
+		"fdt resize\0" \
+	"devboot=" \
+		"echo booting from ${bootinf} ${bootdev}:${rootpart}...;" \
+		"swsusp ${bootinf} ${bootdev}:${resumepart};" \
+		"run devargs loadfdt loadimage fdtresize;" \
+		"bootz ${imgaddr} - ${fdtaddr}\0"
+
 #define CONFIG_BOOTDELAY			3
 
-#define CONFIG_BOOTARGS_COMMON			"no_console_suspend mem=256M console=ttySiRF1 retain_initrd earlyprintk lpj=7995392"
-#define CONFIG_BOOTARGS_SD			CONFIG_BOOTARGS_COMMON" real_root=/dev/mmcblk0p2 mmc_core.removable=0 resume=/dev/mmcblk0p6 resumewait mmcboot=1 scert_start=0x3800 scert_size=0x1000"
-#define CONFIG_BOOTARGS 			CONFIG_BOOTARGS_SD
-/*
- * we always enable swsusp mmc 0:6, if there is a hibernation image, uboot will load it,
- * otherwise, uboot will load cold linux
- */
-#define CONFIG_BOOTCOMMAND	"mmc rescan; swsusp mmc 0:6;" \
-	"ext4load mmc 0:2 0x03608000 /boot/atlas6-evb.dtb;" \
-	"ext4load mmc 0:2 0x2008000 /boot/uImage;" \
-	"fdt addr 0x03608000; fdt resize; bootz 0x02008000 - 0x03608000"
+#define CONFIG_BOOTCOMMAND "run devboot"
 
-#define CONFIG_BOOTCOMMAND_NAND	\
-	"ext4load nanddisk 0:2 0x03608000 /boot/atlas6-evb.dtb;"	\
-	"ext4load nanddisk 0:2 0x2008000 /boot/uImage;"	\
-	"fdt addr 0x03608000; fdt resize; bootz 0x02008000 - 0x03608000"
 
 /* kernel image */
 #define CONFIG_BOOTM_LINUX			1

@@ -65,6 +65,48 @@ int board_init (void)
 	return 0;
 }
 
+#ifdef CONFIG_BOARD_LATE_INIT
+int board_late_init(void)
+{
+	unsigned int boot_media;
+	char mem_info[10];
+
+	boot_media = readl(SRAM_BASE + 0x34) & 0x7;
+
+	switch (boot_media) {
+	case 0x0:
+	case 0x6:
+		setenv("bootinf", "nand");
+		setenv("bootdev", "0");
+		break;
+	case 0x1:
+		setenv("bootinf", "usb");
+		setenv("bootdev", "1");
+		break;
+	case 0x2:
+		setenv("bootinf", "mmc");
+		setenv("bootdev", "2");
+		break;
+	case 0x3:
+		setenv("bootinf", "mmc");
+		setenv("bootdev", "0");
+		break;
+	case 0x4:
+		setenv("bootinf", "efuse");
+		break;
+	case 0x5:
+		setenv("bootinf", "spi");
+		setenv("bootdev", "1");
+		break;
+	}
+
+	sprintf(mem_info, "%dM", SDRAM_SIZE);
+	setenv("meminfo", mem_info);
+
+	return 0;
+}
+#endif
+
 void reset_cpu(unsigned long ignored)
 {
 #ifdef CONFIG_ARCH_MARCO
