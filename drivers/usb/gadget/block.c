@@ -87,7 +87,7 @@ block_dev_desc_t *block_dev_init(void)
 #ifdef CONFIG_SIRF_NANDDISK
 			if (!nanddisk_start)
 				nanddisk_init();
-			block_dev = get_dev("nanddisk", 0);
+			block_dev = get_dev("nand", 0);
 #else
 			error("Booting from nanddisk, but this image does not"
 					" support nanddisk device ...\n");

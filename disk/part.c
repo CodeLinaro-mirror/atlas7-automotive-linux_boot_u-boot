@@ -54,7 +54,7 @@ static const struct block_drvr block_drvr[] = {
 	{ .name = "usb", .get_dev = usb_stor_get_dev, },
 #endif
 #if defined(CONFIG_CMD_NANDDISK)
-	{ .name = "nanddisk", .get_dev = nanddisk_get_dev, },
+	{ .name = "nand", .get_dev = nanddisk_get_dev, },
 #endif
 #if defined(CONFIG_MMC)
 	{ .name = "mmc", .get_dev = mmc_get_dev, },

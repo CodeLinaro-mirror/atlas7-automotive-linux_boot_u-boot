@@ -52,7 +52,7 @@ int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 
 	if (strncmp(argv[1], "info", 4) == 0) {
 		printf("NANDDISK info:\n");
-		nanddisk_dev = get_dev("nanddisk", 0);
+		nanddisk_dev = get_dev("nand", 0);
 		if (!nanddisk_dev) {
 			printf("no valid nanddisk init.\n");
 			return 1;
@@ -71,7 +71,7 @@ int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 			unsigned long n;
 			printf("\nNANDDISK read: block # %ld, count %ld"
 					"...\n", blk, cnt);
-			nanddisk_dev = get_dev("nanddisk", 0);
+			nanddisk_dev = get_dev("nand", 0);
 			if (!nanddisk_dev) {
 				printf("no valid nanddisk init.\n");
 				return 1;
@@ -95,7 +95,7 @@ int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 			unsigned long n;
 			printf("\nNANDDISK write: block # %ld, count %ld"
 					"...\n",  blk, cnt);
-			nanddisk_dev = get_dev("nanddisk", 0);
+			nanddisk_dev = get_dev("nand", 0);
 			if (!nanddisk_dev) {
 				printf("no valid nanddisk init.\n");
 				return 1;
