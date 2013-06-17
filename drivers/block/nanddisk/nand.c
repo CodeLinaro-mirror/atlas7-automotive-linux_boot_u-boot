@@ -35,7 +35,6 @@ static int nanddisk_resouce[] = {
 	DMAC0_BASE,
 	INT_BASE,
 	UART1_MODULE_BASE,
-	CONFIG_NANDDISK_CODE_PHYADDR,
 };
 
 block_dev_desc_t nanddisk_dev_desc;
@@ -72,7 +71,7 @@ static unsigned boot_zone_log_sector_start, boot_zone_log_sector_num;
 static unsigned uboot_commit_flag_sector;
 static unsigned sector_size_shift;
 static PFN_NANDDISK_IOCTRL nanddisk_ioctrl
-	= (PFN_NANDDISK_IOCTRL)CONFIG_NANDDISK_CODE_PHYADDR;
+	= (PFN_NANDDISK_IOCTRL)CONFIG_NANDDISK_ENTRY_VADDR;
 
 static int adjust_img_for_rand(uchar *pbImageAddr)
 {
@@ -489,17 +488,13 @@ int nanddisk_init(void)
 
 	/* copy nanddisk code to its run work address */
 	NANDDISK_PRINTF("copy nanddisk binary to address 0x%x, size 0x%x\n",
-		CONFIG_NANDDISK_CODE_ADDR,
+		CONFIG_NANDDISK_ENTRY_VADDR,
 		(unsigned)&nanddisk_bin_end - (unsigned)&nanddisk_bin_start);
-	memcpy((void *)CONFIG_NANDDISK_CODE_PHYADDR,
-		(void *)&nanddisk_bin_start,
-		(unsigned)&nanddisk_bin_end - (unsigned)&nanddisk_bin_start);
+	memcpy((void *)CONFIG_NANDDISK_ENTRY_VADDR, (void *)&nanddisk_bin_start,
+	       (unsigned)&nanddisk_bin_end - (unsigned)&nanddisk_bin_start);
 
 	NANDDISK_PRINTF("copy nanddisk binary finish!\n");
-	/*
-	 * should sync the icache with dcache here,
-	 * I did not find existed cache functions in uboot.
-	 */
+
 	flush_dcache_all();
 
 	space_size = CONFIG_NANDDISK_CODE_SIZE;
@@ -549,6 +544,15 @@ int nanddisk_init(void)
 		addr_map_nanddisk++;
 		i++;
 	}
+
+	addr_map_nanddisk->flag = 0;
+	addr_map_nanddisk->pa = CONFIG_NANDDISK_ENTRY_PADDR;
+	addr_map_nanddisk->va = (void *)CONFIG_NANDDISK_ENTRY_VADDR;
+	addr_map_nanddisk->size = CONFIG_NANDDISK_CODE_SIZE;
+	NANDDISK_PRINTF("fw paddr:0x%x, vaddr:0x%x, size:0x%x\n",
+			addr_map_nanddisk->va,
+			addr_map_nanddisk->pa,
+			addr_map_nanddisk->size);
 
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_NEW_ADDRESS_MAP, nanddisk_map_tbl,
 		sizeof(nanddisk_map_tbl), NULL, 0, NULL)) {
