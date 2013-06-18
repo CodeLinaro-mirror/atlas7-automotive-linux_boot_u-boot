@@ -73,10 +73,12 @@
 /* FLASH and environment organization */
 #define CONFIG_SYS_NO_FLASH			1
 
+#if 0
 /* Keep L2 Cache Disabled */
 #define CONFIG_L2_OFF				1
 #define CONFIG_SYS_ICACHE_OFF			1
 #define CONFIG_SYS_DCACHE_OFF			1
+#endif
 
 /* Clock */
 #define CONFIG_SYS_CLK_FREQ			24000000
