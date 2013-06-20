@@ -524,6 +524,7 @@ void board_init_r(gd_t *id, ulong dest_addr)
 	ulong flash_size;
 #endif
 
+	gd->flags |= GD_FLG_RELOC;	/* tell others: relocation done */
 	bootstage_mark_name(BOOTSTAGE_ID_START_UBOOT_R, "board_init_r");
 
 	monitor_flash_len = _end_ofs;
@@ -543,8 +544,6 @@ void board_init_r(gd_t *id, ulong dest_addr)
 	set_cpu_clk_info(); /* Setup clock information */
 #endif
 	serial_initialize();
-
-	gd->flags |= GD_FLG_RELOC;	/* tell others: relocation done */
 
 	debug("Now running in RAM - U-Boot at: %08lx\n", dest_addr);
 
