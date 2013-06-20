@@ -25,6 +25,7 @@
 #include <asm/errno.h>
 #include <asm/byteorder.h>
 #include <part.h>
+#include <asm/unaligned.h>
 
 #include "usbmsd.h"
 
@@ -1284,6 +1285,7 @@ static int send_status(struct usb_msd_context *fsg, char *buf)
 	struct lun *curlun = fsg->curlun;
 	u8 status = USB_STATUS_PASS;
 	u32 sd, sdinfo = 0;
+	u32 usb_bulk_cs_sig;
 	struct bulk_cs_wrap *csw = (struct bulk_cs_wrap *) buf;
 
 	if (curlun) {
@@ -1306,7 +1308,8 @@ static int send_status(struct usb_msd_context *fsg, char *buf)
 	}
 
 	/* Store and send the Bulk-only CSW */
-	csw->Signature = __constant_cpu_to_le32(USB_BULK_CS_SIG);
+	usb_bulk_cs_sig = USB_BULK_CS_SIG;
+	csw->Signature = get_unaligned_le32(&usb_bulk_cs_sig);
 	csw->Tag = fsg->tag;
 	csw->Residue = cpu_to_le32(fsg->residue);
 	csw->Status = status;
