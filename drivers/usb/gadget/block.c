@@ -44,6 +44,20 @@ typedef enum _BOOT_DEVICE {
 
 static BOOT_DEVICE get_boot_dev(void)
 {
+#ifdef CONFIG_ARCH_PRIMAII
+	unsigned boot_mode = readl(BOOT_DEV_SEL) & 0x3f;
+	printf("bootmode is 0x%x\n", boot_mode);
+	if (0x01 == (boot_mode >> 4))
+		return BOOT_DEV_SD1_NORMAL;
+	else if (0x0d == (boot_mode & 0x0f) || (0x0e == (boot_mode & 0x0f)))
+		return BOOT_DEV_SD0_NORMAL;
+	else
+		return BOOT_DEV_NAND;
+
+	return BOOT_DEV_INVALID;
+#endif
+
+#ifdef CONFIG_ARCH_ATLASVI
 	unsigned bootMode_jmp = readl(BOOT_DEV_SEL) & 0x7;
 	unsigned bootMode = readl(BOOT_DEV_RAM) & 0x7;
 
@@ -66,6 +80,7 @@ static BOOT_DEVICE get_boot_dev(void)
 		return BOOT_DEV_EFUSE;
 	}
 	return BOOT_DEV_INVALID;
+#endif
 }
 
 block_dev_desc_t *block_dev_init(void)

@@ -27,6 +27,8 @@
 #define CONFIG_IDENT_STRING	"\n\n"COPYRIGHT_COMPANY"\n"
 #define CONFIG_SYS_PROMPT	"SiRFprima2 # "
 
+#define CONFIG_ARCH_PRIMAII
+
 /*
  * Enable Device Tree Support
  */
@@ -109,6 +111,10 @@
 #define CONFIG_USB_EHCI_SIRF	        	1
 #define CONFIG_USB_STORAGE			1
 #define CONFIG_CMD_USB				1
+
+/* USB Device */
+#define CONFIG_USB_DEVICE
+#define CONFIG_SIRF_UMS
 
 /* Size of malloc() pool */
 #define CONFIG_ENV_SIZE  			0x10000 /* Total Size of Environment Sector */

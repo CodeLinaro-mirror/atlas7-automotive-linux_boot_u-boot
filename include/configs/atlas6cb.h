@@ -28,6 +28,8 @@
 #define CONFIG_IDENT_STRING	"\n\n"COPYRIGHT_COMPANY"\n"COPYRIGHT_AUTHOR
 #define CONFIG_SYS_PROMPT	"SiRFatlas6 # "
 
+#define CONFIG_ARCH_ATLASVI
+
 /*
  * Enable Device Tree Support
  */
