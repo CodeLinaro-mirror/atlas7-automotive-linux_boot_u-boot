@@ -47,7 +47,7 @@ int board_init (void)
 {
 	unsigned int boot_media;
 
-	boot_media = readl(SRAM_BASE + 0x34) & 0x7;
+	boot_media = readl(NAND_BASE + NAND_BOOTMODE) & 0x7;
 
 	printf("boot media is 0x%x!\n", boot_media);
 
@@ -71,7 +71,7 @@ int board_late_init(void)
 	unsigned int boot_media;
 	char mem_info[10];
 
-	boot_media = readl(SRAM_BASE + 0x34) & 0x7;
+	boot_media = readl(NAND_BASE + NAND_BOOTMODE) & 0x7;
 
 	switch (boot_media) {
 	case 0x0:
