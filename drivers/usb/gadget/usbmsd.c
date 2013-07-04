@@ -315,6 +315,7 @@ static void usbmsd_init_strings(void)
 static void usbmsd_init_instances(void)
 {
 	int i;
+	unsigned short value;
 
 	/* initialize device instance */
 	memset(device_instance, 0, sizeof(struct usb_device_instance));
@@ -373,13 +374,16 @@ static void usbmsd_init_instances(void)
 
 		endpoint_instance[i].endpoint_address =
 			ep_descriptor_ptrs[i - 1]->bEndpointAddress;
+
+		value = ep_descriptor_ptrs[i - 1]->wMaxPacketSize;
 		endpoint_instance[i].rcv_packetSize =
-			le16_to_cpu(ep_descriptor_ptrs[i - 1]->wMaxPacketSize);
+			get_unaligned_le16(&value);
+
 		endpoint_instance[i].rcv_attributes =
 			ep_descriptor_ptrs[i - 1]->bmAttributes;
 
 		endpoint_instance[i].tx_packetSize =
-			le16_to_cpu(ep_descriptor_ptrs[i - 1]->wMaxPacketSize);
+			get_unaligned_le16(&value);
 
 		endpoint_instance[i].tx_attributes =
 			ep_descriptor_ptrs[i - 1]->bmAttributes;
