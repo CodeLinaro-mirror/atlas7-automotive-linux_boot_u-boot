@@ -561,7 +561,7 @@ int nanddisk_init(void)
 	}
 
 	/* enable nanddisk debug message */
-	enable = 1;
+	enable = CONFIG_NANDDISK_DEBUG;
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_ENABLE_MSG, &enable,
 		sizeof(unsigned), NULL, 0, NULL)) {
 		NANDDISK_PRINTF("NAND_IOCTRL_ENABLE_MSG failed.\n");
