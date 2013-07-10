@@ -30,33 +30,28 @@
 int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 {
 	block_dev_desc_t *nanddisk_dev = NULL;
-	extern int nanddisk_start;
 
 	if (argc < 2)
 		return CMD_RET_USAGE;
 
 	if (strncmp(argv[1], "init", 4) == 0) {
 		printf("init NANDDISK...\n");
-		return nanddisk_init();
-	}
-
-	if (!nanddisk_start) {
-		printf("please run 'ndisk init' first.\n");
-		return 1;
+		return !!nanddisk_init();
 	}
 
 	if (strncmp(argv[1], "reset", 5) == 0) {
 		printf("reset NANDDISK...\n");
-		return nanddisk_reset();
+		return !!nanddisk_reset();
+	}
+
+	nanddisk_dev = get_dev("nand", 0);
+	if (!nanddisk_dev || !nanddisk_dev->blksz) {
+		printf("no valid nanddisk, try 'ndisk init' first.\n");
+		return 1;
 	}
 
 	if (strncmp(argv[1], "info", 4) == 0) {
 		printf("NANDDISK info:\n");
-		nanddisk_dev = get_dev("nand", 0);
-		if (!nanddisk_dev) {
-			printf("no valid nanddisk init.\n");
-			return 1;
-		}
 		printf("blocks count = %ld\n", nanddisk_dev->lba);
 		printf("block size = %ld\n", nanddisk_dev->blksz);
 		printf("firmware version = %s\n", nanddisk_dev->revision);
@@ -71,11 +66,6 @@ int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 			unsigned long n;
 			printf("\nNANDDISK read: block # %ld, count %ld"
 					"...\n", blk, cnt);
-			nanddisk_dev = get_dev("nand", 0);
-			if (!nanddisk_dev) {
-				printf("no valid nanddisk init.\n");
-				return 1;
-			}
 			n = nanddisk_dev->block_read(0, blk, cnt,
 					(ulong *)addr);
 			printf("%ld blocks read: %s\n", n,
@@ -86,7 +76,6 @@ int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 		}
 	}
 
-
 	if (strcmp(argv[1], "write") == 0) {
 		if (argc == 5) {
 			unsigned long addr = simple_strtoul(argv[2], NULL, 16);
@@ -95,11 +84,6 @@ int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 			unsigned long n;
 			printf("\nNANDDISK write: block # %ld, count %ld"
 					"...\n",  blk, cnt);
-			nanddisk_dev = get_dev("nand", 0);
-			if (!nanddisk_dev) {
-				printf("no valid nanddisk init.\n");
-				return 1;
-			}
 			n = nanddisk_dev->block_write(0, blk, cnt,
 					(ulong *)addr);
 			printf("%ld blocks write: %s\n", n,

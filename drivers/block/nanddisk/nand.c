@@ -59,7 +59,6 @@ block_dev_desc_t nanddisk_dev_desc;
 
 static u16 CHIP_ID;
 
-unsigned nanddisk_start;
 static unsigned boot_zone_size;
 
 static struct NAND_CHIP_INFO nand_chip_info;
@@ -465,11 +464,6 @@ int nanddisk_init(void)
 	unsigned map_size;
 	unsigned space_size;
 
-	if (nanddisk_start) {
-		NANDDISK_PRINTF("nanddisk init already!\n");
-		return 0;
-	}
-
 	nandboot = 1;
 
 	/* CHIP_ID |= (rCHIP_ID << 16) >> 16; */
@@ -739,8 +733,6 @@ int nanddisk_init(void)
 		nanddisk_dev_desc.lba);
 	NANDDISK_PRINTF("size of nanddisk_dev_desc.lba = %d\n",
 		sizeof(nanddisk_dev_desc.lba));
-
-	nanddisk_start = 1;
 
 	return 0;
 }
