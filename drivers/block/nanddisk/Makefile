@@ -44,6 +44,9 @@ NANDDISK_OBJ := $(addprefix $(obj),nanddisk.o)
 
 $(NANDDISK_OBJ) : NANDDisk.bin
 
+# SEE README.arm-unaligned-accesses
+$(obj)nand.o: CFLAGS += $(PLATFORM_NO_UNALIGNED)
+
 #########################################################################
 
 # defines $(obj).depend target
