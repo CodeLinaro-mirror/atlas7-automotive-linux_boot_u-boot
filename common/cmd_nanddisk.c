@@ -26,22 +26,22 @@
 #include <net.h>
 #include <part.h>
 #include <malloc.h>
+#include <asm/arch/nand.h>
 
 int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 {
+	char *cmd;
+
 	block_dev_desc_t *nanddisk_dev = NULL;
 
 	if (argc < 2)
 		return CMD_RET_USAGE;
 
-	if (strncmp(argv[1], "init", 4) == 0) {
+	cmd = argv[1];
+
+	if (strncmp(cmd, "init", 4) == 0) {
 		printf("init NANDDISK...\n");
 		return !!nanddisk_init();
-	}
-
-	if (strncmp(argv[1], "reset", 5) == 0) {
-		printf("reset NANDDISK...\n");
-		return !!nanddisk_reset();
 	}
 
 	nanddisk_dev = get_dev("nand", 0);
@@ -50,7 +50,21 @@ int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 		return 1;
 	}
 
-	if (strncmp(argv[1], "info", 4) == 0) {
+	if (strncmp(cmd, "erase", 5) == 0) {
+		if (cmd[5] != 0) {
+			if (!strcmp(&cmd[5], ".part")) {
+				printf("erase part chip...\n");
+				return !!nanddisk_reset();
+			} else if (!strcmp(&cmd[5], ".chip")) {
+				printf("erase whole chip...\n");
+				return !!nanddisk_erase();
+			} else {
+				goto usage;
+			}
+		}
+	}
+
+	if (strncmp(cmd, "info", 4) == 0) {
 		printf("NANDDISK info:\n");
 		printf("blocks count = %ld\n", nanddisk_dev->lba);
 		printf("block size = %ld\n", nanddisk_dev->blksz);
@@ -58,7 +72,7 @@ int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 		return 0;
 	}
 
-	if (strcmp(argv[1], "read") == 0) {
+	if (strcmp(cmd, "read") == 0) {
 		if (argc == 5) {
 			unsigned long addr = simple_strtoul(argv[2], NULL, 16);
 			unsigned long blk  = simple_strtoul(argv[3], NULL, 16);
@@ -76,7 +90,7 @@ int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 		}
 	}
 
-	if (strcmp(argv[1], "write") == 0) {
+	if (strcmp(cmd, "write") == 0) {
 		if (argc == 5) {
 			unsigned long addr = simple_strtoul(argv[2], NULL, 16);
 			unsigned long blk  = simple_strtoul(argv[3], NULL, 16);
@@ -94,6 +108,7 @@ int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 		}
 	}
 
+usage:
 	return CMD_RET_USAGE;
 }
 
@@ -102,7 +117,8 @@ U_BOOT_CMD(
 	"NANDDISK firmware",
 	"init - init nanddisk firmware.\n"
 	"ndisk info - nanddisk information.\n"
-	"ndisk reset - reset nand storage, all data will be lost.\n"
+	"ndisk erase.part - erase the data partition.\n"
+	"ndisk erase.chip - erase the whole nand.\n"
 	"ndisk read addr blk# cnt - read `cnt' blocks starting at\n"
 	"	block `blk#' to memory address `addr'\n"
 	"ndisk write addr blk# cnt - write `cnt' blocks starting at\n"
