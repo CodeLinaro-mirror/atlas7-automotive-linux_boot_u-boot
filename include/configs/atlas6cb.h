@@ -195,6 +195,7 @@
 #define CONFIG_CMD_STORAGE			1
 #define CONFIG_CMD_FAT				1
 #define CONFIG_CMD_EXT4
+#define CONFIG_CMD_EXT4_WRITE
 #define CONFIG_CMDLINE_EDITING
 #define CONFIG_AUTO_COMPLETE
 /* undef to save memory */
