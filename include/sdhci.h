@@ -226,6 +226,7 @@
 #define SDHCI_QUIRK_NO_CD		(1 << 5)
 #define SDHCI_QUIRK_WAIT_SEND_CMD	(1 << 6)
 #define SDHCI_QUIRK_NO_SIMULT_VDD_AND_POWER (1 << 7)
+#define SDHCI_QUIRK_AUTO_STOP_CMD12	(1 << 8)
 
 /* to make gcc happy */
 struct sdhci_host;

@@ -150,6 +150,8 @@ int sdhci_send_command(struct mmc *mmc, struct mmc_cmd *cmd,
 	/* We shouldn't wait for data inihibit for stop commands, even
 	   though they might use busy signaling */
 	if (cmd->cmdidx == MMC_CMD_STOP_TRANSMISSION) {
+		if (host->quirks & SDHCI_QUIRK_AUTO_STOP_CMD12)
+			return 0;
 		mask &= ~SDHCI_DATA_INHIBIT;
 		udelay(100);
 	}
@@ -188,8 +190,11 @@ int sdhci_send_command(struct mmc *mmc, struct mmc_cmd *cmd,
 		sdhci_writeb(host, 0xe, SDHCI_TIMEOUT_CONTROL);
 		mode = SDHCI_TRNS_BLK_CNT_EN;
 		trans_bytes = data->blocks * data->blocksize;
-		if (data->blocks > 1)
+		if (data->blocks > 1) {
 			mode |= SDHCI_TRNS_MULTI;
+			if (host->quirks & SDHCI_QUIRK_AUTO_STOP_CMD12)
+				mode |= SDHCI_TRNS_ACMD12;
+		}
 
 		if (data->flags == MMC_DATA_READ)
 			mode |= SDHCI_TRNS_READ;
