@@ -126,7 +126,8 @@ int board_mmc_init(struct mmc *mmc)
 #endif
 	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC_IDX), 100000000, 400000,
 			(SDHCI_QUIRK_REG32_RW | SDHCI_QUIRK_BROKEN_VOLTAGE |
-			SDHCI_QUIRK_WAIT_SEND_CMD));
+			SDHCI_QUIRK_WAIT_SEND_CMD |
+			SDHCI_QUIRK_AUTO_STOP_CMD12));
 	return 0;
 }
 
