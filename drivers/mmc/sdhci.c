@@ -135,7 +135,7 @@ int sdhci_send_command(struct mmc *mmc, struct mmc_cmd *cmd,
 	int trans_bytes = 0, is_aligned = 1;
 	u32 mask, flags, mode;
 	unsigned int timeout, start_addr = 0;
-	unsigned int retry = 10000;
+	unsigned int retry = 1000000;
 	if (host->clock <= mmc->f_min) udelay(60);
 
 	/* Wait max 10 ms */
