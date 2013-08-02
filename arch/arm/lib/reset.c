@@ -23,6 +23,7 @@
 
 #include <common.h>
 
+#ifndef CONFIG_HAVE_OWN_RESET
 int do_reset(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 {
 	puts ("resetting ...\n");
@@ -35,3 +36,4 @@ int do_reset(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 	/*NOTREACHED*/
 	return 0;
 }
+#endif

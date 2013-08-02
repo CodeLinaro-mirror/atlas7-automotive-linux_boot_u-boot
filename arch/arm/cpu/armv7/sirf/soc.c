@@ -7,6 +7,8 @@
  */
 
 #include <common.h>
+#include <asm/io.h>
+#include <asm/arch/timer.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -56,3 +58,20 @@ void enable_caches(void)
 	invalidate_icache_all();
 }
 #endif
+
+void sirfsoc_set_watchdog(u32 timeout, int enable)
+{
+	u32 timeout_ticks = timeout * 1000000;
+	writel(timeout_ticks, TIMER_MATCH_5);
+#ifdef CONFIG_ARCH_MARCO
+	writel(enable << 1, TIMER_32COUNTER_5_CTRL);
+#else
+	writel((enable << SIRFSOC_TIMER_WDT_INDEX), TIMER_INT_EN);
+#endif
+	writel(enable, TIMER_WATCHDOG_EN);
+}
+
+void arch_preboot_os()
+{
+	sirfsoc_set_watchdog(CONFIG_BOOT_TIMEOUT, 1);
+}

@@ -20,6 +20,7 @@
 
 #include <common.h>
 #include <asm/io.h>
+#include <asm/processor.h>
 #include <asm/arch/mmc.h>
 #include <asm/arch/nand.h>
 #include <asm/arch/efuse.h>
@@ -34,6 +35,52 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
+static u32 sirfsoc_cpu_iobrg_readl(u32 addr)
+{
+	while (__raw_readl(CPU_IO_BRIDGE + CPUIOBRG_CTRL))
+		cpu_relax();
+	__raw_writel(0x0, CPU_IO_BRIDGE + CPUIOBRG_WRBE);
+	__raw_writel(addr, CPU_IO_BRIDGE + CPUIOBRG_ADDR);
+	__raw_writel(0x1, CPU_IO_BRIDGE + CPUIOBRG_CTRL);
+	while (__raw_readl(CPU_IO_BRIDGE + CPUIOBRG_CTRL))
+		cpu_relax();
+
+	return __raw_readl(CPU_IO_BRIDGE + CPUIOBRG_DATA);
+}
+
+static void sirfsoc_cpu_iobrg_writel(u32 val, u32 addr)
+{
+
+	while (__raw_readl(CPU_IO_BRIDGE + CPUIOBRG_CTRL))
+		cpu_relax();
+	__raw_writel(0x1, CPU_IO_BRIDGE + CPUIOBRG_WRBE);
+	__raw_writel(addr, CPU_IO_BRIDGE + CPUIOBRG_ADDR);
+	__raw_writel(val, CPU_IO_BRIDGE + CPUIOBRG_DATA);
+	__raw_writel(0x1, CPU_IO_BRIDGE + CPUIOBRG_CTRL);
+	while (__raw_readl(CPU_IO_BRIDGE + CPUIOBRG_CTRL))
+		cpu_relax();
+
+	return;
+}
+
+static void sirfsoc_board_shutdown()
+{
+	sirfsoc_cpu_iobrg_writel(sirfsoc_cpu_iobrg_readl(PWRC_PDN_CTRL) |
+		PWRC_PDN_START_BIT | (PWRC_PDN_MODE_BIT | 0x11), PWRC_PDN_CTRL);
+}
+static void sirfsoc_board_reset()
+{
+	puts ("resetting ...\n");
+
+	udelay (50000);				/* wait 50 ms */
+
+	disable_interrupts();
+	reset_cpu(0);
+
+	/*NOTREACHED*/
+	return 0;
+}
+
 int dram_init (void)
 {
 	gd->bd->bi_dram[0].start = CONFIG_SYS_SDRAM_BASE;
@@ -42,6 +89,125 @@ int dram_init (void)
 	gd->ram_size = CONFIG_SYS_SDRAM_SIZE;
 
 	return 0;
+}
+
+void sirfsoc_cmd_err_handler(char *arg)
+{
+
+	if ((strstr(arg, "ext4load") && strstr(arg, "fdtfile")) ||
+			(strstr(arg, "fdt") && (strstr(arg, "addr") ||
+			strstr(arg, "resize"))) ||
+			(strstr(arg, "ext4load") && strstr(arg, "imgfile")) ||
+			strstr(arg, "bootz")) {
+		sirfsoc_board_reset(NULL, 0, 0, NULL);
+	}
+}
+
+#define BOOT_CONFIG_MAX_SIZE	128
+
+static int sirfsoc_get_image_index(char *idx_name)
+{
+	int idx;
+	char *delim = "=;\n";
+	char *boot_cfg, *p;
+
+	run_command(getenv("loadbootcfg"), 0);
+	memset((void *)(getenv_hex("bootcfgaddr", 0)
+			+ BOOT_CONFIG_MAX_SIZE), '\0', 1);
+	boot_cfg = strdup((const char *)getenv_hex("bootcfgaddr", 0));
+
+	while ((p = strsep(&boot_cfg, delim)) != NULL) {
+		if (!strcmp(p, idx_name)) {
+			idx = simple_strtoul(
+				strsep(&boot_cfg, delim), NULL, 10);
+			return idx;
+		}
+	}
+
+	return 0;
+}
+
+static void sirfsoc_apply_boot_config()
+{
+	int idx;
+	char tmp[128];
+
+	idx = getenv_ulong(CONFIG_KERNEL_INDEX, 10, 0);
+	if ((idx != 1) && (idx != 2)) {
+		idx = sirfsoc_get_image_index(CONFIG_KERNEL_INDEX);
+		setenv_ulong(CONFIG_KERNEL_INDEX, idx);
+	}
+	sprintf(tmp, "%s-v%d", getenv("imgfile"), idx);
+	setenv("imgfile", tmp);
+	sprintf(tmp, "%s-v%d", getenv("fdtfile"), idx);
+	setenv("fdtfile", tmp);
+
+	idx = getenv_ulong(CONFIG_RECOVERY_INDEX, 10, 0);
+	if ((idx != 1) && (idx != 2)) {
+		idx = sirfsoc_get_image_index(CONFIG_RECOVERY_INDEX);
+		setenv_ulong(CONFIG_RECOVERY_INDEX, idx);
+	}
+	sprintf(tmp, "%s-v%d", getenv("rcvfile"), idx);
+	setenv("rcvfile", tmp);
+	sprintf(tmp, "%s-v%d", getenv("rcvfdtfile"), idx);
+	setenv("rcvfdtfile", tmp);
+}
+
+static void sirfsoc_change_image_index(char *idx_name)
+{
+	int idx;
+	idx = sirfsoc_get_image_index(idx_name);
+	setenv_ulong(idx_name, (idx == 1) ? 2 : 1);
+}
+
+static void sirfsoc_check_boot_status()
+{
+	u32 boot_status = sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS);
+	if (!(boot_status & RECOVERY_MODE)) {
+		if (!(boot_status & KERNEL_BOOTING)) {
+			sirfsoc_cpu_iobrg_writel(
+				sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS) |
+				KERNEL_BOOTING,
+				SIRFSOC_BOOT_STATUS);
+		}
+		if (boot_status & KERNEL_BOOTING) {
+			if (boot_status & KERNEL_BOOTING_FAIL) {
+				printf("!!kernel image is not available, shutdown!!");
+				udelay(2000);
+				sirfsoc_board_shutdown();
+			} else {
+				printf("last kernel booting failed, change kernel index and try again\n");
+				sirfsoc_cpu_iobrg_writel(
+					sirfsoc_cpu_iobrg_readl(
+						SIRFSOC_BOOT_STATUS) |
+						KERNEL_BOOTING_FAIL,
+						SIRFSOC_BOOT_STATUS);
+				sirfsoc_change_image_index(CONFIG_KERNEL_INDEX);
+			}
+		}
+	} else {
+		if (!(boot_status & RECOVERY_BOOTING)) {
+			sirfsoc_cpu_iobrg_writel(
+				sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS) |
+				RECOVERY_BOOTING,
+				SIRFSOC_BOOT_STATUS);
+		}
+		if (boot_status & RECOVERY_BOOTING) {
+			if (boot_status & RECOVERY_BOOTING_FAIL) {
+				printf("!!recovery image is not available, shutdown!!");
+				udelay(2000);
+				sirfsoc_board_shutdown();
+			} else {
+				printf("last recovery booting failed, change recovery index and try again\n");
+				sirfsoc_cpu_iobrg_writel(
+					sirfsoc_cpu_iobrg_readl(
+						SIRFSOC_BOOT_STATUS) |
+						RECOVERY_BOOTING_FAIL,
+						SIRFSOC_BOOT_STATUS);
+				sirfsoc_change_image_index(CONFIG_RECOVERY_INDEX);
+			}
+		}
+	}
 }
 
 int board_init (void)
@@ -138,6 +304,9 @@ int board_late_init(void)
 #endif
 	sprintf(mem_info, "%dM", SDRAM_SIZE);
 	setenv("meminfo", mem_info);
+
+	sirfsoc_check_boot_status();
+	sirfsoc_apply_boot_config();
 
 	return 0;
 }
@@ -281,3 +450,14 @@ void ft_board_setup(void *blob, bd_t *bd)
 	if (!ft_board_fixup_lcd(blob))
 		printf("To fix the lcd fdt wrong\n");
 }
+
+#if defined (CONFIG_HAVE_OWN_RESET)
+int do_reset(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
+{
+	sirfsoc_cpu_iobrg_writel(
+		sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS) & ~0xf,
+		SIRFSOC_BOOT_STATUS);
+
+	sirfsoc_board_reset();
+}
+#endif

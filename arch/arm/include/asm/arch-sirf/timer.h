@@ -74,4 +74,6 @@
 #define TIMER_LATCHED_HI			(OST_MODULE_BASE + 0x0038)
 #endif
 
+#define SIRFSOC_TIMER_WDT_INDEX			5
+
 #endif

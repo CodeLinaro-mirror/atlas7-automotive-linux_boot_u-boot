@@ -1569,6 +1569,7 @@ int run_command_list(const char *cmd, int len, int flag)
 /****************************************************************************/
 
 #if defined(CONFIG_CMD_RUN)
+extern void sirfsoc_cmd_err_handler(char *);
 int do_run (cmd_tbl_t * cmdtp, int flag, int argc, char * const argv[])
 {
 	int i;
@@ -1585,7 +1586,14 @@ int do_run (cmd_tbl_t * cmdtp, int flag, int argc, char * const argv[])
 		}
 
 		if (run_command(arg, flag) != 0)
+#if defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_PRIMAII)
+		{
+			sirfsoc_cmd_err_handler(arg);
 			return 1;
+		}
+#else
+			return 1;
+#endif
 	}
 	return 0;
 }
