@@ -45,20 +45,33 @@ int dram_init (void)
 
 int board_init (void)
 {
-	unsigned int boot_media;
-
-	boot_media = readl(NAND_BASE + NAND_BOOTMODE) & 0x7;
-
+	unsigned int boot_media, nand_boot;
+	boot_media = readl(NAND_BASE + NAND_BOOTMODE);
 	printf("boot media is 0x%x!\n", boot_media);
 
-#ifdef CONFIG_SIRF_NANDDISK
+#if defined(CONFIG_ARCH_PRIMAII)
+	/*
+	 * nand and sd0 share the same slot
+	 * 0xd: sd0
+	 * 0xe: sd0 boot partition
+	 */
+	boot_media &= 0xf;
+	nand_boot = (boot_media != 0xd && boot_media != 0xe);
+#elif defined(CONFIG_ARCH_ATLASVI)
 	/*
 	 * nand and sd0 share the same slot
 	 * 0x3: sd0
 	 * 0x7: sd0 boot partition
 	 */
-	if (boot_media != 0x3 && boot_media != 0x7)
+	boot_media &= 0x7;
+	nand_boot = (boot_media != 0x3 && boot_media != 0x7);
+#endif
+
+#ifdef CONFIG_SIRF_NANDDISK
+	if (nand_boot)
 		nanddisk_init();
+	else
+		printf("wrong jumper!\n");
 #endif
 
 	sirf_dm9000_hw_init();
@@ -71,6 +84,21 @@ int board_late_init(void)
 	unsigned int boot_media;
 	char mem_info[10];
 
+#if defined(CONFIG_ARCH_PRIMAII)
+	boot_media = readl(NAND_BASE + NAND_BOOTMODE) & 0x3f;
+
+	if (0x01 == (boot_media >> 4)) {
+		setenv("bootinf", "mmc");
+		setenv("bootdev", "2");
+	} else if (0x0d == (boot_media & 0x0f) ||
+		   0x0e == (boot_media & 0x0f)) {
+		setenv("bootinf", "mmc");
+		setenv("bootdev", "0");
+	} else {
+		setenv("bootinf", "nand");
+		setenv("bootdev", "0");
+	}
+#elif defined(CONFIG_ARCH_ATLASVI)
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE) & 0x7;
 
 	switch (boot_media) {
@@ -99,7 +127,7 @@ int board_late_init(void)
 		setenv("bootdev", "1");
 		break;
 	}
-
+#endif
 	sprintf(mem_info, "%dM", SDRAM_SIZE);
 	setenv("meminfo", mem_info);
 

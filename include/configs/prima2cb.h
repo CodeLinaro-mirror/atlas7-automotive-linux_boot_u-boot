@@ -62,8 +62,6 @@
 #define CONFIG_SYS_SDRAM_SIZE		(SDRAM_SIZE * 0x100000)
 #define CONFIG_SYS_SDRAM_SIZE_M		SDRAM_SIZE
 
-#define CONFIG_SYS_BOOT_PARAM_ADDR	0x00000100
-
 #define CONFIG_SYS_LOAD_ADDR		0x02008000
 #define CONFIG_SYS_MEMTEST_START	CONFIG_SYS_SDRAM_BASE
 #define CONFIG_SYS_MEMTEST_END		(CONFIG_SYS_SDRAM_BASE + 0x10000000)
@@ -74,31 +72,52 @@
 
 /* Mach Type */
 #include <asm/mach-types.h>
-#define CONFIG_MACH_TYPE			MACH_TYPE_PRIMA2_EVB
 
 /* FLASH and environment organization */
 #define CONFIG_SYS_NO_FLASH			1
-
-#if 0
-/* Keep L2 Cache Disabled */
-#define CONFIG_L2_OFF				1
-#define CONFIG_SYS_ICACHE_OFF			1
-#define CONFIG_SYS_DCACHE_OFF			1
-#endif
 
 /* Clock */
 #define CONFIG_SYS_CLK_FREQ			24000000
 #define CONFIG_SYS_HZ				1000
 
+/**
+ * #define CONFIG_L2_OFF				1
+ * #define CONFIG_SYS_ICACHE_OFF			1
+ * #define CONFIG_SYS_DCACHE_OFF			1
+ */
+
+#ifndef CONFIG_SYS_L2CACHE_OFF
+#define CONFIG_SYS_L2_PL310		1
+#define CONFIG_SYS_PL310_BASE		0x80040000
+#endif
+
 /* SD/MMC */
 #define CONFIG_MMC				1
 #define CONFIG_PRIMA2_MMC			1
-//#define CONFIG_MMC_TRACE			1
 #define CONFIG_GENERIC_MMC			1
 #define CONFIG_SIRF_MMC				1
 #define CONFIG_SIRF_MMC_IDX			0
 #define CONFIG_SDHCI				1
 #define CONFIG_SIRF_SDHCI			1
+
+/* NAND */
+#define CONFIG_SIRF_NANDDISK
+
+#ifdef CONFIG_SIRF_NANDDISK
+ /*
+  * when use USB MSD to update uboot, we do not know what is the total size
+  * of uboot. The update shell will write to this sector to indicate the
+  * uboot has been finished to transfer
+  */
+#define CONFIG_UBOOT_COMMIT_FLAG_ADDR   0x200000
+#define CONFIG_NANDDISK_CODE_SIZE       (0x200000)
+/*fix at 96M, so that need not rebuild nanddisk.bin for each ram size*/
+#define CONFIG_NANDDISK_ENTRY_PADDR     0x06000000
+#define CONFIG_NANDDISK_ENTRY_VADDR     \
+        (KERNEL_MEM_BASE + CONFIG_NANDDISK_ENTRY_PADDR)
+#define CONFIG_CMD_NANDDISK
+#define CONFIG_NANDDISK_DEBUG           0
+#endif /*CONFIG_SIRF_NANDDISK*/
 
 /* Partition */
 #define CONFIG_PARTITIONS			1
@@ -117,19 +136,55 @@
 #define CONFIG_SIRF_UMS
 
 /* Size of malloc() pool */
-#define CONFIG_ENV_SIZE  			0x10000 /* Total Size of Environment Sector */
-#define CONFIG_KERNEL_IMAGE_START		0x300000
-#define CONFIG_ENV_OFFSET			(CONFIG_KERNEL_IMAGE_START-CONFIG_ENV_SIZE)      /* environment starts here  */
-#define CONFIG_ENV_IS_IN_MMC			1
+#define CONFIG_ENV_SIZE				(16 << 10)
+#define CONFIG_ENV_IS_NOWHERE			1
 #define CONFIG_SYS_MMC_ENV_DEV			0
 #define CONFIG_SYS_MALLOC_LEN			(CONFIG_ENV_SIZE + (2 << 20))
 
+#define CONFIG_BOARD_LATE_INIT
+/*
+ * we always enable swsusp mmc 0:6, if there is a hibernation image,
+ * uboot will load it, otherwise, uboot will load cold linux
+ */
+#define CONFIG_EXTRA_ENV_SETTINGS \
+	"bootinf=nanddisk\0" \
+	"bootdev=0\0" \
+	"rootpart=2\0" \
+	"resumepart=6\0" \
+	"fdtaddr=0x03608000\0" \
+	"imgaddr=0x02008000\0" \
+	"meminfo=0\0" \
+	"fdtfile=/boot/prima2-evb.dtb\0" \
+	"imgfile=/boot/uImage\0" \
+	"devargs=" \
+		"setenv bootargs no_console_suspend retain_initrd " \
+		"earlyprintk resumewait " \
+		"mem=${meminfo} " \
+		"console=ttySiRF1 " \
+		"lpj=7995392 " \
+		"real_root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
+		"resume=/dev/${bootinf}blk${bootdev}p${resumepart} "\
+		"scert_start=0x3800 " \
+		"scert_size=0x1000\0" \
+	"loadfdt=" \
+		"ext4load ${bootinf} ${bootdev}:${rootpart} "\
+		"${fdtaddr} ${fdtfile}\0" \
+	"loadimage=" \
+		"ext4load ${bootinf} ${bootdev}:${rootpart} "\
+		"${imgaddr} ${imgfile}\0" \
+	"fdtresize=" \
+		"fdt addr ${fdtaddr};" \
+		"fdt resize\0" \
+	"devboot=" \
+		"echo booting from ${bootinf} ${bootdev}:${rootpart}...;" \
+		"swsusp ${bootinf} ${bootdev}:${resumepart};" \
+		"run devargs loadfdt loadimage fdtresize;" \
+		"bootz ${imgaddr} - ${fdtaddr}\0"
+
 #define CONFIG_BOOTDELAY			3
 
-#define CONFIG_BOOTARGS_COMMON			"no_console_suspend mem=512M console=ttySiRF1 retain_initrd earlyprintk lpj=7995392"
-#define CONFIG_BOOTARGS_SD			CONFIG_BOOTARGS_COMMON" real_root=/dev/mmcblk0p2 mmc_core.removable=0 resume=/dev/mmcblk0p6 resumewait mmcboot=1 scert_start=0x3800 scert_size=0x1000"
-#define CONFIG_BOOTARGS 			CONFIG_BOOTARGS_SD
-#define CONFIG_BOOTCOMMAND			"mmc rescan;mmc read 0x03608000 0x3780 0x80;mmc read 0x02008000 0x1800 0x2000;fdt addr 0x03608000; fdt resize; bootz 0x02008000 - 0x03608000"
+#define CONFIG_BOOTCOMMAND "run devboot"
+
 
 /* kernel image */
 #define CONFIG_BOOTM_LINUX			1
@@ -145,9 +200,15 @@
 #define CONFIG_CMD_MMC				1
 #define CONFIG_CMD_STORAGE			1
 #define CONFIG_CMD_FAT				1
+#define CONFIG_CMD_EXT4
+#define CONFIG_CMD_EXT4_WRITE
+#define CONFIG_CMDLINE_EDITING
+#define CONFIG_AUTO_COMPLETE
+/* undef to save memory */
+#define CONFIG_SYS_LONGHELP
 
 /* Miscellaneous configurable options */
-#define CONFIG_SYS_CBSIZE			256
+#define CONFIG_SYS_CBSIZE			512
 #define CONFIG_SYS_PBSIZE			256
 #define CONFIG_SYS_MAXARGS			16
 

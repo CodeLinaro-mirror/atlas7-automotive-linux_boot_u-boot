@@ -19,12 +19,15 @@
 #include <asm/arch/clk.h>
 #include <asm/arch/timer.h>
 #include <asm/arch/uart.h>
+#include <asm/arch/efuse.h>
 #include "nanddisk.h"
 #include <part.h>
+#include <asm/io.h>
 
 #define NANDDISK_PRINTF(fmt, args...)	\
 	debug_cond(CONFIG_NANDDISK_DEBUG, fmt, ##args)
 
+#if defined(CONFIG_ARCH_PRIMAII)
 static int nanddisk_resouce[] = {
 	OST_MODULE_BASE,
 	RESET_CONTROLLER_BASE,
@@ -35,7 +38,23 @@ static int nanddisk_resouce[] = {
 	DMAC0_BASE,
 	INT_BASE,
 	UART1_MODULE_BASE,
+	EFUSE_BASE,
+	CONFIG_SYS_PL310_BASE
 };
+#elif defined(CONFIG_ARCH_ATLASVI)
+static int nanddisk_resouce[] = {
+	OST_MODULE_BASE,
+	RESET_CONTROLLER_BASE,
+	CLK_CTRL_BASE,
+	RSC_BASE,
+	GPIO_BASE,
+	NAND_BASE,
+	DMAC0_BASE,
+	INT_BASE,
+	UART1_MODULE_BASE,
+	EFUSE_BASE
+};
+#endif
 
 block_dev_desc_t nanddisk_dev_desc;
 
@@ -57,7 +76,13 @@ block_dev_desc_t nanddisk_dev_desc;
 */
 #define LINUX_MAX_SECTOR_SIZE_SHIFT   12
 
-static u16 CHIP_ID;
+#if defined(CONFIG_ARCH_PRIMAII)
+#define  CHIP_ID_PA        0x80020044
+#elif defined(CONFIG_ARCH_ATLASVI)
+#define  CHIP_ID_PA        0x80020034
+#endif
+
+static unsigned CHIP_ID;
 
 static unsigned boot_zone_size;
 
@@ -462,8 +487,7 @@ int nanddisk_init(void)
 	unsigned map_size;
 	unsigned space_size;
 
-	/* CHIP_ID |= (rCHIP_ID << 16) >> 16; */
-	CHIP_ID = 0;
+	CHIP_ID = readl(CHIP_ID_PA);;
 
 	NANDDISK_PRINTF("nanddisk_bin_start 0x%x, nanddisk_bin_end 0x%x\n",
 		(unsigned)&nanddisk_bin_start,
@@ -526,7 +550,7 @@ int nanddisk_init(void)
 		addr_map_nanddisk->flag = 0;
 		addr_map_nanddisk->pa = nanddisk_resouce[i];
 		addr_map_nanddisk->va = (void *)nanddisk_resouce[i];
-		addr_map_nanddisk->size = 0x100000;
+		addr_map_nanddisk->size = 0x10000;
 		NANDDISK_PRINTF("va:0x%p, pa:0x%x, size:0x%x\n",
 				addr_map_nanddisk->va,
 				addr_map_nanddisk->pa,
