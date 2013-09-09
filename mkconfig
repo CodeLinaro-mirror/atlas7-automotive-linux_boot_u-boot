@@ -172,13 +172,24 @@ echo "#define CONFIG_SYS_BOARD \"${board}\"" >> config.h
 [ "${soc}"    ] && echo "#define CONFIG_SYS_SOC    \"${soc}\""    >> config.h
 
 #
+# overlay buildroot variable
+#
+BR2_BSPCFG_H_FILE="$SRCTREE/../buildroot-config/autoconf.h"
+
+#
 # Add board default config for SiRF SoC
 #
 if [ "${soc}" = "sirf" ]; then
 	if [ "$BSPCFG_H_FILE" = "" ] || [ ! -f "$BSPCFG_H_FILE" ]
 	then
-		echo "$0: invalid bsp config head file: \"$BSPCFG_H_FILE\""
-		exit 1
+		if [ -f "$BR2_BSPCFG_H_FILE" ]
+		then
+			BSPCFG_H_FILE=$BR2_BSPCFG_H_FILE
+			sed -i 's/BR2_SDRAM_SIZE/SDRAM_SIZE/g' $BSPCFG_H_FILE
+		else
+			echo "$0: invalid bsp config head file: \"$BSPCFG_H_FILE\""
+			exit 1
+		fi
 	fi
 	echo "/*===============================================*/" >> config.h
 	cat ${BSPCFG_H_FILE} >> config.h
