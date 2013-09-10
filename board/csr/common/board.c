@@ -105,26 +105,19 @@ void sirfsoc_cmd_err_handler(char *arg)
 
 #define BOOT_CONFIG_MAX_SIZE	128
 
-static int sirfsoc_get_image_index(char *idx_name)
+static char* sirfsoc_get_boot_config(char *opt)
 {
-	int idx;
 	char *delim = "=;\n";
 	char *boot_cfg, *p;
 
 	run_command(getenv("loadbootcfg"), 0);
-	memset((void *)(getenv_hex("bootcfgaddr", 0)
-			+ BOOT_CONFIG_MAX_SIZE), '\0', 1);
 	boot_cfg = strdup((const char *)getenv_hex("bootcfgaddr", 0));
-
 	while ((p = strsep(&boot_cfg, delim)) != NULL) {
-		if (!strcmp(p, idx_name)) {
-			idx = simple_strtoul(
-				strsep(&boot_cfg, delim), NULL, 10);
-			return idx;
-		}
+		if (!strcmp(p, opt))
+			return strsep(&boot_cfg, delim);
 	}
 
-	return 0;
+	return NULL;
 }
 
 static void sirfsoc_apply_boot_config()
@@ -134,7 +127,9 @@ static void sirfsoc_apply_boot_config()
 
 	idx = getenv_ulong(CONFIG_KERNEL_INDEX, 10, 0);
 	if ((idx != 1) && (idx != 2)) {
-		idx = sirfsoc_get_image_index(CONFIG_KERNEL_INDEX);
+		idx = simple_strtoul(
+			sirfsoc_get_boot_config(CONFIG_KERNEL_INDEX),
+			NULL, 10);
 		setenv_ulong(CONFIG_KERNEL_INDEX, idx);
 	}
 	sprintf(tmp, "%s-v%d", getenv("imgfile"), idx);
@@ -144,19 +139,23 @@ static void sirfsoc_apply_boot_config()
 
 	idx = getenv_ulong(CONFIG_RECOVERY_INDEX, 10, 0);
 	if ((idx != 1) && (idx != 2)) {
-		idx = sirfsoc_get_image_index(CONFIG_RECOVERY_INDEX);
+		idx = simple_strtoul(
+			sirfsoc_get_boot_config(CONFIG_RECOVERY_INDEX),
+			NULL, 10);
 		setenv_ulong(CONFIG_RECOVERY_INDEX, idx);
 	}
 	sprintf(tmp, "%s-v%d", getenv("rcvfile"), idx);
 	setenv("rcvfile", tmp);
 	sprintf(tmp, "%s-v%d", getenv("rcvfdtfile"), idx);
 	setenv("rcvfdtfile", tmp);
+
+	setenv("os_type", sirfsoc_get_boot_config("os_type"));
 }
 
 static void sirfsoc_change_image_index(char *idx_name)
 {
 	int idx;
-	idx = sirfsoc_get_image_index(idx_name);
+	idx = simple_strtoul(sirfsoc_get_boot_config(idx_name), NULL, 10);
 	setenv_ulong(idx_name, (idx == 1) ? 2 : 1);
 }
 
@@ -186,6 +185,7 @@ static void sirfsoc_check_boot_status()
 			}
 		}
 	} else {
+		setenv("bootcmd", "run devbootrcv");
 		if (!(boot_status & RECOVERY_BOOTING)) {
 			sirfsoc_cpu_iobrg_writel(
 				sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS) |
