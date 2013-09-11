@@ -157,6 +157,7 @@
 		"console=ttySiRF1 " \
 		"lpj=7995392 " \
 		"real_root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
+		"root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
 		"resume=/dev/${bootinf}blk${bootdev}p${resumepart} "\
 		"scert_start=0x3800 " \
 		"scert_size=0x1000\0" \
