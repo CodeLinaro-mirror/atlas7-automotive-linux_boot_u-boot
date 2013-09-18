@@ -52,7 +52,7 @@ bool i2cInit(int u_portIndex, u32 u_clockRate)
 	writel(readl(GPIO_PAD_EN(2)) & ~0x0c000000, GPIO_PAD_EN(2));
 	writel(readl(RESET_SR0) | RESET_SR_I2C0_RST, RESET_SR0);
 	writel(readl(CLKC_CLK_EN1) | CLK_I2C0_EN, CLKC_CLK_EN1);
-	writel(readl(RESET_SR0) | ~RESET_SR_I2C0_RST, RESET_SR0);
+	writel(readl(RESET_SR0) & ~RESET_SR_I2C0_RST, RESET_SR0);
 #endif
 	}
 	else
@@ -66,7 +66,7 @@ bool i2cInit(int u_portIndex, u32 u_clockRate)
 	writel(readl(GPIO_PAD_EN(0)) & ~0x0000a000, GPIO_PAD_EN(0));
 	writel(readl(RESET_SR0) | RESET_SR_I2C1_RST, RESET_SR0);
 	writel(readl(CLKC_CLK_EN1) | CLK_I2C1_EN, CLKC_CLK_EN1);
-	writel(readl(RESET_SR0) | ~RESET_SR_I2C1_RST, RESET_SR0);
+	writel(readl(RESET_SR0) & ~RESET_SR_I2C1_RST, RESET_SR0);
 #endif
 	}
 
