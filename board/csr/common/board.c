@@ -30,6 +30,7 @@
 #include <asm/arch/clk.h>
 #include <asm/arch/cpu.h>
 #include <sdhci.h>
+#include <libfdt.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -220,4 +221,49 @@ void sirf_dm9000_hw_init(void)
 		| ROM_BE_ACTIVE1 | ROM_WRITE_EN | ROM_BUS_8), ROM_CFG_CS1);
 	udelay(500000);
 #endif
+}
+/*The HD screen use capacitive screen*/
+static bool board_is_cap_touch(void)
+{
+	/*if the i2c dev can set, the touch is capacitive screen*/
+	return i2cDevRegBitSet(1, 0xB8, 0x00, 1) ||
+			i2cDevRegBitSet(1, 0x70, 0x00, 1);
+}
+
+static bool ft_board_fixup_lcd(void *blob)
+{
+	int node, err;
+	int panel_node;
+	uint32_t phandle;
+
+	/*if the touch is capacitive, modify the dts to set the lcd type*/
+	if (board_is_cap_touch()) {
+		if (fdt_check_header(blob))
+			return false;
+
+		panel_node = fdt_path_offset(blob, "/display@0/panels/panel@1");
+		if (panel_node < 0)
+			return false;
+
+		phandle = fdt_get_phandle(blob, panel_node);
+		if (phandle <= 0)
+			return false;
+
+		node = fdt_path_offset(blob, "/axi/disp-iobg/lcd@90010000");
+		if (node < 0)
+			return false;
+
+		err = fdt_setprop_cell(blob, node, "default-panel", phandle);
+		if (err < 0) {
+			printf("setprop error\n");
+			return false;
+		}
+	}
+
+	return true;
+}
+void ft_board_setup(void *blob, bd_t *bd)
+{
+	if (!ft_board_fixup_lcd(blob))
+		printf("To fix the lcd fdt wrong\n");
 }
