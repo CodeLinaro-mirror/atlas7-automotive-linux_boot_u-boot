@@ -76,6 +76,13 @@ int board_init (void)
 #endif
 
 	sirf_dm9000_hw_init();
+
+	/*
+	 * clock for pwm is not enabled when resume from hibernation
+	 * so always enable it.
+	 */
+	writel(readl(CLKC_CLK_EN1) | CLK_PWM_EN, CLKC_CLK_EN1);
+
 	return 0;
 }
 
