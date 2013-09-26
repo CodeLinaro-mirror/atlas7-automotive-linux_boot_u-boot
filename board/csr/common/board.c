@@ -232,7 +232,7 @@ static bool board_is_cap_touch(void)
 
 static bool ft_board_fixup_lcd(void *blob)
 {
-	int node, err;
+	int root_node, node, err;
 	int panel_node;
 	uint32_t phandle;
 
@@ -257,6 +257,13 @@ static bool ft_board_fixup_lcd(void *blob)
 		if (err < 0) {
 			printf("setprop error\n");
 			return false;
+		}
+		root_node = fdt_path_offset(blob, "/");
+		if (root_node >= 0) {
+			err = fdt_appendprop_string(blob, root_node,
+					"compatible", "sirf,prima2-wsvga");
+			if (err < 0)
+				printf("set the wsvga compatible failed\n");
 		}
 	}
 
