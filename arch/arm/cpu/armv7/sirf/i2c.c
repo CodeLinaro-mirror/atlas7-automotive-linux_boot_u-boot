@@ -203,8 +203,6 @@ bool DevRegBitModify(int u_portIndex, u32 u_devAdrs, u32 u_regAdrs, u8 u_bitMap,
 		{
 			return failedCall("i2cInit");
 		}
-
-		g_isI2cInit[u_portIndex] = true;
 	}
 
 	if(false == i2cRead(u_portIndex, u_devAdrs, u_regAdrs, &value))
