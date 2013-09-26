@@ -22,18 +22,18 @@
 
 #ifdef CONFIG_ARCH_MARCO
 #define GPIO_BASE				0xcc120000
-#define GPIO_DSP_EN0_SET			(0x80)
-#define GPIO_DSP_EN0_CLR			(0x94)
-#define GPIO_PAD_EN_SET(g)			((g) * 0x100 + 0x84)
-#define GPIO_PAD_EN_CLR(g)			((g) * 0x100 + 0x90)
+#define GPIO_DSP_EN0_SET			(GPIO_BASE + 0x80)
+#define GPIO_DSP_EN0_CLR			(GPIO_BASE + 0x94)
+#define GPIO_PAD_EN_SET(g)			(GPIO_BASE + (g) * 0x100 + 0x84)
+#define GPIO_PAD_EN_CLR(g)			(GPIO_BASE + (g) * 0x100 + 0x90)
 #else
 #define GPIO_BASE				0xb0120000
-#define GPIO_DSP_EN0				(0x80)
-#define GPIO_PAD_EN(g)				((g) * 0x100 + 0x84)
+#define GPIO_DSP_EN0				(GPIO_BASE + 0x80)
+#define GPIO_PAD_EN(g)				(GPIO_BASE + (g) * 0x100 + 0x84)
 #endif
-#define GPIO_CTRL(g, i)				((g) * 0x100 + (i) * 4)
-#define GPIO_CTRL_REGBASE(g, i)			(GPIO_BASE + GPIO_CTRL(g, i))
-#define GPIO_INT_STATUS(g) 			((g) * 0x100 + 0x8C)
+#define GPIO_CTRL(g, i)			(GPIO_BASE + (g) * 0x100 + (i) * 4)
+#define GPIO_CTRL_REGBASE(g, i)			(GPIO_CTRL(g, i))
+#define GPIO_INT_STATUS(g)			(GPIO_BASE + (g) * 0x100 + 0x8C)
 
 #define GPIO_CTL_INTR_LOW_MASK			0x1
 #define GPIO_CTL_INTR_HIGH_MASK			0x2
