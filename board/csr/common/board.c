@@ -93,7 +93,7 @@ int dram_init (void)
 
 void sirfsoc_cmd_err_handler(char *arg)
 {
-
+#ifdef CONFIG_KERNEL_BACKUP
 	if ((strstr(arg, "ext4load") && strstr(arg, "fdtfile")) ||
 			(strstr(arg, "fdt") && (strstr(arg, "addr") ||
 			strstr(arg, "resize"))) ||
@@ -101,10 +101,14 @@ void sirfsoc_cmd_err_handler(char *arg)
 			strstr(arg, "bootz")) {
 		sirfsoc_board_reset(NULL, 0, 0, NULL);
 	}
+#else
+	return;
+#endif
 }
 
 #define BOOT_CONFIG_MAX_SIZE	128
 
+#ifdef CONFIG_KERNEL_BACKUP
 static char* sirfsoc_get_boot_config(char *opt)
 {
 	char *delim = "=;\n";
@@ -209,6 +213,7 @@ static void sirfsoc_check_boot_status()
 		}
 	}
 }
+#endif
 
 int board_init (void)
 {
@@ -305,8 +310,10 @@ int board_late_init(void)
 	sprintf(mem_info, "%dM", SDRAM_SIZE);
 	setenv("meminfo", mem_info);
 
+#ifdef CONFIG_KERNEL_BACKUP
 	sirfsoc_check_boot_status();
 	sirfsoc_apply_boot_config();
+#endif
 
 	return 0;
 }

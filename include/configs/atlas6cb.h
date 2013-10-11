@@ -221,6 +221,8 @@
 #define CONFIG_BOOTDELAY			1
 #define CONFIG_BOOT_TIMEOUT			30
 
+#define CONFIG_KERNEL_BACKUP			1
+
 #define CONFIG_BOOTCOMMAND			"run devboot"
 
 

@@ -71,7 +71,9 @@ void sirfsoc_set_watchdog(u32 timeout, int enable)
 	writel(enable, TIMER_WATCHDOG_EN);
 }
 
+#ifdef CONFIG_KERNEL_BACKUP
 void arch_preboot_os()
 {
 	sirfsoc_set_watchdog(CONFIG_BOOT_TIMEOUT, 1);
 }
+#endif
