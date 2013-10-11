@@ -152,8 +152,8 @@
 	"bootcfgaddr=0x02007000\0" \
 	"meminfo=0\0" \
 	"bootcfgfile=/boot.cfg\0"\
-	"fdtfile=/atlas6-evb.dtb\0" \
-	"rcvfdtfile=/rcv_atlas6-evb.dtb\0" \
+	"fdtfile=/dtb\0" \
+	"rcvfdtfile=/rcv_dtb\0" \
 	"imgfile=/uImage\0" \
 	"rcvfile=/recovery.img\0" \
 	"kernel_index=0\0" \
@@ -210,7 +210,7 @@
 		"set bootinf usb; " \
 		"set bootpart 1; " \
 		"set imgfile /uImage; " \
-		"set fdtfile /atlas6-evb.dtb; " \
+		"set fdtfile /dtb; " \
 		"run loadfdt;" \
 		"run loadimage;" \
 		"run fdtresize;" \
