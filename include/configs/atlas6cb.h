@@ -252,4 +252,10 @@
 #define CONFIG_SYS_PBSIZE			256
 #define CONFIG_SYS_MAXARGS			16
 
+/* On-Chip SPI driver support */
+#define CONFIG_SIRF_SPI
+#define CONFIG_SPI_FLASH
+#define CONFIG_SPI_FLASH_MACRONIX
+#define CONFIG_SF_DEFAULT_BUS			1
+#define CONFIG_SF_DEFAULT_MODE			SPI_MODE_0
 #endif	/* __ATLAS6CB_CONFIG_H */
