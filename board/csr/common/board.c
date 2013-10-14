@@ -109,6 +109,12 @@ void sirfsoc_cmd_err_handler(char *arg)
 #define BOOT_CONFIG_MAX_SIZE	128
 
 #ifdef CONFIG_KERNEL_BACKUP
+void sirfsoc_clean_kernel_backup_info()
+{
+	sirfsoc_set_watchdog(0, 0);
+	sirfsoc_cpu_iobrg_writel(0, SIRFSOC_BOOT_STATUS);
+}
+
 static char* sirfsoc_get_boot_config(char *opt)
 {
 	char *delim = "=;\n";

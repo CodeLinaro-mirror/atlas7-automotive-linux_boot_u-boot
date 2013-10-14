@@ -485,6 +485,10 @@ int do_swsusp (cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 	udc_disconnect();
 #endif
 	cleanup_before_linux();
+#ifdef CONFIG_KERNEL_BACKUP
+extern void sirfsoc_clean_kernel_backup_info();
+	sirfsoc_clean_kernel_backup_info();
+#endif
 
 	/* Copy the final data from a safe place */
 	call_with_stack(swsusp_finish_copy, context, stack_addr);
