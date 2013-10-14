@@ -443,10 +443,17 @@ static bool ft_board_fixup_lcd(void *blob)
 		}
 		root_node = fdt_path_offset(blob, "/");
 		if (root_node >= 0) {
+#if defined(CONFIG_ARCH_PRIMAII)
 			err = fdt_appendprop_string(blob, root_node,
 					"compatible", "sirf,prima2-wsvga");
 			if (err < 0)
 				printf("set the wsvga compatible failed\n");
+#elif defined(CONFIG_ARCH_ATLASVI)
+			err = fdt_appendprop_string(blob, root_node,
+					"compatible", "sirf,atlas6-wsvga");
+			if (err < 0)
+				printf("set the wsvga compatible failed\n");
+#endif
 		}
 	}
 
