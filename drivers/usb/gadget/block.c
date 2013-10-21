@@ -29,7 +29,7 @@ static block_dev_desc_t *block_dev;
 #define BOOT_DEV_SEL	0xB0030000
 #define BOOT_DEV_RAM	(0xA8008000 + 0x34)
 
-typedef enum _BOOT_DEVICE {       
+typedef enum _BOOT_DEVICE {
 	BOOT_DEV_SD0_NORMAL,
 	BOOT_DEV_SD0_BOOTPART,
 	BOOT_DEV_SD1_NORMAL,
@@ -69,11 +69,11 @@ static BOOT_DEVICE get_boot_dev(void)
 	} else if (0x02 == bootMode) {
 		return BOOT_DEV_SD2_NORMAL;
 	} else if (0x03 == bootMode) {
-        	return BOOT_DEV_SD0_NORMAL;
+		return BOOT_DEV_SD0_NORMAL;
 	} else if (0x05 == bootMode) {
-        	return BOOT_DEV_SPI1;
+		return BOOT_DEV_SPI1;
 	} else if (0x07 == bootMode) {
-        	return BOOT_DEV_SD0_BOOTPART;
+		return BOOT_DEV_SD0_BOOTPART;
 	} else if (0x00 == bootMode || (0x06 == bootMode)) {
 		return BOOT_DEV_NAND;
 	} else if (0x04 == bootMode) {
@@ -87,10 +87,10 @@ block_dev_desc_t *block_dev_init(void)
 {
 	static int inited = 0;
 	BOOT_DEVICE boot_dev;
-	
+
 	if (!inited) {
 		boot_dev = get_boot_dev();
-		
+
 		if ((BOOT_DEV_SD0_NORMAL == boot_dev)) {
 #ifdef CONFIG_MMC
 			block_dev = get_dev("mmc", 0);
