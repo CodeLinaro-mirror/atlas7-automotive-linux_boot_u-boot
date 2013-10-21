@@ -251,8 +251,7 @@ int board_init (void)
 #else
 		printf("CONFIG_SIRF_NANDDISK for soc nanddisk driver\n");
 #endif
-	} else
-		printf("wrong jumper!\n");
+	}
 #ifdef CONFIG_SIRF_SPI
 	spi_init();
 #endif
