@@ -23,6 +23,7 @@
 #include "nanddisk.h"
 #include <part.h>
 #include <asm/io.h>
+#include <spi_flash.h>
 
 #define NANDDISK_PRINTF(fmt, args...)	\
 	debug_cond(CONFIG_NANDDISK_DEBUG, fmt, ##args)
@@ -235,6 +236,18 @@ static int nanddisk_io(unsigned sector, unsigned nsect, const void *buffer,
 				}
 			}
 
+#ifdef CONFIG_SPI_FLASH
+			struct spi_flash *sirf_spi_flash;
+			/* SiRF altlasVI only support SPI1 boot */
+			sirf_spi_flash = spi_flash_probe(1/*bus*/, 0/*cs*/,
+						1000*1000/*max_hz*/, SPI_MODE_0);
+			if (sirf_spi_flash) {
+				spi_flash_erase(sirf_spi_flash, 0,
+					boot_zone_log_sector_num << sector_size_shift);
+				spi_flash_write(sirf_spi_flash, 0,
+					uboot_size, (void *)nand_io.sector_buf);
+			}
+#endif
 			if (!nanddisk_ioctrl(MAP_HANDLE,
 					NAND_IOCTRL_WRITE_SECTOR,
 					&nand_io, sizeof(nand_io),

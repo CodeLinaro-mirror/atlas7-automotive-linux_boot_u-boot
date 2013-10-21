@@ -98,7 +98,8 @@ block_dev_desc_t *block_dev_init(void)
 			error("Booting from mmc, but this image does not"
 					" support mmc device ...\n");
 #endif
-		} else if (BOOT_DEV_NAND ==  boot_dev) {
+		} else if (BOOT_DEV_NAND ==  boot_dev ||
+			BOOT_DEV_SPI1 == boot_dev) {
 #ifdef CONFIG_SIRF_NANDDISK
 			block_dev = get_dev("nand", 0);
 			if (!block_dev->blksz)

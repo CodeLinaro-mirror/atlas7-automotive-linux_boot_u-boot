@@ -245,11 +245,16 @@ int board_init (void)
 	nand_boot = (boot_media != 0x3 && boot_media != 0x7);
 #endif
 
+	if (nand_boot) {
 #ifdef CONFIG_SIRF_NANDDISK
-	if (nand_boot)
 		nanddisk_init();
-	else
+#else
+		printf("CONFIG_SIRF_NANDDISK for soc nanddisk driver\n");
+#endif
+	} else
 		printf("wrong jumper!\n");
+#ifdef CONFIG_SIRF_SPI
+	spi_init();
 #endif
 
 	sirf_dm9000_hw_init();
@@ -308,8 +313,13 @@ int board_late_init(void)
 		setenv("bootinf", "efuse");
 		break;
 	case 0x5:
+#ifdef CONFIG_SIRF_SPI_FLASH_NAND
+		setenv("bootinf", "nand");
+		setenv("bootdev", "0");
+#else
 		setenv("bootinf", "spi");
 		setenv("bootdev", "1");
+#endif
 		break;
 	}
 #endif
