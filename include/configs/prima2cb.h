@@ -150,13 +150,20 @@
 #define CONFIG_EXTRA_ENV_SETTINGS \
 	"bootinf=nanddisk\0" \
 	"bootdev=0\0" \
-	"rootpart=2\0" \
-	"resumepart=6\0" \
+	"bootpart=2\0" \
+	"resumepart=3\0" \
+	"rootpart=5\0" \
 	"fdtaddr=0x03608000\0" \
 	"imgaddr=0x02008000\0" \
+	"bootcfgaddr=0x02007000\0" \
 	"meminfo=0\0" \
-	"fdtfile=/boot/prima2-evb.dtb\0" \
-	"imgfile=/boot/uImage\0" \
+	"bootcfgfile=/boot.cfg\0"\
+	"fdtfile=/dtb\0" \
+	"rcvfdtfile=/rcv_dtb\0" \
+	"imgfile=/uImage\0" \
+	"rcvfile=/recovery.img\0" \
+	"kernel_index=0\0" \
+	"recovery_index=0\0" \
 	"devargs=" \
 		"setenv bootargs no_console_suspend retain_initrd " \
 		"earlyprintk resumewait " \
@@ -164,27 +171,65 @@
 		"console=ttySiRF1 " \
 		"lpj=7995392 " \
 		"real_root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
+		"root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
 		"resume=/dev/${bootinf}blk${bootdev}p${resumepart} "\
-		"scert_start=0x3800 " \
-		"scert_size=0x1000\0" \
+		"kernel_index=${kernel_index} " \
+		"recovery_index=${recovery_index} " \
+		"os_type=${os_type}\0" \
+	"loadbootcfg=" \
+		"ext4load ${bootinf} ${bootdev}:${bootpart} " \
+		"${bootcfgaddr} ${bootcfgfile}\0" \
 	"loadfdt=" \
-		"ext4load ${bootinf} ${bootdev}:${rootpart} "\
+		"ext4load ${bootinf} ${bootdev}:${bootpart} "\
 		"${fdtaddr} ${fdtfile}\0" \
 	"loadimage=" \
-		"ext4load ${bootinf} ${bootdev}:${rootpart} "\
+		"ext4load ${bootinf} ${bootdev}:${bootpart} "\
 		"${imgaddr} ${imgfile}\0" \
+	"loadrcvfdt=" \
+		"ext4load ${bootinf} ${bootdev}:${bootpart} "\
+		"${fdtaddr} ${rcvfdtfile}\0" \
+	"loadrcvimage=" \
+		"ext4load ${bootinf} ${bootdev}:${bootpart} "\
+		"${imgaddr} ${rcvfile}\0" \
 	"fdtresize=" \
 		"fdt addr ${fdtaddr};" \
 		"fdt resize\0" \
 	"devboot=" \
-		"echo booting from ${bootinf} ${bootdev}:${rootpart}...;" \
+		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
 		"swsusp ${bootinf} ${bootdev}:${resumepart};" \
-		"run devargs loadfdt loadimage fdtresize;" \
+		"run devargs;" \
+		"run loadfdt;" \
+		"run loadimage;" \
+		"run fdtresize;" \
+		"bootz ${imgaddr} - ${fdtaddr}\0" \
+	"devbootrcv=" \
+		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
+		"run devargs;" \
+		"run loadrcvfdt;" \
+		"run loadrcvimage;" \
+		"run fdtresize;" \
+		"bootz ${imgaddr} - ${fdtaddr}\0" \
+	"devboot_usb=" \
+		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
+		"usb start; " \
+		"run devargs;" \
+		"set bootinf usb; " \
+		"set bootpart 1; " \
+		"set imgfile /uImage; " \
+		"set fdtfile /dtb; " \
+		"run loadfdt;" \
+		"run loadimage;" \
+		"run fdtresize;" \
 		"bootz ${imgaddr} - ${fdtaddr}\0"
 
-#define CONFIG_BOOTDELAY			3
+#define CONFIG_KERNEL_INDEX			"kernel_index"
+#define CONFIG_RECOVERY_INDEX			"recovery_index"
+#define CONFIG_BOOTDELAY			1
+#define CONFIG_BOOT_TIMEOUT			30
 
-#define CONFIG_BOOTCOMMAND "run devboot"
+#define CONFIG_KERNEL_BACKUP			1
+
+#define CONFIG_BOOTCOMMAND			"run devboot"
 
 
 /* kernel image */
