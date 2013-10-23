@@ -246,6 +246,7 @@ static int nanddisk_io(unsigned sector, unsigned nsect, const void *buffer,
 					boot_zone_log_sector_num << sector_size_shift);
 				spi_flash_write(sirf_spi_flash, 0,
 					uboot_size, (void *)nand_io.sector_buf);
+				spi_flash_free(sirf_spi_flash);
 			}
 #endif
 			if (!nanddisk_ioctrl(MAP_HANDLE,
