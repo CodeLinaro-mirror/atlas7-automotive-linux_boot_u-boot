@@ -242,10 +242,17 @@ static int nanddisk_io(unsigned sector, unsigned nsect, const void *buffer,
 			sirf_spi_flash = spi_flash_probe(1/*bus*/, 0/*cs*/,
 						1000*1000/*max_hz*/, SPI_MODE_0);
 			if (sirf_spi_flash) {
-				spi_flash_erase(sirf_spi_flash, 0,
+				int ret;
+				ret = spi_flash_erase(sirf_spi_flash, 0,
 					boot_zone_log_sector_num << sector_size_shift);
-				spi_flash_write(sirf_spi_flash, 0,
-					uboot_size, (void *)nand_io.sector_buf);
+				if (ret) {
+					printf("spi flash erase fail\n");
+				} else {
+					ret = spi_flash_write(sirf_spi_flash, 0,
+						uboot_size, nand_io.sector_buf);
+					if (ret)
+						printf("spi flash write fail\n");
+				}
 				spi_flash_free(sirf_spi_flash);
 			}
 #endif
