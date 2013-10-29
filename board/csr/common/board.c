@@ -312,13 +312,8 @@ int board_late_init(void)
 		setenv("bootinf", "efuse");
 		break;
 	case 0x5:
-#ifdef CONFIG_SIRF_SPI_FLASH_NAND
-		setenv("bootinf", "nand");
-		setenv("bootdev", "0");
-#else
 		setenv("bootinf", "spi");
 		setenv("bootdev", "1");
-#endif
 		break;
 	}
 #endif
