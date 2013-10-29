@@ -98,8 +98,7 @@ block_dev_desc_t *block_dev_init(void)
 			error("Booting from mmc, but this image does not"
 					" support mmc device ...\n");
 #endif
-		} else if (BOOT_DEV_NAND ==  boot_dev ||
-			BOOT_DEV_SPI1 == boot_dev) {
+		} else if (BOOT_DEV_NAND ==  boot_dev) {
 #ifdef CONFIG_SIRF_NANDDISK
 			block_dev = get_dev("nand", 0);
 			if (!block_dev->blksz)
@@ -107,6 +106,13 @@ block_dev_desc_t *block_dev_init(void)
 #else
 			error("Booting from nanddisk, but this image does not"
 					" support nanddisk device ...\n");
+#endif
+		} else if (BOOT_DEV_SPI1 == boot_dev) {
+#if defined(CONFIG_MMC) || defined(CONFIG_SIRF_NANDDISK)
+			block_dev = get_dev(getenv("bootinf"),
+					getenv_ulong("bootdev", 10, 0));
+#else
+			error("Spi1 boot work with MMC or NAND configure\n");
 #endif
 		} else {
 			error("Booting Device Not Supported\n");
