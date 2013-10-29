@@ -132,7 +132,12 @@
 
 /* Size of malloc() pool */
 #define CONFIG_ENV_SIZE				(16 << 10)
-#define CONFIG_ENV_IS_NOWHERE			1
+#define CONFIG_ENV_SECT_SIZE			(64 << 10)
+#define CONFIG_ENV_OFFSET			(0x300000 - 0x10000)
+#define CONFIG_ENV_IS_IN_SPI_FLASH		1
+#define CONFIG_ENV_SPI_BUS			1
+#define CONFIG_ENV_SPI_CS			0
+#define CONFIG_ENV_SPI_MODE			SPI_MODE_0
 #define CONFIG_SYS_MMC_ENV_DEV			0
 #define CONFIG_SYS_MALLOC_LEN			(CONFIG_ENV_SIZE + (2 << 20))
 
