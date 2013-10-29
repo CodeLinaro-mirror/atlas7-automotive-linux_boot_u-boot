@@ -198,13 +198,8 @@ int spi_xfer(struct spi_slave *slave, unsigned int bitlen, const void *dout,
 			SIRFSOC_SPI_TXFIFO_DATA, data);
 		while ((rd_regl(sirf_slave,
 			SIRFSOC_SPI_RXFIFO_STATUS) &
-			SIRFSOC_SPI_FIFO_EMPTY)) {
-			if (ctrlc()) {
-				spi_dbg("cat't receive data in rx fifo\n");
-				return -1;
-			}
+			SIRFSOC_SPI_FIFO_EMPTY))
 			udelay(1);
-		}
 		data = rd_regl(sirf_slave, SIRFSOC_SPI_RXFIFO_DATA);
 		if (prx)
 			*prx++ = data;
