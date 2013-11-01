@@ -256,6 +256,7 @@
 
 /* On-Chip SPI driver support */
 #define CONFIG_SIRF_SPI
+#define CONFIG_CMD_SF
 #define CONFIG_SPI_FLASH
 #define CONFIG_SPI_FLASH_MACRONIX
 #define CONFIG_SF_DEFAULT_BUS			1
