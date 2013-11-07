@@ -142,9 +142,9 @@ static void sirfsoc_apply_boot_config()
 			NULL, 10);
 		setenv_ulong(CONFIG_KERNEL_INDEX, idx);
 	}
-	sprintf(tmp, "%s-v%d", getenv("imgfile"), idx);
+	sprintf(tmp, "%s-v%d", "/uImage", idx);
 	setenv("imgfile", tmp);
-	sprintf(tmp, "%s-v%d", getenv("fdtfile"), idx);
+	sprintf(tmp, "%s-v%d", "/dtb", idx);
 	setenv("fdtfile", tmp);
 
 	idx = getenv_ulong(CONFIG_RECOVERY_INDEX, 10, 0);
@@ -154,9 +154,9 @@ static void sirfsoc_apply_boot_config()
 			NULL, 10);
 		setenv_ulong(CONFIG_RECOVERY_INDEX, idx);
 	}
-	sprintf(tmp, "%s-v%d", getenv("rcvfile"), idx);
+	sprintf(tmp, "%s-v%d", "/recovery.img", idx);
 	setenv("rcvfile", tmp);
-	sprintf(tmp, "%s-v%d", getenv("rcvfdtfile"), idx);
+	sprintf(tmp, "%s-v%d", "/rcv_dtb", idx);
 	setenv("rcvfdtfile", tmp);
 
 	setenv("os_type", sirfsoc_get_boot_config("os_type"));
