@@ -312,8 +312,6 @@ int board_late_init(void)
 		setenv("bootinf", "efuse");
 		break;
 	case 0x5:
-		setenv("bootinf", "spi");
-		setenv("bootdev", "1");
 		break;
 	}
 #endif
