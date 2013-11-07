@@ -147,7 +147,7 @@
  * uboot will load it, otherwise, uboot will load cold linux
  */
 #define CONFIG_EXTRA_ENV_SETTINGS \
-	"bootinf=nanddisk\0" \
+	"bootinf=nand\0" \
 	"bootdev=0\0" \
 	"bootpart=2\0" \
 	"resumepart=3\0" \
