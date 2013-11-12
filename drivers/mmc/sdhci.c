@@ -12,6 +12,7 @@
 #include <malloc.h>
 #include <mmc.h>
 #include <sdhci.h>
+#include <asm/unaligned.h>
 
 void *aligned_buffer;
 
@@ -56,9 +57,9 @@ static void sdhci_transfer_pio(struct sdhci_host *host, struct mmc_data *data)
 	for (i = 0; i < data->blocksize; i += 4) {
 		offs = data->dest + i;
 		if (data->flags == MMC_DATA_READ)
-			*(u32 *)offs = sdhci_readl(host, SDHCI_BUFFER);
+			put_unaligned_le32(sdhci_readl(host, SDHCI_BUFFER), (u32 *)offs);
 		else
-			sdhci_writel(host, *(u32 *)offs, SDHCI_BUFFER);
+			sdhci_writel(host, get_unaligned_le32((u32 *)offs), SDHCI_BUFFER);
 	}
 }
 
