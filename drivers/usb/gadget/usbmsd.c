@@ -1290,7 +1290,8 @@ static int send_status(struct usb_msd_context *fsg, char *buf)
 	u8 status = USB_STATUS_PASS;
 	u32 sd, sdinfo = 0;
 	u32 usb_bulk_cs_sig;
-	struct bulk_cs_wrap *csw = (struct bulk_cs_wrap *) buf;
+	struct bulk_cs_wrap csw;
+	memcpy(&csw, buf, sizeof(struct bulk_cs_wrap));
 
 	if (curlun) {
 		sd = curlun->sense_data;
@@ -1313,13 +1314,14 @@ static int send_status(struct usb_msd_context *fsg, char *buf)
 
 	/* Store and send the Bulk-only CSW */
 	usb_bulk_cs_sig = USB_BULK_CS_SIG;
-	csw->Signature = get_unaligned_le32(&usb_bulk_cs_sig);
-	csw->Tag = fsg->tag;
-	csw->Residue = cpu_to_le32(fsg->residue);
-	csw->Status = status;
+	csw.Signature = get_unaligned_le32(&usb_bulk_cs_sig);
+	csw.Tag = fsg->tag;
+	csw.Residue = cpu_to_le32(fsg->residue);
+	csw.Status = status;
 
 	fsg->inreq.length = USB_BULK_CS_WRAP_LEN;
 
+	memcpy(buf, &csw, sizeof(struct bulk_cs_wrap));
 	usb_msd_debug("Sending status %d\n", status);
 	start_write(fsg);
 
