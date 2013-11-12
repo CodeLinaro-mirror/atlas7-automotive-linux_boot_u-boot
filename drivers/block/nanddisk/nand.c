@@ -525,12 +525,15 @@ int nanddisk_init(void)
 	NANDDISK_PRINTF("copy nanddisk binary to address 0x%x, size 0x%x\n",
 		CONFIG_NANDDISK_ENTRY_VADDR,
 		(unsigned)&nanddisk_bin_end - (unsigned)&nanddisk_bin_start);
+
 	memcpy((void *)CONFIG_NANDDISK_ENTRY_VADDR, (void *)&nanddisk_bin_start,
 	       (unsigned)&nanddisk_bin_end - (unsigned)&nanddisk_bin_start);
 
+	flush_dcache_all();
+	invalidate_icache_all();
+
 	NANDDISK_PRINTF("copy nanddisk binary finish!\n");
 
-	flush_dcache_all();
 
 	space_size = CONFIG_NANDDISK_CODE_SIZE;
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_RUNTIME_INIT, &space_size,
