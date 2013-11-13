@@ -9,6 +9,7 @@
 #include <common.h>
 #include <asm/io.h>
 #include <asm/arch/timer.h>
+#include <asm/system.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -18,6 +19,8 @@ void enable_caches(void)
 	u32 *page_table = (u32 *)gd->arch.tlb_addr;
 	u32 *remap_table = NULL;
 	u32 i;
+	enum dcache_option option;
+	u32 nd_min_addr, nd_max_addr;
 
 	/* Enable D-cache. I-cache is already enabled in start.S */
 	dcache_enable();
@@ -38,10 +41,23 @@ void enable_caches(void)
 	 * bit[10~11..15]: read/write, at any privilege level
 	 * bit[2~3]: uncacheable and unbufferable
 	 * bit[0~1]: section
+	 *
+	 * nanddisk need cacheable memory for good performance
 	 */
-	for (i = 0; i < PHYS_DRAM_SIZE >> 20; i++)
+
+	nd_min_addr = CONFIG_NANDDISK_ENTRY_PADDR;
+	nd_max_addr = CONFIG_NANDDISK_ENTRY_PADDR + CONFIG_NANDDISK_CODE_SIZE;
+
+	for (i = 0; i < PHYS_DRAM_SIZE >> 20; i++) {
+		if (i >= (nd_min_addr >> 20) && i < (nd_max_addr) >> 20)
+			option = DCACHE_WRITEBACK;
+		else
+			option = DCACHE_OFF;
+
 		remap_table[i] = (((PHYS_DRAM_BASE >> 20) + i) << 20) |
-				(3 << 10) | 0x2;
+					(3 << 10) | option;
+	}
+
 	debug("remap is ok!\n");
 
 	/* Invalidate entire unified TLB */
