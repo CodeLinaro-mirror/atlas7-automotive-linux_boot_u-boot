@@ -416,6 +416,8 @@ void sirf_dm9000_hw_init(void)
 /*The HD screen use capacitive screen*/
 static bool board_is_cap_touch(void)
 {
+	/*Set the mcu to enable the touch voltage*/
+	i2cDevRegBitSet(0, 0x80, 8, 1);
 	/*if the i2c dev can set, the touch is capacitive screen*/
 	return i2cDevRegBitSet(1, 0xB8, 0x00, 1) ||
 			i2cDevRegBitSet(1, 0x70, 0x00, 1);
