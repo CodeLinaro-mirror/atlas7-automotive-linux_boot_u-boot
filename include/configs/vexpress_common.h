@@ -238,7 +238,7 @@
 		"ipaddr=10.0.2.15\0" \
 		"netmask=255.255.0.0\0" \
 		"serverip=10.0.2.2\0" \
-		"loadcsrvisor=tftp 0x60000000 nt.bin; tftp 0xe0000000 csrvisor.bin; tftp 0x70000000 t.bin; go 0xe0000000\0"
+		"loadcsrvisor=tftp 0x60000000 nt.bin; tftp 0xd0000000 csrvisor.bin; tftp 0x70000000 t.bin; go 0xd0000000\0"
 
 /* FLASH and environment organization */
 #if 0

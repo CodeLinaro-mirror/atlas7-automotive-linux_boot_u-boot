@@ -52,7 +52,7 @@ static inline void delay(ulong loops)
 
 void dram_bank_mmu_setup(int bank)
 {
-#define CSRVISOR_VIRT 0xe0000000UL
+#define CSRVISOR_VIRT 0xD0000000UL
 #define CSRVISOR_PHY  0x80000000UL
 	u32 *page_table = (u32 *)gd->arch.tlb_addr;
 	u32 index = CSRVISOR_VIRT >> 20;
