@@ -50,13 +50,30 @@ static inline void delay(ulong loops)
 		"bne 1b" : "=r" (loops) : "0" (loops));
 }
 
+void dram_bank_mmu_setup(int bank)
+{
+#define CSRVISOR_VIRT 0xe0000000UL
+#define CSRVISOR_PHY  0x80000000UL
+	u32 *page_table = (u32 *)gd->arch.tlb_addr;
+	u32 index = CSRVISOR_VIRT >> 20;
+	/*
+	 * translation table entry: bit[20~31]: section base address
+	 */
+	page_table[index] = (page_table[index] & 0xFFFFFUL) | CSRVISOR_PHY;
+}
+
+void enable_caches(void)
+{
+	icache_enable();
+	dcache_enable();
+}
+
 int board_init(void)
 {
 	gd->bd->bi_boot_params = LINUX_BOOT_PARAM_ADDR;
 	gd->bd->bi_arch_number = MACH_TYPE_VEXPRESS;
 	gd->flags = 0;
 
-	icache_enable();
 	flash__init();
 	vexpress_timer_init();
 
