@@ -141,6 +141,10 @@
 #define CONFIG_SYS_MMC_ENV_DEV			0
 #define CONFIG_SYS_MALLOC_LEN			(CONFIG_ENV_SIZE + (2 << 20))
 
+/* Environment Variable Save*/
+#define CONFIG_ENV_IS_IN_MMC			1
+#define CONFIG_ENV_IS_IN_NANDDISK		1
+#define CONFIG_ENV_IS_IN_GENERIC_ENV		1
 #define CONFIG_BOARD_LATE_INIT
 /*
  * we always enable swsusp mmc 0:6, if there is a hibernation image,
