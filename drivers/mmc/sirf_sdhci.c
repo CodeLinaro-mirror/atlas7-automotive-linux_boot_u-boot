@@ -44,7 +44,7 @@ int sirf_sdhci_init(u32 regbase, u32 max_clk, u32 min_clk, u32 quirks)
 	else
 		host->version = sdhci_readw(host, SDHCI_HOST_VERSION);
 
-	host->host_caps = MMC_MODE_HC;
+	host->host_caps = MMC_MODE_HC | MMC_MODE_8BIT | MMC_MODE_HS_52MHz;
 
 	add_sdhci(host, max_clk, min_clk);
 	return 0;
