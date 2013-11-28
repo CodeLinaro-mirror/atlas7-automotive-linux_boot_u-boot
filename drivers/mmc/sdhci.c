@@ -390,6 +390,7 @@ void sdhci_set_ios(struct mmc *mmc)
 	sdhci_writeb(host, ctrl, SDHCI_HOST_CONTROL);
 }
 
+#define SDHCI_CLOCK_DELAY	0x4C
 int sdhci_init(struct mmc *mmc)
 {
 	struct sdhci_host *host = (struct sdhci_host *)mmc->priv;
@@ -422,6 +423,7 @@ int sdhci_init(struct mmc *mmc)
 		     , SDHCI_INT_ENABLE);
 	/* Mask all sdhci interrupt sources */
 	sdhci_writel(host, 0x0, SDHCI_SIGNAL_ENABLE);
+	sdhci_writel(host, 0x60, SDHCI_CLOCK_DELAY);
 
 	return 0;
 }
