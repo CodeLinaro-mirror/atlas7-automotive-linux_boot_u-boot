@@ -21,7 +21,7 @@ static void sdhci_reset(struct sdhci_host *host, u8 mask)
 	unsigned long timeout;
 
 	/* Wait max 100 ms */
-	timeout = 100;
+	timeout = 100000;
 	sdhci_writeb(host, mask, SDHCI_SOFTWARE_RESET);
 	while (sdhci_readb(host, SDHCI_SOFTWARE_RESET) & mask) {
 		if (timeout == 0) {
@@ -29,7 +29,7 @@ static void sdhci_reset(struct sdhci_host *host, u8 mask)
 			return;
 		}
 		timeout--;
-		udelay(1000);
+		udelay(1);
 	}
 }
 
@@ -74,7 +74,7 @@ static int sdhci_transfer_data(struct sdhci_host *host, struct mmc_data *data,
 	sdhci_writeb(host, ctrl, SDHCI_HOST_CONTROL);
 #endif
 
-	timeout = 1000000;
+	timeout = 10000000;
 	rdy = SDHCI_INT_SPACE_AVAIL | SDHCI_INT_DATA_AVAIL;
 	mask = SDHCI_DATA_AVAILABLE | SDHCI_SPACE_AVAILABLE;
 	do {
@@ -101,7 +101,7 @@ static int sdhci_transfer_data(struct sdhci_host *host, struct mmc_data *data,
 		}
 #endif
 		if (timeout-- > 0)
-			udelay(10);
+			udelay(1);
 		else {
 			printf("Transfer data timeout\n");
 			return -1;
@@ -122,7 +122,7 @@ int sdhci_send_command(struct mmc *mmc, struct mmc_cmd *cmd,
 	unsigned int retry = 1000000;
 
 	/* Wait max 10 ms */
-	timeout = 10;
+	timeout = 10000;
 
 	sdhci_writel(host, SDHCI_INT_ALL_MASK, SDHCI_INT_STATUS);
 	mask = SDHCI_CMD_INHIBIT;
@@ -147,7 +147,7 @@ int sdhci_send_command(struct mmc *mmc, struct mmc_cmd *cmd,
 			return COMM_ERR;
 		}
 		timeout--;
-		udelay(1000);
+		udelay(1);
 	}
 
 	mask = SDHCI_INT_RESPONSE;
@@ -237,7 +237,7 @@ int sdhci_send_command(struct mmc *mmc, struct mmc_cmd *cmd,
 		ret = sdhci_transfer_data(host, data, start_addr);
 
 	if (host->quirks & SDHCI_QUIRK_WAIT_SEND_CMD)
-		udelay(1000);
+		udelay(100);
 
 	stat = sdhci_readl(host, SDHCI_INT_STATUS);
 	sdhci_writel(host, SDHCI_INT_ALL_MASK, SDHCI_INT_STATUS);
