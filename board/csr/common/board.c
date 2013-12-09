@@ -121,7 +121,8 @@ static char* sirfsoc_get_boot_config(char *opt)
 	char *boot_cfg, *p;
 
 	run_command(getenv("loadbootcfg"), 0);
-	boot_cfg = strdup((const char *)getenv_hex("bootcfgaddr", 0));
+	boot_cfg = (const char *)getenv_hex("bootcfgaddr", 0);
+	boot_cfg[BOOT_CONFIG_MAX_SIZE - 1] = "\0";
 	while ((p = strsep(&boot_cfg, delim)) != NULL) {
 		if (!strcmp(p, opt))
 			return strsep(&boot_cfg, delim);
