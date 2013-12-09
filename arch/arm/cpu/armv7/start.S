@@ -252,6 +252,39 @@ ENDPROC(cpu_init_cp15)
  *
  *************************************************************************/
 ENTRY(cpu_init_crit)
+#ifdef CONFIG_VEXPRESS_CA9X4
+#define SCR_BIT_0_NS                  0b0000001
+#define SCR_BIT_5_AW_MODIFY_ENABLE    0b0100000
+
+#define SCR_NS  SCR_BIT_0_NS | SCR_BIT_5_AW_MODIFY_ENABLE
+        mrc     p15,0,r0,c0,c0,5                @ Check of CPU ID #
+        ands    r0, r0, #0xf
+        beq     do_lowlevel_init                @ CPI ID #0
+
+	/* set SGI to non-security */
+#define CT_CA9X4_MPIC           (0x1e000000)
+#define A9_MPCORE_GIC_DIST      (CT_CA9X4_MPIC + 0x1000)
+#define GIC_DIST_BASE		A9_MPCORE_GIC_DIST
+#define GIC_DIST_IGROUP         (GIC_DIST_BASE + 0x080)
+	ldr  r0, =0xffffffff
+	ldr  r1, =GIC_DIST_IGROUP
+	str  r0, [r1]
+
+	/* switch to non-secure mode */
+	mov	r0, #SCR_NS
+	mcr     p15, 0, r0, c1, c1, 0
+	dsb
+1:	wfe
+#define BOOT_ADDR 0x10000030 /* sysreg + SYS_FLAGSSET */
+	ldr  r0, =BOOT_ADDR
+	ldr  r1, [r0]
+	cmp  r1, #0
+	beq  1b
+
+	ldr  pc, [r0]
+
+do_lowlevel_init:
+#endif
 	/*
 	 * Jump to board specific initialization...
 	 * The Mask ROM will have already initialized
