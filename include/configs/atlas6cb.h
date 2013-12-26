@@ -35,7 +35,6 @@
  */
 #define CONFIG_OF_LIBFDT		1
 #define CONFIG_OF_BOARD_SETUP		1
-#define CONFIG_SYS_BOOTMAPSZ            (128 << 20)
 
 /* kernel image */
 #define CONFIG_BOOTM_LINUX			1
