@@ -264,6 +264,7 @@ int board_init (void)
 	 * so always enable it.
 	 */
 	writel(readl(CLKC_CLK_EN1) | CLK_PWM_EN, CLKC_CLK_EN1);
+	writel(readl(CLKC_CLK_EN0) | CLK_LCD_EN, CLKC_CLK_EN0);
 
 	return 0;
 }

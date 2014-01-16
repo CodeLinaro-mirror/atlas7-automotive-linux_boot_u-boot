@@ -49,5 +49,6 @@
 #define CLK_SDIO23_EN				0x10000000
 #define CLK_SDIO45_EN				0x20000000
 #define CLK_PWM_EN				0x00010000
+#define CLK_LCD_EN				0x00000400
 
 #endif
