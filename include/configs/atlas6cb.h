@@ -93,6 +93,7 @@
 #define CONFIG_SIRF_MMC_IDX			0
 #define CONFIG_SDHCI				1
 #define CONFIG_SIRF_SDHCI			1
+#define CONFIG_MMC_SDMA 			1
 
 /* NAND */
 #define CONFIG_SIRF_NANDDISK
