@@ -344,10 +344,37 @@ int board_mmc_init(struct mmc *mmc)
 #ifdef CONFIG_ARCH_MARCO
 	writel(0x00000fff, PADCTRL_PAD_CD_0_SET);
 #endif
-	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC_IDX), 50000000, 400000,
+
+#if defined(CONFIG_ARCH_PRIMAII)
+	/* enable sd0 */
+	clrbits_le32(RSC_PIN_MUX, 1 << 5);
+	setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
+
+	/* enable sd1 */
+	clrbits_le32(GPIO_PAD_EN(0), (1 << 27) | (1 << 28) | (1 << 29));
+
+#elif defined(CONFIG_ARCH_ATLASVI)
+	/* enable sd0 */
+	clrsetbits_le32(RSC_PIN_MUX, 1 << 5, 1 << 19);
+	clrbits_le32(GPIO_PAD_EN(3), 1 << 1);
+	setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
+
+	/* enable sd2 */
+	clrbits_le32(RSC_PIN_MUX, 1 << 11);
+	clrbits_le32(GPIO_PAD_EN(0), (1 << 27) | (1 << 28) | (1 << 29));
+	setbits_le32(CLKC_CLK_EN1, CLK_SDIO23_EN);
+#endif
+	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC0_IDX), 50000000, 400000,
 			(SDHCI_QUIRK_REG32_RW | SDHCI_QUIRK_BROKEN_VOLTAGE |
-			SDHCI_QUIRK_WAIT_SEND_CMD |
-			SDHCI_QUIRK_AUTO_STOP_CMD12));
+			 SDHCI_QUIRK_WAIT_SEND_CMD |
+			 SDHCI_QUIRK_AUTO_STOP_CMD12));
+
+	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC1_IDX), 50000000, 400000,
+			(SDHCI_QUIRK_REG32_RW | SDHCI_QUIRK_BROKEN_VOLTAGE |
+			 SDHCI_QUIRK_WAIT_SEND_CMD |
+			 SDHCI_QUIRK_AUTO_STOP_CMD12));
+
+
 	return 0;
 }
 

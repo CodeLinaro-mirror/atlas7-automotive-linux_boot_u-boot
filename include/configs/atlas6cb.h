@@ -90,7 +90,8 @@
 #define CONFIG_MMC				1
 #define CONFIG_GENERIC_MMC			1
 #define CONFIG_SIRF_MMC				1
-#define CONFIG_SIRF_MMC_IDX			0
+#define CONFIG_SIRF_MMC0_IDX			0
+#define CONFIG_SIRF_MMC1_IDX			2
 #define CONFIG_SDHCI				1
 #define CONFIG_SIRF_SDHCI			1
 
