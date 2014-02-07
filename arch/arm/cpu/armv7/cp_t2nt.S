@@ -116,6 +116,9 @@ ENTRY(save_context)
 	mrc p15, 0, r8, c10, c2, 0     // Read PRRR register
 	mrc p15, 0, r9, c10, c2, 1     // Read NMRR register
 
+	ldr     r0, =restore_context
+	mcr     p15, 0, r0, c13, c0, 2   //save restore_context addr to TPIDRURW
+#if 0
 	mov  r10, #1                //NS=1
 	MCR p15, 0, r10, c1, c1, 0
 
@@ -132,11 +135,12 @@ ENTRY(save_context)
 
 	ldr     r0, =restore_context
 	mcr     p15, 0, r0, c13, c0, 2   //save restore_context addr to TPIDRURW
-	//hypervisor will get this address go back Eboot
+
+	//hypervisor will get this address go back uboot
 
 	mov  r10, #0                //NS=0
 	MCR p15, 0, r10, c1, c1, 0
-
+#endif
 	cmode   #SVC_MODE, r1
 
 	ldmfd   sp!, {r4-r12}

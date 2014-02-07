@@ -25,6 +25,10 @@ SOBJS	+= nonsec_virt.o
 COBJS	+= virt-v7.o
 endif
 
+ifneq ($(CONFIG_CSRVISOR_SUPPORT),)
+SOBJS	+= cp_t2nt.o
+endif
+
 SRCS	:= $(START:.o=.S) $(COBJS:.o=.c)
 OBJS	:= $(addprefix $(obj),$(COBJS) $(SOBJS))
 START	:= $(addprefix $(obj),$(START))

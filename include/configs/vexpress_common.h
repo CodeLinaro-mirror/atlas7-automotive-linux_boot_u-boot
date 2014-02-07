@@ -15,6 +15,8 @@
 #define CONFIG_SYS_NO_FLASH
 #define CONFIG_ENV_IS_NOWHERE
 #define CONFIG_ENV_SIZE 0x00040000
+#define CONFIG_BOOTM_LINUX			1
+#define CONFIG_CMD_BOOTZ			1
 
 /*
  * Definitions copied from linux kernel:
@@ -210,9 +212,6 @@
 					 GENERATED_GBL_DATA_SIZE)
 #define CONFIG_SYS_INIT_SP_ADDR		CONFIG_SYS_GBL_DATA_OFFSET
 
-/* Basic environment settings */
-#define CONFIG_BOOTCOMMAND "run loadcsrvisor"
-
 #ifdef CONFIG_VEXPRESS_ORIGINAL_MEMORY_MAP
 #define CONFIG_PLATFORM_ENV_SETTINGS \
 		"loadaddr=0x80008000\0" \
@@ -235,10 +234,12 @@
 #define CONFIG_EXTRA_ENV_SETTINGS \
 		CONFIG_PLATFORM_ENV_SETTINGS \
 		"bootargs=root=/dev/mmcblk0 rw init=/bin/sh console=ttyAMA1,38400n8 mem=1024M ip=dhcp\0" \
+		"bootargs2=root=/dev/mmcblk0 rw init=/bin/sh console=ttyAMA0,38400n8 mem=128M ip=dhcp\0" \
 		"ipaddr=10.0.2.15\0" \
 		"netmask=255.255.0.0\0" \
 		"serverip=10.0.2.2\0" \
-		"loadcsrvisor=tftp 0x60000000 nt.bin; tftp 0xd0000000 csrvisor.bin; tftp 0x70000000 t.bin; go 0xd0000000\0"
+		"bootcmd=tftp 0xd0000000 csrvisor.bin; tftp 0x70000000 t.bin; go 0xd0000000\0" \
+		"bootcmd2=tftp 0x60000000 nt.bin; go 0x60000000\0"
 
 /* FLASH and environment organization */
 #if 0
