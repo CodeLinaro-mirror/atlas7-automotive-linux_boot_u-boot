@@ -239,7 +239,7 @@
 		"netmask=255.255.0.0\0" \
 		"serverip=10.0.2.2\0" \
 		"bootcmd=tftp 0xd0000000 csrvisor.bin; tftp 0x70000000 t.bin; go 0xd0000000\0" \
-		"bootcmd2=tftp 0x60800000 nt.bin; bootz 0x60800000\0"
+		"bootcmd2=tftp 0x60200000 nt.bin; bootz 0x60200000\0"
 
 /* FLASH and environment organization */
 #if 0
