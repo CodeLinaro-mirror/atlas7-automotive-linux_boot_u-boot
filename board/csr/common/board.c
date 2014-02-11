@@ -274,6 +274,11 @@ int board_late_init(void)
 {
 	unsigned int boot_media;
 	char mem_info[10];
+	unsigned int sect_size;
+	char scert_start[10], scert_size[10];
+	block_dev_desc_t *bdev;
+
+	sect_size = 512;
 
 #if defined(CONFIG_ARCH_PRIMAII)
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE) & 0x3f;
@@ -281,13 +286,16 @@ int board_late_init(void)
 	if (0x01 == (boot_media >> 4)) {
 		setenv("bootinf", "mmc");
 		setenv("bootdev", "2");
+		bdev = get_dev("mmc", 2);
 	} else if (0x0d == (boot_media & 0x0f) ||
 		   0x0e == (boot_media & 0x0f)) {
 		setenv("bootinf", "mmc");
 		setenv("bootdev", "0");
+		bdev = get_dev("mmc", 0);
 	} else {
 		setenv("bootinf", "nand");
 		setenv("bootdev", "0");
+		bdev = get_dev("nand", 0);
 	}
 #elif defined(CONFIG_ARCH_ATLASVI)
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE) & 0x7;
@@ -297,18 +305,22 @@ int board_late_init(void)
 	case 0x6:
 		setenv("bootinf", "nand");
 		setenv("bootdev", "0");
+		bdev = get_dev("nand", 0);
 		break;
 	case 0x1:
 		setenv("bootinf", "usb");
 		setenv("bootdev", "1");
+		bdev = get_dev("usb", 1);
 		break;
 	case 0x2:
 		setenv("bootinf", "mmc");
 		setenv("bootdev", "2");
+		bdev = get_dev("mmc", 2);
 		break;
 	case 0x3:
 		setenv("bootinf", "mmc");
 		setenv("bootdev", "0");
+		bdev = get_dev("mmc", 0);
 		break;
 	case 0x4:
 		setenv("bootinf", "efuse");
@@ -317,6 +329,12 @@ int board_late_init(void)
 		break;
 	}
 #endif
+	if (bdev->blksz)
+		sect_size = bdev->blksz;
+	sprintf(scert_start, "%d", CONFIG_SCERT_START / sect_size);
+	sprintf(scert_size, "%d", CONFIG_SCERT_SIZE / sect_size);
+	setenv("scert_start", scert_start);
+	setenv("scert_size", scert_size);
 	sprintf(mem_info, "%dM", SDRAM_SIZE);
 	setenv("meminfo", mem_info);
 

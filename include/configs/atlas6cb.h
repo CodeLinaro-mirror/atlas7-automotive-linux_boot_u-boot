@@ -142,6 +142,10 @@
 #define CONFIG_SYS_MMC_ENV_DEV			0
 #define CONFIG_SYS_MALLOC_LEN			(CONFIG_ENV_SIZE + (2 << 20))
 
+/* scert */
+#define CONFIG_SCERT_START			3145728
+#define CONFIG_SCERT_SIZE			2097152
+
 /* Environment Variable Save*/
 #define CONFIG_ENV_IS_IN_MMC			1
 #define CONFIG_ENV_IS_IN_NANDDISK		1
@@ -177,6 +181,8 @@
 		"real_root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
 		"root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
 		"resume=/dev/${bootinf}blk${bootdev}p${resumepart} "\
+		"scert_start=${scert_start} " \
+		"scert_size=${scert_size} " \
 		"kernel_index=${kernel_index} " \
 		"recovery_index=${recovery_index} " \
 		"os_type=${os_type}\0" \
