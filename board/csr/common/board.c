@@ -222,7 +222,7 @@ static void sirfsoc_check_boot_status()
 }
 #endif
 
-int board_init (void)
+int board_init(void)
 {
 	unsigned int boot_media, nand_boot;
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE);
@@ -249,10 +249,9 @@ int board_init (void)
 	if (nand_boot) {
 #ifdef CONFIG_SIRF_NANDDISK
 		nanddisk_init();
-#else
-		printf("CONFIG_SIRF_NANDDISK for soc nanddisk driver\n");
 #endif
 	}
+
 #ifdef CONFIG_SIRF_SPI
 	spi_init();
 #endif
@@ -362,36 +361,46 @@ int board_mmc_init(struct mmc *mmc)
 #ifdef CONFIG_ARCH_MARCO
 	writel(0x00000fff, PADCTRL_PAD_CD_0_SET);
 #endif
+	/*
+	 * nand and sd0 share the same slot, so only enable sd0 pinumx
+	 * when no nand is embedded.
+	 */
+	if (!get_dev("nand", 0) || !get_dev("nand", 0)->blksz) {
+#if defined(CONFIG_ARCH_PRIMAII)
+		/* enable sd0 */
+		clrbits_le32(RSC_PIN_MUX, 1 << 5);
+		setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
+#elif defined(CONFIG_ARCH_ATLASVI)
+		/* enable sd0 */
+		clrsetbits_le32(RSC_PIN_MUX, 1 << 5, 1 << 19);
+		clrbits_le32(GPIO_PAD_EN(3), 1 << 1);
+		setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
+#endif
+		sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC0_IDX),
+			CONFIG_SIRF_MMC_MAX_CLK,
+			400000,
+			SDHCI_QUIRK_REG32_RW |
+			SDHCI_QUIRK_BROKEN_VOLTAGE |
+			SDHCI_QUIRK_WAIT_SEND_CMD |
+			SDHCI_QUIRK_AUTO_STOP_CMD12);
+	}
 
 #if defined(CONFIG_ARCH_PRIMAII)
-	/* enable sd0 */
-	clrbits_le32(RSC_PIN_MUX, 1 << 5);
-	setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
-
 	/* enable sd1 */
 	clrbits_le32(GPIO_PAD_EN(0), (1 << 27) | (1 << 28) | (1 << 29));
-
 #elif defined(CONFIG_ARCH_ATLASVI)
-	/* enable sd0 */
-	clrsetbits_le32(RSC_PIN_MUX, 1 << 5, 1 << 19);
-	clrbits_le32(GPIO_PAD_EN(3), 1 << 1);
-	setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
-
 	/* enable sd2 */
 	clrbits_le32(RSC_PIN_MUX, 1 << 11);
 	clrbits_le32(GPIO_PAD_EN(0), (1 << 27) | (1 << 28) | (1 << 29));
 	setbits_le32(CLKC_CLK_EN1, CLK_SDIO23_EN);
 #endif
-	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC0_IDX), CONFIG_SIRF_MMC_MAX_CLK, 400000,
-			(SDHCI_QUIRK_REG32_RW | SDHCI_QUIRK_BROKEN_VOLTAGE |
-			 SDHCI_QUIRK_WAIT_SEND_CMD |
-			 SDHCI_QUIRK_AUTO_STOP_CMD12));
-
-	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC1_IDX), CONFIG_SIRF_MMC_MAX_CLK, 400000,
-			(SDHCI_QUIRK_REG32_RW | SDHCI_QUIRK_BROKEN_VOLTAGE |
-			 SDHCI_QUIRK_WAIT_SEND_CMD |
-			 SDHCI_QUIRK_AUTO_STOP_CMD12));
-
+	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC1_IDX),
+			CONFIG_SIRF_MMC_MAX_CLK,
+			400000,
+			SDHCI_QUIRK_REG32_RW |
+			SDHCI_QUIRK_BROKEN_VOLTAGE |
+			SDHCI_QUIRK_WAIT_SEND_CMD |
+			SDHCI_QUIRK_AUTO_STOP_CMD12);
 
 	return 0;
 }
