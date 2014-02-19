@@ -264,7 +264,7 @@
 /* Miscellaneous configurable options */
 #define CONFIG_SYS_CBSIZE			512
 #define CONFIG_SYS_PBSIZE			256
-#define CONFIG_SYS_MAXARGS			16
+#define CONFIG_SYS_MAXARGS			18
 
 
 #endif	/* __PRIMA2CB_CONFIG_H */
