@@ -330,8 +330,8 @@ int board_late_init(void)
 #endif
 	if (bdev->blksz)
 		sect_size = bdev->blksz;
-	sprintf(scert_start, "%d", CONFIG_SCERT_START / sect_size);
-	sprintf(scert_size, "%d", CONFIG_SCERT_SIZE / sect_size);
+	sprintf(scert_start, "0x%x", CONFIG_SCERT_START / sect_size);
+	sprintf(scert_size, "0x%x", CONFIG_SCERT_SIZE / sect_size);
 	setenv("scert_start", scert_start);
 	setenv("scert_size", scert_size);
 	sprintf(mem_info, "%dM", SDRAM_SIZE);
