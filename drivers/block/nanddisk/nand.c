@@ -6,15 +6,11 @@
  * Licensed under GPLv2 or later.
  */
 
-#include <config.h>
 #include <common.h>
-#include <command.h>
-#include <asm/errno.h>
 #include <malloc.h>
 #include <asm/arch/nand.h>
 #include <asm/arch/rst.h>
 #include <asm/arch/rsc.h>
-#include <asm/arch/rom.h>
 #include <asm/arch/gpio.h>
 #include <asm/arch/clk.h>
 #include <asm/arch/timer.h>
