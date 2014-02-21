@@ -182,6 +182,14 @@ static int nanddisk_io(unsigned sector, unsigned nsect, const void *buffer,
 			(uchar *)(UBOOT_UPDATE_BUF + MAX_UBOOT_SECOTR);
 	int i;
 
+	if (sector + nsect > nanddisk_dev_desc.lba) {
+		printf("nand: Beyond-end %s (%d %ld), max %ld\n",
+		       write ? "write" : "read",
+		       sector, nsect,
+		       nanddisk_dev_desc.lba);
+		return -1;
+	}
+
 	if (write && sector >= boot_zone_log_sector_start &&
 		sector + nsect <= boot_zone_log_sector_start +
 					boot_zone_log_sector_num) {
@@ -299,61 +307,13 @@ static int nanddisk_io(unsigned sector, unsigned nsect, const void *buffer,
 	return 0;
 }
 
-static int nand_io_sort(unsigned sector, lbaint_t nsect, const void *buffer,
-	int write)
-{
-	unsigned cur_sec_num;
-
-	if ((sector + nsect) > nanddisk_dev_desc.lba) {
-		printf("nand: Beyond-end %s (%d %ld)\n",
-		       write ? "write" : "read", sector, nsect);
-		return -1;
-	}
-
-	/* the part before boot zone shadow */
-	if (nsect && sector < boot_zone_log_sector_start) {
-		cur_sec_num = min(nsect, boot_zone_log_sector_start - sector);
-		if (nanddisk_io(sector, cur_sec_num, buffer, write))
-			return -1;
-		sector += cur_sec_num;
-		nsect -= cur_sec_num;
-		buffer += cur_sec_num<<sector_size_shift;
-	}
-
-	/* the part in boot zone shadow, and within the boot zone */
-	if (nsect && sector < boot_zone_log_sector_start +
-				boot_zone_log_sector_num) {
-		cur_sec_num = min(nsect, boot_zone_log_sector_start +
-					boot_zone_log_sector_num - sector);
-		if (nanddisk_io(sector, cur_sec_num, buffer, write))
-			return -1;
-
-		sector += cur_sec_num;
-		nsect -= cur_sec_num;
-		buffer += cur_sec_num<<sector_size_shift;
-	}
-
-	/* the part after zone shadow */
-	if (nsect && sector >= boot_zone_log_sector_start +
-				boot_zone_log_sector_num) {
-		cur_sec_num = nsect;
-		if (nanddisk_io(sector, cur_sec_num, buffer, write))
-			return -1;
-		sector += cur_sec_num;
-		nsect -= cur_sec_num;
-		buffer += cur_sec_num<<sector_size_shift;
-	}
-
-	return 0;
-}
-
 unsigned long nanddisk_read(int dev, unsigned long start, lbaint_t blkcnt,
 		void *buffer)
 {
 	if (blkcnt == 0)
 		return 0;
 
-	if (nand_io_sort(start, blkcnt, buffer, 0)) {
+	if (nanddisk_io(start, blkcnt, buffer, 0)) {
 		printf("nand read failed\n");
 		return -1;
 	}
@@ -367,7 +327,7 @@ unsigned long nanddisk_write(int dev, unsigned long start, lbaint_t blkcnt,
 	if (blkcnt == 0)
 		return 0;
 
-	if (nand_io_sort(start, blkcnt, buffer, 1)) {
+	if (nanddisk_io(start, blkcnt, buffer, 1)) {
 		printf("nand write failed!\n");
 		return -1;
 	}
