@@ -19,6 +19,7 @@
 #include "nanddisk.h"
 #include <part.h>
 #include <asm/io.h>
+#include <linux/err.h>
 #include <spi_flash.h>
 
 #define NANDDISK_PRINTF(fmt, args...)	\
@@ -101,7 +102,7 @@ static int adjust_img_for_rand(uchar *pbImageAddr)
 
 	if (pbImageAddr == NULL) {
 		printf("%s: Parameter error: img address is null\n", __func__);
-		return -1;
+		return -EINVAL;
 	}
 
 	/*
@@ -118,7 +119,7 @@ static int adjust_img_for_rand(uchar *pbImageAddr)
 			__func__,
 			pbImageAddr[20], pbImageAddr[21],
 			pbImageAddr[22], pbImageAddr[23]);
-		return -1;
+		return -ENODEV;
 	} else {
 		/*Check parameter end sign*/
 		dwParamOffset = (pbImageAddr[0x0d] << 8) + pbImageAddr[0x0c];
@@ -139,7 +140,7 @@ static int adjust_img_for_rand(uchar *pbImageAddr)
 				"ParamLen = 0x%x\r\n",
 				__func__,
 				dwParamEnd, dwParamOffset, dwParamLen);
-			return -1;
+			return -ENODEV;
 		} else {
 			if ((dwParamOffset+dwParamLen+7) >=
 				BOOT_IMAGE_SECURE_HEADER_SIZE) {
@@ -148,7 +149,7 @@ static int adjust_img_for_rand(uchar *pbImageAddr)
 					"RAND flag, ParamOffset = 0x%x, "
 					"ParamLen = 0x%x\r\n", __func__,
 					dwParamOffset, dwParamLen);
-				return -1;
+				return -ENOMEM;
 			} else {
 				/*
 				 * Write RAND flag just after
@@ -183,7 +184,7 @@ static int nanddisk_io(unsigned sector, unsigned nsect, const void *buffer,
 		       write ? "write" : "read",
 		       sector, nsect,
 		       nanddisk_dev_desc.lba);
-		return -1;
+		return -EINVAL;
 	}
 
 	if (write && sector >= boot_zone_log_sector_start &&
@@ -236,7 +237,7 @@ static int nanddisk_io(unsigned sector, unsigned nsect, const void *buffer,
 				if (!!adjust_img_for_rand(nand_io.sector_buf)) {
 					printf("Adjust image failed,"
 						"return false!\n");
-					return -1;
+					return -ENODEV;
 				}
 			}
 
@@ -264,7 +265,7 @@ static int nanddisk_io(unsigned sector, unsigned nsect, const void *buffer,
 					NAND_IOCTRL_WRITE_SECTOR,
 					&nand_io, sizeof(nand_io),
 					NULL, 0, NULL))
-				return -1;
+				return -EIO;
 		} else {
 			for (i = sector - boot_zone_log_sector_start;
 			    i < sector + nsect - boot_zone_log_sector_start;
@@ -296,7 +297,7 @@ static int nanddisk_io(unsigned sector, unsigned nsect, const void *buffer,
 				"NAND_IOCTRL_WRITE_SECTOR" :
 				"NAND_IOCTRL_READ_SECTOR", sector,
 				nsect, buffer);
-			return -1;
+			return -EIO;
 		}
 	}
 
@@ -311,7 +312,7 @@ unsigned long nanddisk_read(int dev, unsigned long start, lbaint_t blkcnt,
 
 	if (nanddisk_io(start, blkcnt, buffer, 0)) {
 		printf("nand read failed\n");
-		return -1;
+		return -EIO;
 	}
 
 	return blkcnt;
@@ -325,7 +326,7 @@ unsigned long nanddisk_write(int dev, unsigned long start, lbaint_t blkcnt,
 
 	if (nanddisk_io(start, blkcnt, buffer, 1)) {
 		printf("nand write failed!\n");
-		return -1;
+		return -EIO;
 	}
 
 	return blkcnt;
@@ -337,7 +338,7 @@ static int nand_reset(void)
 	NANDDISK_PRINTF("resetting nand chip ...\n");
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_RESET_CHIP,
 			&signatrue, sizeof(signatrue), NULL, 0, NULL)) {
-		return -1;
+		return -EIO;
 	}
 	NANDDISK_PRINTF("reset done.\n");
 	return 0;
@@ -351,7 +352,7 @@ static int nand_format(void)
 	/* delete all existed zones */
 	if (nand_reset()) {
 		printf("nand_reset() failed.\n");
-		return -1;
+		return -EIO;
 	}
 
 	/* set chip mode again after reset nand */
@@ -366,14 +367,14 @@ static int nand_format(void)
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_SET_CHIPMODE, &flag,
 			sizeof(unsigned), NULL, 0, NULL)) {
 		printf("struct NAND_IOCTRL_SET_CHIPMODE failed.\n");
-		return -1;
+		return -EIO;
 	}
 
 	NANDDISK_PRINTF("get chip info after set mode.\n");
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_GET_CHIPINFO, NULL, 0,
 			&nand_chip_info, sizeof(struct NAND_CHIP_INFO), NULL)) {
 		printf("struct NAND_IOCTRL_GET_CHIPINFO failed.\n");
-		return -1;
+		return -EIO;
 	}
 
 	NANDDISK_PRINTF("active chip info:\n");
@@ -410,14 +411,14 @@ static int nand_format(void)
 			sizeof(struct CREATE_ZONE), &zone_handle[BOOT_ZONE],
 			sizeof(unsigned), NULL)) {
 		printf("boot zone create failed.\n");
-		return -1;
+		return -EIO;
 	}
 
 	if (!nanddisk_ioctrl(zone_handle[BOOT_ZONE], NAND_IOCTRL_GET_ZONEINFO,
 			NULL, 0, &nand_zone[BOOT_ZONE],
 			sizeof(struct NAND_ZONE), NULL)) {
 		printf("failed to get bootzone info.\n");
-		return -1;
+		return -EIO;
 	}
 
 	/* create ftl zone */
@@ -438,15 +439,16 @@ static int nand_format(void)
 			sizeof(struct CREATE_ZONE), &zone_handle[FTL_ZONE],
 			sizeof(unsigned), NULL)) {
 		printf("ftl zone create failed.\n");
-		return -1;
+		return -EIO;
 	}
 
 	if (!nanddisk_ioctrl(zone_handle[FTL_ZONE], NAND_IOCTRL_GET_ZONEINFO,
 			NULL, 0, &nand_zone[FTL_ZONE],
 			sizeof(struct NAND_ZONE), NULL)) {
 		printf("failed to get ftl info.\n");
-		return -1;
+		return -EIO;
 	}
+
 	return 0;
 }
 
@@ -474,7 +476,7 @@ int nanddisk_init(void)
 			(unsigned)&nanddisk_bin_start) {
 		printf("rsv size(0x%x) for nanddisk is not enough\n",
 		       CONFIG_NANDDISK_CODE_SIZE);
-		return -1;
+		return -EINVAL;
 	}
 
 	/* copy nanddisk code to its run work address */
@@ -495,14 +497,14 @@ int nanddisk_init(void)
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_RUNTIME_INIT, &space_size,
 			sizeof(unsigned), NULL, 0, NULL)) {
 		printf("struct NAND_IOCTRL_RUNTIME_INIT failed.\n");
-		return -1;
+		return -EIO;
 	}
 
 	/* check the interface version */
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_GET_INTERFACE_VERSION,
 			NULL, 0, &version, sizeof(unsigned), NULL)) {
 		printf("get interface version failed.\n");
-		return -1;
+		return -EIO;
 	}
 
 	NANDDISK_PRINTF("nanddisk binary's interface version is %d\n", version);
@@ -510,14 +512,14 @@ int nanddisk_init(void)
 		printf("interface ver mismatch (using version %d), "
 			"please update your nanddisk.h file.",
 			NANDDISK_INTERFACE_VERSION);
-		return -1;
+		return -EIO;
 	}
 
 	/* get binary version */
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_GET_VERSION, NULL, 0,
 			&version, sizeof(unsigned), NULL)) {
 		printf("NAND_IOCTRL_GET_VERSION failed.\n");
-		return -1;
+		return -EIO;
 	}
 	NANDDISK_PRINTF("nanddisk binary version is 0x%x\n", version);
 
@@ -551,7 +553,7 @@ int nanddisk_init(void)
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_NEW_ADDRESS_MAP, nanddisk_map_tbl,
 			sizeof(nanddisk_map_tbl), NULL, 0, NULL)) {
 		printf("NAND_IOCTRL_NEW_ADDRESS_MAP failed.\n");
-		return -1;
+		return -EIO;
 	}
 
 	/* enable nanddisk debug message */
@@ -559,7 +561,7 @@ int nanddisk_init(void)
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_ENABLE_MSG, &enable,
 			sizeof(unsigned), NULL, 0, NULL)) {
 		printf("NAND_IOCTRL_ENABLE_MSG failed.\n");
-		return -1;
+		return -EIO;
 	}
 
 	/* power on the nandchip */
@@ -567,7 +569,7 @@ int nanddisk_init(void)
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_POWER, &enable,
 			sizeof(unsigned), NULL, 0, NULL)) {
 		printf("NAND_IOCTRL_POWER failed.\n");
-		return -1;
+		return -EIO;
 	}
 
 	/* get chip info */
@@ -575,7 +577,7 @@ int nanddisk_init(void)
 			0, &nand_chip_info,
 			sizeof(struct NAND_CHIP_INFO), NULL)) {
 		printf("struct NAND_IOCTRL_GET_CHIPINFO failed.\n");
-		return -1;
+		return -EIO;
 	}
 
 	if (nand_chip_info.chip_feature.randmizer && (CHIP_ID == 0x1501)) {
@@ -610,7 +612,7 @@ int nanddisk_init(void)
 				0, &nand_chip_info,
 				sizeof(struct NAND_CHIP_INFO), NULL)) {
 			printf("NAND_IOCTRL_GET_CHIPINFO failed.\n");
-			return -1;
+			return -EIO;
 		}
 	}
 
@@ -635,7 +637,7 @@ int nanddisk_init(void)
 		NANDDISK_PRINTF("formating nand ...\n");
 		if (nand_format()) {
 			printf("format nand failed\n");
-			return -1;
+			return -EIO;
 		}
 	}
 
@@ -680,11 +682,11 @@ int nanddisk_init(void)
 						sizeof(struct NAND_ZONE), NULL);
 			} else {
 				printf("mount zone %d failed.\n", i);
-				return -1;
+				return -EIO;
 			}
 		} else {
 			printf("open zone %d failed.\n", i);
-			return -1;
+			return -EIO;
 		}
 	}
 
@@ -705,7 +707,7 @@ int nanddisk_init(void)
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_GET_ZONEMAP_SIZE, NULL, 0,
 			&map_size, sizeof(map_size), NULL)) {
 		printf("struct NAND_IOCTRL_GET_ZONEMAP_SIZE failed\n");
-		return -1;
+		return -EIO;
 	}
 	NANDDISK_PRINTF("map size is %d\n", map_size);
 
@@ -717,7 +719,7 @@ int nanddisk_init(void)
 				NAND_IOCTRL_SET_ZONEMAP, &zone_map,
 				sizeof(zone_map), NULL, 0, NULL)) {
 			printf("NAND_IOCTRL_SET_ZONEMAP failed.\n");
-			return -1;
+			return -EIO;
 		}
 
 		zone_map.priority = 4;
@@ -728,7 +730,7 @@ int nanddisk_init(void)
 				NAND_IOCTRL_SET_ZONEMAP, &zone_map,
 				sizeof(zone_map), NULL, 0, NULL)) {
 			printf("NAND_IOCTRL_SET_ZONEMAP failed.\n");
-			return -1;
+			return -EIO;
 		}
 	}
 
@@ -765,7 +767,7 @@ int nanddisk_reset(void)
 {
 	if (nand_reset()) {
 		printf("nand_reset() failed.\n");
-		return -1;
+		return -EIO;
 	} else {
 		printf("reset the device, or run 'ndisk init'.\n");
 	}
