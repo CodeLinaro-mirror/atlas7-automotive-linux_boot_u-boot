@@ -266,7 +266,7 @@
 /* Miscellaneous configurable options */
 #define CONFIG_SYS_CBSIZE			512
 #define CONFIG_SYS_PBSIZE			256
-#define CONFIG_SYS_MAXARGS			18
+#define CONFIG_SYS_MAXARGS			22
 
 /* On-Chip SPI driver support */
 #define CONFIG_SIRF_SPI
