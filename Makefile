@@ -419,7 +419,7 @@ endif
 
 all:		$(ALL-y) $(SUBDIR_EXAMPLES)
 
-$(obj)u-boot.dtb:	checkdtc $(obj)u-boot
+$(obj)u-boot.dtb:
 		$(MAKE) -C dts binary
 		mv $(obj)dts/dt.dtb $@
 

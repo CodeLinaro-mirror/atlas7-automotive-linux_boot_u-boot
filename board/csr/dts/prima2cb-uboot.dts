@@ -1,0 +1,6 @@
+/dts-v1/;
+
+/ {
+	model = "SiRFsoc PrimaII EVB";
+	compatible = "prima2cb";
+};
