@@ -36,6 +36,18 @@
 #define CONFIG_OF_BOARD_SETUP		1
 #define CONFIG_SYS_BOOTMAPSZ            (128 << 20)
 
+#ifdef SECURE_BOOT
+/* Enable uboot dt support */
+#define CONFIG_OF_CONTROL		1
+#define CONFIG_OF_SEPARATE		1
+#define CONFIG_DEFAULT_DEVICE_TREE	prima2cb-uboot
+
+/* Enable fit rsa sign support */
+#define CONFIG_RSA			1
+#define CONFIG_FIT			1
+#define CONFIG_FIT_SIGNATURE		1
+#endif
+
 /* kernel image */
 #define CONFIG_BOOTM_LINUX			1
 #define CONFIG_CMD_BOOTZ			1
@@ -210,6 +222,12 @@
 		"run loadimage;" \
 		"run fdtresize;" \
 		"bootz ${imgaddr} - ${fdtaddr}\0" \
+	"devseboot=" \
+		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
+		"swsusp ${bootinf} ${bootdev}:${resumepart};" \
+		"run devargs;" \
+		"run loadimage;" \
+		"bootm ${imgaddr}\0" \
 	"devbootrcv=" \
 		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
 		"run devargs;" \
@@ -237,7 +255,11 @@
 
 #define CONFIG_KERNEL_BACKUP			1
 
+#ifndef SECURE_BOOT
 #define CONFIG_BOOTCOMMAND			"run devboot"
+#else
+#define CONFIG_BOOTCOMMAND			"run devseboot"
+#endif
 
 
 /* kernel image */
