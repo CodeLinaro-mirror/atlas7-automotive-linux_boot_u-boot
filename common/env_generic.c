@@ -47,6 +47,11 @@ void set_env_media(void)
 {
 	unsigned int boot_media;
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE);
+	/*
+	 * prima2 and atlas6 have different boot mode value for
+	 * NANDDISK boot and MMC boot.
+	 */
+#ifdef CONFIG_ARCH_ATLASVI
 	boot_media &= 0x7;
 	switch (boot_media) {
 	case 0x0:
@@ -61,6 +66,13 @@ void set_env_media(void)
 	default:
 		break;
 	}
+#elif defined(CONFIG_ARCH_PRIMAII)
+	boot_media &= 0xf;
+	if (boot_media != 0xd && boot_media != 0xe)
+		gem_index = GEM_NANDDISK;
+	else
+		gem_index = GEM_MMC;
+#endif
 }
 int env_init(void)
 {
