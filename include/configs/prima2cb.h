@@ -152,7 +152,10 @@
 
 /* Size of malloc() pool */
 #define CONFIG_ENV_SIZE				(16 << 10)
-#define CONFIG_ENV_IS_NOWHERE			1
+#define CONFIG_ENV_IS_IN_MMC			1
+#define CONFIG_ENV_IS_IN_NANDDISK		1
+#define CONFIG_ENV_IS_IN_GENERIC_ENV		1
+#define CONFIG_ENV_OFFSET			(0x300000 - 0x10000)
 #define CONFIG_SYS_MMC_ENV_DEV			0
 #define CONFIG_SYS_MALLOC_LEN			(CONFIG_ENV_SIZE + (2 << 20))
 
