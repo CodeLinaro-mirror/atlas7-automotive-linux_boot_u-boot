@@ -386,6 +386,9 @@ int mmc_send_op_cond(struct mmc *mmc)
  	/* Asking to the card its capabilities */
 	mmc->op_cond_pending = 1;
 	for (i = 0; i < 2; i++) {
+		/* Just send cmd1 using argument*/
+		if (mmc->op_cond_retry && i == 0)
+			continue;
 		err = mmc_send_op_cond_iter(mmc, &cmd, i != 0);
 		if (err)
 			return err;
@@ -1214,6 +1217,7 @@ int mmc_start_init(struct mmc *mmc)
 	/* The internal partition reset to user partition(0) at every CMD0*/
 	mmc->part_num = 0;
 
+	mmc->op_cond_retry = 0;
 	/* Test for SD version 2 */
 	err = mmc_send_if_cond(mmc);
 
@@ -1225,11 +1229,16 @@ int mmc_start_init(struct mmc *mmc)
 		err = mmc_send_op_cond(mmc);
 
 		if (err && err != IN_PROGRESS) {
+			mmc->op_cond_retry = 1;
+			err = mmc_send_op_cond(mmc);
+			if (err && err != IN_PROGRESS) {
 #if !defined(CONFIG_SPL_BUILD) || defined(CONFIG_SPL_LIBCOMMON_SUPPORT)
-			printf("Card did not respond to voltage select!\n");
+				printf("Card did not respond to voltage select!\n");
 #endif
-			return UNUSABLE_ERR;
+				return UNUSABLE_ERR;
+			}
 		}
+
 	}
 
 	if (err == IN_PROGRESS)
