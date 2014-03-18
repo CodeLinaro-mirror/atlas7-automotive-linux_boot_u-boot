@@ -128,8 +128,8 @@
 #define NAND_ECC_BANK_UNIT_LEN	1024
 #define NAND_ECC_SI_UNIT_LEN	8
 #define NAND_ECC_BANK_PARITY_LEN(ecc_bits)	\
-	(ecc_bits == 0) ? 0 : (ecc_bits == 12) ? 21 :	\
-	(ecc_bits == 24) ? 42 : (ecc_bits == 40) ? 70 :	105
+	((ecc_bits == 0) ? 0 : (ecc_bits == 12) ? 21 :	\
+	(ecc_bits == 24) ? 42 : (ecc_bits == 40) ? 70 :	105)
 #define NAND_ECC_BANK_LEN(ecc_bits)	\
 	(NAND_ECC_BANK_UNIT_LEN + (NAND_ECC_BANK_PARITY_LEN(ecc_bits)))
 #define NAND_ECC_SI_PARITY_LEN	4
