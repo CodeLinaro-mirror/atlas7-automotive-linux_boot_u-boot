@@ -42,7 +42,7 @@ static char uart_getc(void)
 {
 	while (readl(UART1_RXFIFO_STATUS) & UART1_RXFIFO_EMPTY)
 		;
-	return ((char)readl(UART1_RXFIFO_DATA));
+	return (char)readl(UART1_RXFIFO_DATA);
 }
 
 void _serial_putc(const char c, const int port)
@@ -57,7 +57,7 @@ void _serial_putc_raw(const char c, const int port)
 	uart_putc(c);
 }
 
-void _serial_puts (const char *s,const int port)
+void _serial_puts (const char *s, const int port)
 {
     while (*s)
 		_serial_putc (*s++, port);
