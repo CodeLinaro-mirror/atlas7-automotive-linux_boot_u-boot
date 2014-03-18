@@ -26,7 +26,7 @@
 
 inline unsigned int get_bit(void *addr, unsigned int mask)
 {
-	return (readl(addr) & mask);
+	return readl(addr) & mask;
 }
 
 inline int on_bit_clear(void *addr, unsigned int mask, int ustt)
