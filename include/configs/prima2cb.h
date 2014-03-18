@@ -40,7 +40,7 @@
 /* Enable uboot dt support */
 #define CONFIG_OF_CONTROL		1
 #define CONFIG_OF_SEPARATE		1
-#define CONFIG_DEFAULT_DEVICE_TREE	prima2cb-uboot
+#define CONFIG_DEFAULT_DEVICE_TREE	(prima2cb-uboot)
 
 /* Enable fit rsa sign support */
 #define CONFIG_RSA			1
@@ -129,7 +129,7 @@
 /*fix at 96M, so that need not rebuild nanddisk.bin for each ram size*/
 #define CONFIG_NANDDISK_ENTRY_PADDR     0x06000000
 #define CONFIG_NANDDISK_ENTRY_VADDR     \
-        (KERNEL_MEM_BASE + CONFIG_NANDDISK_ENTRY_PADDR)
+	(KERNEL_MEM_BASE + CONFIG_NANDDISK_ENTRY_PADDR)
 #define CONFIG_CMD_NANDDISK
 #define CONFIG_NANDDISK_DEBUG           0
 #endif /*CONFIG_SIRF_NANDDISK*/
