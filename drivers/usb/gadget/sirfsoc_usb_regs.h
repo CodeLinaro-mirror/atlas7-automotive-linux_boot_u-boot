@@ -65,7 +65,7 @@
 #define ENDPTSTATUS             0x1B8
 #define ENDPTCOMPLETE           0x1BC
 #define ENDPTCTRL0              0x1C0
-#define ENDPTCTRLn              0x1C4
+#define ENDPTCTRLN              0x1C4
 #define USBOTG_PHY              0x200
 
 /* DCCPARAMS Register */
@@ -515,63 +515,47 @@
 #define ENDPTCTRL0_TXT_OFFSET           18
 
 
-/* ENDPTCTRLn Register */
-#define ENDPTCTRLn_RESERVE_MASK         0xFF10FF10
+/* ENDPTCTRLN Register */
+#define ENDPTCTRLN_RESERVE_MASK         0xFF10FF10
 
-#define ENDPTCTRLn_RXS_MASK             0x00000001
-#define ENDPTCTRLn_RXS_OFFSET           0
-
-
-#define ENDPTCTRLn_RXD_MASK             0x00000002
-#define ENDPTCTRLn_RXD_OFFSET           1
+#define ENDPTCTRLN_RXS_MASK             0x00000001
+#define ENDPTCTRLN_RXS_OFFSET           0
 
 
-#define ENDPTCTRLn_RXT_MASK             0x0000000C
-#define ENDPTCTRLn_RXT_OFFSET           2
+#define ENDPTCTRLN_RXD_MASK             0x00000002
+#define ENDPTCTRLN_RXD_OFFSET           1
 
 
-#define ENDPTCTRLn_RXI_MASK             0x00000020
-#define ENDPTCTRLn_RXI_OFFSET           5
+#define ENDPTCTRLN_RXT_MASK             0x0000000C
+#define ENDPTCTRLN_RXT_OFFSET           2
 
-#define ENDPTCTRLn_RXR_MASK             0x00000040
-#define ENDPTCTRLn_RXR_OFFSET           6
 
-#define ENDPTCTRLn_RXE_MASK             0x00000080
-#define ENDPTCTRLn_RXE_OFFSET           7
+#define ENDPTCTRLN_RXI_MASK             0x00000020
+#define ENDPTCTRLN_RXI_OFFSET           5
 
-#define ENDPTCTRLn_TXS_MASK             0x00010000
-#define ENDPTCTRLn_TXS_OFFSET           16
+#define ENDPTCTRLN_RXR_MASK             0x00000040
+#define ENDPTCTRLN_RXR_OFFSET           6
 
-#define ENDPTCTRLn_TXD_MASK             0x00020000
-#define ENDPTCTRLn_TXD_OFFSET           17
+#define ENDPTCTRLN_RXE_MASK             0x00000080
+#define ENDPTCTRLN_RXE_OFFSET           7
 
-#define ENDPTCTRLn_TXT_MASK             0x000C0000
-#define ENDPTCTRLn_TXT_OFFSET           18
+#define ENDPTCTRLN_TXS_MASK             0x00010000
+#define ENDPTCTRLN_TXS_OFFSET           16
 
-#define ENDPTCTRLn_TXI_MASK             0x00200000
-#define ENDPTCTRLn_TXI_OFFSET           21
+#define ENDPTCTRLN_TXD_MASK             0x00020000
+#define ENDPTCTRLN_TXD_OFFSET           17
 
-#define ENDPTCTRLn_TXR_MASK             0x00400000
-#define ENDPTCTRLn_TXR_OFFSET           22
+#define ENDPTCTRLN_TXT_MASK             0x000C0000
+#define ENDPTCTRLN_TXT_OFFSET           18
 
-#define ENDPTCTRLn_TXE_MASK             0x00800000
-#define ENDPTCTRLn_TXE_OFFSET           23
+#define ENDPTCTRLN_TXI_MASK             0x00200000
+#define ENDPTCTRLN_TXI_OFFSET           21
 
-#if 0
+#define ENDPTCTRLN_TXR_MASK             0x00400000
+#define ENDPTCTRLN_TXR_OFFSET           22
 
-/* Resource sharing PIN MUX */
-#define PAD_UTMI_DRVVBUS_ENABLE         0x8
-
-/* PAD Mux for UTMI */
-#define GPIO0_PAD_EN_REG                0x084
-#define GPIO0_UTMI_PIN_MUX              0x200000
-
-/* only use at prima */
-#define GPIO4_21_CTRL_REG		(0x80090000 + 0x454)
-
-/* Clock bit for GPIO controller */
-#define GPIO_CLK_ENABLE_BIT             21
-#endif
+#define ENDPTCTRLN_TXE_MASK             0x00800000
+#define ENDPTCTRLN_TXE_OFFSET           23
 
 /* RAM address definitions, MUST consider the whole memory map */
 /* the later 8MB of the 128M SDRAM */

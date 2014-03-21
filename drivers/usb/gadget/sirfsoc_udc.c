@@ -29,7 +29,7 @@ static int usbcd_init_flag;
 
 /* prototype */
 static void usbcd_init_ep_dTD(struct udc_global_var *usbcd_db,
-			struct dTD *dTDesc, u8 * buffer, int xfersize, u8 dir);
+			struct dTD *dTDesc, u8 *buffer, int xfersize, u8 dir);
 static void usbcd_ep_schedule_xfer(struct udc_global_var *usbcd_db,
 		struct usb_endpoint_instance *ep, struct dTD *dTDesc, u8 dir);
 static void usbcd_process_ep0(struct udc_global_var *usbcd_db,
@@ -61,7 +61,6 @@ static void usbcd_dump_hwregs(u32 addr)
 	PRINT_REG(addr, HWRXBUF);
 	PRINT_REG(addr, SBUSCFG);
 
-#if 0
 	/* Device/Host Capability Registers */
 	PRINT_REG(addr, CAPLENGTH);
 	PRINT_REG(addr, HCIVERSION);
@@ -75,7 +74,7 @@ static void usbcd_dump_hwregs(u32 addr)
 	PRINT_REG(addr, GPTIMER0CTRL);
 	PRINT_REG(addr, GPTIMER1LD);
 	PRINT_REG(addr, GPTIMER1CTRL);
-#endif
+
 	/* Device/Host Operational Registers */
 	PRINT_REG(addr, USBCMD);
 	PRINT_REG(addr, USBSTS);
@@ -100,7 +99,7 @@ static void usbcd_dump_hwregs(u32 addr)
 	PRINT_REG(addr, ENDPTSTATUS);
 	PRINT_REG(addr, ENDPTCOMPLETE);
 	PRINT_REG(addr, ENDPTCTRL0);
-	PRINT_REG(addr, ENDPTCTRLn);
+	PRINT_REG(addr, ENDPTCTRLN);
 	PRINT_REG(addr, USBOTG_PHY);
 }
 
@@ -124,8 +123,9 @@ static void usbcd_hw_init(u32 addr)
 	u32 reg_val = 0x0, loop_cnt = MAX_LOOP_CNT;
 
 	/* enable usb phy */
-	WRITE_REG(addr, (READ_REG(addr, USBOTG_PHY) & (0xf7ffffff)),
-			  USBOTG_PHY);
+	WRITE_REG(addr,
+		  (READ_REG(addr, USBOTG_PHY) & (0xf7ffffff)),
+		  USBOTG_PHY);
 
 	/* Controller Operational Mode selection set to DEVICE */
 	reg_val = READ_REG(addr, USBMODE);
@@ -214,19 +214,19 @@ int udc_init(rx_callback pfrxdone)
 	/* switch to USB mode */
 	clrbits_le32(RSC_USB_UART_SHARE, USBUART_SHARE_EN);
 	WRITE_REG(usbcd_db->addr,
-			  READ_REG(usbcd_db->addr, USBOTG_PHY) | 0x8000000,
-			  USBOTG_PHY);
+		  READ_REG(usbcd_db->addr, USBOTG_PHY) | 0x8000000,
+		  USBOTG_PHY);
 	udelay(10);			/* here wait at least 10us */
 	setbits_le32(RSC_USB_UART_SHARE, USB1_MODE_SEL);/* select usb1 mode */
 	udelay(10);
 	WRITE_REG(usbcd_db->addr,
-			  READ_REG(usbcd_db->addr, USBOTG_PHY) & 0xf7ffffff,
-			  USBOTG_PHY);
+		  READ_REG(usbcd_db->addr, USBOTG_PHY) & 0xf7ffffff,
+		  USBOTG_PHY);
 
-	usbcd_db->dQH_ptr = (struct dQH *) CTRL_PHYS_ADDR_QH;
-	usbcd_db->dTD_ptr = (struct dTD *) CTRL_PHYS_ADDR_TD;
-	usbcd_db->dtd_in_buffer = (u8 *) CTRL_PHYS_ADDR_DATA_IN;
-	usbcd_db->dtd_data_buffer = (u8 *) CTRL_PHYS_ADDR_DATA_OUT;
+	usbcd_db->dQH_ptr = (struct dQH *)CTRL_PHYS_ADDR_QH;
+	usbcd_db->dTD_ptr = (struct dTD *)CTRL_PHYS_ADDR_TD;
+	usbcd_db->dtd_in_buffer = (u8 *)CTRL_PHYS_ADDR_DATA_IN;
+	usbcd_db->dtd_data_buffer = (u8 *)CTRL_PHYS_ADDR_DATA_OUT;
 	memset(usbcd_db->dQH_ptr, 0, (8 * sizeof(struct dQH)));
 
 	for (i = 0; i < MAX_TD; i++) {
@@ -278,22 +278,22 @@ static void usbcd_ep_enable(struct udc_global_var *usbcd_db,
 
 	WRITE_EP_REG(addr, 0x0, ep_num);
 	if (dir == USB_DIR_IN) {
-		SET_CMP(ENDPTCTRLn, reg_val, TXT, ep_type);
-		SET_CMP(ENDPTCTRLn, reg_val, TXR, 0x1);
+		SET_CMP(ENDPTCTRLN, reg_val, TXT, ep_type);
+		SET_CMP(ENDPTCTRLN, reg_val, TXR, 0x1);
 	} else if (dir == USB_DIR_OUT) {
-		SET_CMP(ENDPTCTRLn, reg_val, RXT, ep_type);
-		SET_CMP(ENDPTCTRLn, reg_val, RXR, 0x1);
+		SET_CMP(ENDPTCTRLN, reg_val, RXT, ep_type);
+		SET_CMP(ENDPTCTRLN, reg_val, RXR, 0x1);
 	}
 	WRITE_EP_REG(addr, reg_val, ep_num);
 
 	reg_val = READ_EP_REG(addr, ep_num);
-	RESERVE_RESET(ENDPTCTRLn, reg_val);
+	RESERVE_RESET(ENDPTCTRLN, reg_val);
 
 	if (dir == USB_DIR_IN)
-		SET_CMP(ENDPTCTRLn, reg_val, TXE, 0x1);
+		SET_CMP(ENDPTCTRLN, reg_val, TXE, 0x1);
 
 	if (dir == USB_DIR_OUT)
-		SET_CMP(ENDPTCTRLn, reg_val, RXE, 0x1);
+		SET_CMP(ENDPTCTRLN, reg_val, RXE, 0x1);
 
 	WRITE_EP_REG(addr, reg_val, ep_num);
 }
@@ -334,7 +334,7 @@ void udc_setup_ep(struct usb_device_instance *device,
 	struct udc_global_var *usbcd_db = &gusbcd_db;
 
 	debug("udc_setup_ep: ep_num %d, ep_addr=0x%x\n",
-		  ep_num, endpoint->endpoint_address);
+	      ep_num, endpoint->endpoint_address);
 	switch (endpoint->tx_attributes & USB_ENDPOINT_XFERTYPE_MASK) {
 	case USB_ENDPOINT_XFER_BULK:
 	case USB_ENDPOINT_XFER_INT:
@@ -349,18 +349,19 @@ void udc_setup_ep(struct usb_device_instance *device,
 
 	if (ep_num != 0) {
 		usbcd_init_ep_QH(usbcd_db, (unsigned char) ep_num,
-		(unsigned char)((endpoint->endpoint_address & USB_DIR_IN) ?
-						USB_DIR_IN : USB_DIR_OUT), max);
+				 (unsigned char)((endpoint->endpoint_address &
+						  USB_DIR_IN) ?
+				 USB_DIR_IN : USB_DIR_OUT), max);
 		usbcd_ep_enable(usbcd_db, (unsigned char) ep_num,
-		(unsigned char)((endpoint->endpoint_address & USB_DIR_IN) ?
-						USB_DIR_IN : USB_DIR_OUT),
-		(unsigned char) (endpoint->tx_attributes &
-						USB_ENDPOINT_XFERTYPE_MASK));
+				(unsigned char)((endpoint->endpoint_address &
+						 USB_DIR_IN) ?
+				USB_DIR_IN : USB_DIR_OUT),
+				(unsigned char) (endpoint->tx_attributes &
+				USB_ENDPOINT_XFERTYPE_MASK));
 	}
 	return;
 fail:
 	error("Wrong parameters!\n");
-
 }
 
 /* setup qh structure and ep register for ep0. */
@@ -379,14 +380,14 @@ static void usbcd_ep_stall(u32 addr, u16 ep_num, u8 dir, u8 bstate)
 
 	if (ep_num) {
 		reg_val = READ_EP_REG(addr, ep_num);
-		RESERVE_RESET(ENDPTCTRLn, reg_val);
+		RESERVE_RESET(ENDPTCTRLN, reg_val);
 	}
 
 	if (dir == USB_DIR_IN)
-		SET_CMP(ENDPTCTRLn, reg_val, TXS, bstate);
+		SET_CMP(ENDPTCTRLN, reg_val, TXS, bstate);
 
 	if (dir == USB_DIR_OUT)
-		SET_CMP(ENDPTCTRLn, reg_val, RXS, bstate);
+		SET_CMP(ENDPTCTRLN, reg_val, RXS, bstate);
 
 	if (0 == ep_num)
 		WRITE_REG(addr, reg_val, ENDPTCTRL0);
@@ -413,7 +414,7 @@ static void usbcd_configure_device(struct udc_global_var *usbcd_db,
 
 /* Configure EPPOINTLISTADDR register with endpoint Queue head address */
 	SET_CMP(ENDPOINTLISTADDR, reg_val, EPBASE,
-			(u32) USB_VIRT_TO_PHYS(usbcd_db->dQH_ptr));
+		(u32) USB_VIRT_TO_PHYS(usbcd_db->dQH_ptr));
 	WRITE_REG(addr, reg_val, ENDPOINTLISTADDR);
 
 	reg_val = READ_REG(addr, USBSTS);
@@ -515,7 +516,7 @@ void udc_disconnect(void)
 }
 
 static void usbcd_init_ep_dTD(struct udc_global_var *usbcd_db,
-				struct dTD *dTDesc, u8 * buffer,
+				struct dTD *dTDesc, u8 *buffer,
 				int xfersize, u8 dir)
 {
 	u8 *buf_ptr = NULL;
@@ -578,7 +579,7 @@ static void usbcd_ep_schedule_xfer(struct udc_global_var *usbcd_db,
 
 void udc_clear_regs(void *context)
 {
-	struct udc_global_var *usbcd_db = (struct udc_global_var *) context;
+	struct udc_global_var *usbcd_db = (struct udc_global_var *)context;
 	u32 addr = usbcd_db->addr, reg_val = 0x00;
 
 	reg_val = READ_REG(addr, USBSTS);
@@ -591,7 +592,6 @@ void udc_clear_regs(void *context)
 
 	reg_val = READ_REG(addr, ENDPTCOMPLETE);
 	WRITE_REG(addr, reg_val, ENDPTCOMPLETE);
-
 }
 
 static struct usb_endpoint_instance *find_ep(struct udc_global_var *usbcd_db,
@@ -620,10 +620,10 @@ int udc_endpoint_queue_read(struct usb_endpoint_instance *endpoint,
 	usbcd_db->queued_rx_bytes = min(len, MAX_TD_BUF_SIZE);
 	/* Again put the request on the controller for receive */
 	usbcd_init_ep_dTD(usbcd_db, dTDesc, NULL, usbcd_db->queued_rx_bytes,
-					  USB_DIR_OUT);
+			  USB_DIR_OUT);
 
 	usbcd_ep_schedule_xfer(usbcd_db, endpoint,
-				usbcd_db->td[BULK_OUT_EP_NUM], USB_DIR_OUT);
+			       usbcd_db->td[BULK_OUT_EP_NUM], USB_DIR_OUT);
 	return usbcd_db->queued_rx_bytes;
 }
 
@@ -642,8 +642,8 @@ int udc_endpoint_write(struct usb_endpoint_instance *endpoint,
 	do {
 		xfer_size = min(bytes_to_xfer, MAX_TD_BUF_SIZE);
 
-		usbcd_init_ep_dTD(usbcd_db, dTDesc, ((u8 *) buffer) + offset,
-						  xfer_size, USB_DIR_IN);
+		usbcd_init_ep_dTD(usbcd_db, dTDesc, ((u8 *)buffer) + offset,
+				  xfer_size, USB_DIR_IN);
 		usbcd_ep_schedule_xfer(usbcd_db, endpoint, dTDesc, USB_DIR_IN);
 		do {
 			flag = usbcd_poll_specfic(usbcd_db);
@@ -714,13 +714,13 @@ static int usbcd_wait_ep_cmplt(struct udc_global_var *usbcd_db, u32 ep_num,
 		reg_val = READ_REG(usbcd_db->addr, ENDPTCOMPLETE);
 		if (reg_val & mask) {
 			WRITE_REG(usbcd_db->addr, (reg_val & mask),
-								ENDPTCOMPLETE);
+				  ENDPTCOMPLETE);
 			break;
 		}
 	}
 	if (!counter) {
 		error("usbcd_wait_ep_cmplt failed, mask 0x%x, CMP 0x%x\n",
-			  mask, READ_REG(usbcd_db->addr, ENDPTCOMPLETE));
+		      mask, READ_REG(usbcd_db->addr, ENDPTCOMPLETE));
 		usbcd_dump_hwregs(usbcd_db->addr);
 		return -2;
 	}
@@ -749,7 +749,7 @@ static void usbcd_process_ep0(struct udc_global_var *usbcd_db,
 		/* Return 0 if able to handle the request else return -1 */
 		if (ep0_recv_setup(ep0_urb) == -1) {
 			error("Invaid setup: RType:x%x, Req:x%x, Val:x%x\n",
-				req->bmRequestType, req->bRequest, req->wValue);
+			      req->bmRequestType, req->bRequest, req->wValue);
 			usbcd_ep_stall(usbcd_db->addr, 0, USB_DIR_IN, 1);
 			return;
 		}
@@ -762,7 +762,7 @@ static void usbcd_process_ep0(struct udc_global_var *usbcd_db,
 		}
 	} else {
 		ep0_state = EPC_OUT_DATA_PHASE;
-		ep0_urb->buffer = (u8 *) ep0_urb->buffer_data;
+		ep0_urb->buffer = (u8 *)ep0_urb->buffer_data;
 		ep0_urb->buffer_length = sizeof(ep0_urb->buffer_data);
 		ep0_urb->actual_length = req->wLength;
 	}
@@ -776,34 +776,34 @@ static void usbcd_process_ep0(struct udc_global_var *usbcd_db,
 		WRITE_REG(usbcd_db->addr, reg_val, DEVICEADDR);
 
 		usbd_device_event_irq(usbcd_db->udc_device,
-						DEVICE_ADDRESS_ASSIGNED,
-						usbcd_db->udc_device->address);
+				      DEVICE_ADDRESS_ASSIGNED,
+				      usbcd_db->udc_device->address);
 		ep0_state = EPC_IN_STATUS_PHASE;
 		break;
 
 	case USB_REQ_SET_INTERFACE:
 		usbd_device_event_irq(usbcd_db->udc_device,
-					DEVICE_SET_INTERFACE, 0);
+				      DEVICE_SET_INTERFACE, 0);
 		break;
 
 	case USB_REQ_SET_CONFIGURATION:
 		usbd_device_event_irq(usbcd_db->udc_device,
-						DEVICE_CONFIGURED, 0);
+				      DEVICE_CONFIGURED, 0);
 
 		ep0_state = EPC_IN_STATUS_PHASE;
 		break;
 	}
 	debug("ep0_state %d, actual_length %d\n",
-		  ep0_state, ep0_urb->actual_length);
+	      ep0_state, ep0_urb->actual_length);
 
 	switch (ep0_state) {
 	case EPC_IN_DATA_PHASE:
 		/* Send the send */
 		usbcd_init_ep_dTD(usbcd_db, usbcd_db->td[0],
-				ep0_urb->buffer, ep0_urb->actual_length,
-				USB_DIR_IN);
+				  ep0_urb->buffer, ep0_urb->actual_length,
+				  USB_DIR_IN);
 		usbcd_ep_schedule_xfer(usbcd_db, find_ep(usbcd_db, 0x0),
-					usbcd_db->td[0], USB_DIR_IN);
+				       usbcd_db->td[0], USB_DIR_IN);
 
 		/* wait till the data is send */
 		if (usbcd_wait_ep_cmplt(usbcd_db, 0, USB_DIR_IN) != 0)
@@ -823,10 +823,10 @@ static void usbcd_process_ep0(struct udc_global_var *usbcd_db,
 			u32 bytes_received;
 
 			usbcd_init_ep_dTD(usbcd_db, usbcd_db->td[0],
-					ep0_urb->buffer,
+					  ep0_urb->buffer,
 					  ep0_urb->actual_length, USB_DIR_OUT);
 			usbcd_ep_schedule_xfer(usbcd_db, find_ep(usbcd_db, 0x0),
-					   usbcd_db->td[0], USB_DIR_OUT);
+					       usbcd_db->td[0], USB_DIR_OUT);
 
 			usbcd_dump_td(usbcd_db->td[0]);
 WAIT_EP_CMP:
@@ -844,17 +844,15 @@ WAIT_EP_CMP:
 					goto WAIT_EP_CMP;
 				} else {
 					error("dtd0 status abnormal 0x%x\n",
-								dtd0->status);
+					      dtd0->status);
 					break;
 				}
 			}
 			if (!dtd0->total_bytes) {	/* all data received */
 				memcpy(ep0_urb->buffer, usbcd_db->dtd_in_buffer,
-					   bytes_received);
+				       bytes_received);
 				if (ep0_recv_setup(ep0_urb) == -1)
-					error("Invalid OUT setup: "
-					"RType:0x%x, Req:0x%x, Val:0x%x\n",
-				req->bmRequestType, req->bRequest, req->wValue);
+					error("Invalid OUT setup\n");
 			}
 
 			/* send status phase once received the data i */
@@ -897,30 +895,24 @@ void udc_do_ctrl_xfer(char *buffer, int len, u8 dir)
 	struct udc_global_var *usbcd_db = &gusbcd_db;
 
 	if (USB_DIR_IN == dir) {
-
 		/* Send the data */
-		usbcd_init_ep_dTD(usbcd_db, usbcd_db->td[0], (u8 *) buffer, len,
-						  USB_DIR_IN);
+		usbcd_init_ep_dTD(usbcd_db, usbcd_db->td[0], (u8 *)buffer, len,
+				  USB_DIR_IN);
 		usbcd_ep_schedule_xfer(usbcd_db, find_ep(usbcd_db, 0x0),
-						usbcd_db->td[0], USB_DIR_IN);
-
+				       usbcd_db->td[0], USB_DIR_IN);
 		/* wait till the data is send */
 		if (usbcd_wait_ep_cmplt(usbcd_db, 0, USB_DIR_IN) != 0)
 			return;
-
 	} else if (USB_DIR_OUT == dir) {
-
 		/* Initiate OUT for recieving data */
 		usbcd_init_ep_dTD(usbcd_db, usbcd_db->td[0], NULL, len,
-						  USB_DIR_OUT);
+				  USB_DIR_OUT);
 		usbcd_ep_schedule_xfer(usbcd_db, find_ep(usbcd_db, 0x0),
-						usbcd_db->td[0], USB_DIR_OUT);
-
+				       usbcd_db->td[0], USB_DIR_OUT);
 		/* wait to complete the recieve */
 		if (usbcd_wait_ep_cmplt(usbcd_db, 0, USB_DIR_OUT) != 0)
 			return;
 	}
-
 	return;
 }
 
@@ -938,7 +930,7 @@ static int usbcd_poll_specfic(struct udc_global_var *usbcd_db)
 			debug("usb reset interrupt detected\n");
 			WRITE_REG(addr, usbsts, USBSTS);
 			usbd_device_event_irq(usbcd_db->udc_device,
-							DEVICE_RESET, 0);
+					      DEVICE_RESET, 0);
 
 			/* prepare to receive setup packet */
 			usbcd_ep0_setup(usbcd_db);
@@ -950,7 +942,7 @@ static int usbcd_poll_specfic(struct udc_global_var *usbcd_db)
 		if (GET_CMP(USBSTS, usbsts, SLI)) {
 			debug("usb suspend interrupt detected\n");
 			usbd_device_event_irq(usbcd_db->udc_device,
-							DEVICE_BUS_INACTIVE, 0);
+					      DEVICE_BUS_INACTIVE, 0);
 			intr_flag |= EP_SUSPEND_INTR;
 		}
 
@@ -998,19 +990,19 @@ void udc_poll_irq(void)
 	if (EP_SETUP_INTR & flag) {
 		debug("Handle setup interrupt\n");
 		/* Copy the setup packet to local buffer */
-		memcpy((u8 *) (&(usbcd_db->ep0_urb->device_request)),
-			   usbcd_db->dQH_ptr->setup_buffer, 8);
+		memcpy((u8 *)(&(usbcd_db->ep0_urb->device_request)),
+		       usbcd_db->dQH_ptr->setup_buffer, 8);
 
 		/* Process the request */
 		usbcd_process_ep0(usbcd_db,
-					&(usbcd_db->ep0_urb->device_request));
+				  &(usbcd_db->ep0_urb->device_request));
 	}
 
 	if (EP_OUT_INTR & flag) {
 		debug("Call the rx callback to pass the data\n");
 		/* Call the rx callback of the upper layer to pass the data */
-		usbcd_db->pfrxdone((char *) usbcd_db->dtd_in_buffer,
-					usbcd_db->queued_rx_bytes -
-				usbcd_db->td[BULK_OUT_EP_NUM]->total_bytes);
+		usbcd_db->pfrxdone((char *)usbcd_db->dtd_in_buffer,
+				   usbcd_db->queued_rx_bytes -
+				   usbcd_db->td[BULK_OUT_EP_NUM]->total_bytes);
 	}
 }
