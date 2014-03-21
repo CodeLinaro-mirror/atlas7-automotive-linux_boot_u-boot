@@ -52,8 +52,7 @@ bool i2cInit(int u_portIndex, u32 u_clockRate)
 		writel(readl(CLKC_CLK_EN1) | CLK_I2C0_EN, CLKC_CLK_EN1);
 		writel(readl(RESET_SR0) & ~RESET_SR_I2C0_RST, RESET_SR0);
 #endif
-	}
-	else {
+	} else {
 #ifdef CONFIG_ARCH_MARCO
 		writel(0x0000a000, GPIO_PAD_EN_CLR(0));
 		writel(RESET_SR_I2C1_RST, RESET_SR0_SET);
@@ -131,7 +130,7 @@ bool i2cRead(int u_portIndex, u32 u_devAdrs, u32 u_regAdrs, u8 *v_pData)
 
 	pI2cReg->status |= I2C_STATUS_CMD_FINISH_INT | I2C_STATUS_ERROR_INT;
 
-	*v_pData = (u8 )pI2cReg->data[0];
+	*v_pData = (u8)pI2cReg->data[0];
 
 	return true;
 }
