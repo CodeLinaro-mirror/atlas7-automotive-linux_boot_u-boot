@@ -282,11 +282,8 @@ int board_late_init(void)
 #if defined(CONFIG_ARCH_PRIMAII)
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE) & 0x3f;
 
-	if (0x01 == (boot_media >> 4)) {
-		setenv("bootinf", "mmc");
-		setenv("bootdev", "2");
-		bdev = get_dev("mmc", 2);
-	} else if (0x0d == (boot_media & 0x0f) ||
+	if (0x01 == (boot_media >> 4) ||
+		   0x0d == (boot_media & 0x0f) ||
 		   0x0e == (boot_media & 0x0f)) {
 		setenv("bootinf", "mmc");
 		setenv("bootdev", "0");
@@ -312,10 +309,6 @@ int board_late_init(void)
 		bdev = get_dev("usb", 1);
 		break;
 	case 0x2:
-		setenv("bootinf", "mmc");
-		setenv("bootdev", "2");
-		bdev = get_dev("mmc", 2);
-		break;
 	case 0x3:
 		setenv("bootinf", "mmc");
 		setenv("bootdev", "0");
@@ -356,8 +349,19 @@ void reset_cpu(unsigned long ignored)
 	while(1);
 }
 
+#define PRIMA2_BOOTMODE_NAND_MASK	0x3f
+#define PRIMA2_BOOTMODE_MASK		0x0f
+#define PRIMA2_BOOTMODE_SD0_1		0x0d
+#define PRIMA2_BOOTMODE_SD0_2		0x0e
+#define PRIMA2_BOOTMODE_SD1_SHIFT	4
+#define PRIMA2_BOOTMODE_SD1		0x01
+#define ATLAS6_BOOTMODE_NAND_MASK	0x7
+#define ATLAS6_BOOTMODE_SD0		3
+#define ATLAS6_BOOTMODE_SD2		2
+
 int board_mmc_init(struct mmc *mmc)
 {
+	unsigned int boot_media, index;
 #ifdef CONFIG_ARCH_MARCO
 	writel(0x00000fff, PADCTRL_PAD_CD_0_SET);
 #endif
@@ -367,16 +371,35 @@ int board_mmc_init(struct mmc *mmc)
 	 */
 	if (!get_dev("nand", 0) || !get_dev("nand", 0)->blksz) {
 #if defined(CONFIG_ARCH_PRIMAII)
-		/* enable sd0 */
-		clrbits_le32(RSC_PIN_MUX, 1 << 5);
-		setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
+		boot_media = readl(NAND_BASE + NAND_BOOTMODE) & PRIMA2_BOOTMODE_NAND_MASK;
+		if (PRIMA2_BOOTMODE_SD0_1 == (boot_media & PRIMA2_BOOTMODE_MASK) ||
+			PRIMA2_BOOTMODE_SD0_2 == (boot_media & PRIMA2_BOOTMODE_MASK)) {
+			/* enable sd0 */
+			clrbits_le32(RSC_PIN_MUX, 1 << 5);
+			setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
+			index = CONFIG_SIRF_MMC0_IDX;
+		} else if (PRIMA2_BOOTMODE_SD1 == (boot_media >> PRIMA2_BOOTMODE_SD1_SHIFT)) {
+			/* enable sd1 */
+			clrbits_le32(GPIO_PAD_EN(0), (1 << 27) | (1 << 28) | (1 << 29));
+			index = CONFIG_SIRF_MMC1_IDX;
+		}
 #elif defined(CONFIG_ARCH_ATLASVI)
-		/* enable sd0 */
-		clrsetbits_le32(RSC_PIN_MUX, 1 << 5, 1 << 19);
-		clrbits_le32(GPIO_PAD_EN(3), 1 << 1);
-		setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
+		boot_media = readl(NAND_BASE + NAND_BOOTMODE) & ATLAS6_BOOTMODE_NAND_MASK;
+		if (boot_media == ATLAS6_BOOTMODE_SD0) {
+			/* enable sd0 */
+			clrsetbits_le32(RSC_PIN_MUX, 1 << 5, 1 << 19);
+			clrbits_le32(GPIO_PAD_EN(3), 1 << 1);
+			setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
+			index = CONFIG_SIRF_MMC0_IDX;
+		} else if (boot_media == ATLAS6_BOOTMODE_SD2) {
+			/* enable sd2 */
+			clrbits_le32(RSC_PIN_MUX, 1 << 11);
+			clrbits_le32(GPIO_PAD_EN(0), (1 << 27) | (1 << 28) | (1 << 29));
+			setbits_le32(CLKC_CLK_EN1, CLK_SDIO23_EN);
+			index = CONFIG_SIRF_MMC1_IDX;
+		}
 #endif
-		sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC0_IDX),
+		sirf_sdhci_init(SD_REG_BASE(index),
 			CONFIG_SIRF_MMC_MAX_CLK,
 			400000,
 			SDHCI_QUIRK_REG32_RW |
@@ -384,23 +407,6 @@ int board_mmc_init(struct mmc *mmc)
 			SDHCI_QUIRK_WAIT_SEND_CMD |
 			SDHCI_QUIRK_AUTO_STOP_CMD12);
 	}
-
-#if defined(CONFIG_ARCH_PRIMAII)
-	/* enable sd1 */
-	clrbits_le32(GPIO_PAD_EN(0), (1 << 27) | (1 << 28) | (1 << 29));
-#elif defined(CONFIG_ARCH_ATLASVI)
-	/* enable sd2 */
-	clrbits_le32(RSC_PIN_MUX, 1 << 11);
-	clrbits_le32(GPIO_PAD_EN(0), (1 << 27) | (1 << 28) | (1 << 29));
-	setbits_le32(CLKC_CLK_EN1, CLK_SDIO23_EN);
-#endif
-	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC1_IDX),
-			CONFIG_SIRF_MMC_MAX_CLK,
-			400000,
-			SDHCI_QUIRK_REG32_RW |
-			SDHCI_QUIRK_BROKEN_VOLTAGE |
-			SDHCI_QUIRK_WAIT_SEND_CMD |
-			SDHCI_QUIRK_AUTO_STOP_CMD12);
 
 	return 0;
 }
