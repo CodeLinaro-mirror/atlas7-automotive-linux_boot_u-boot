@@ -21,11 +21,11 @@
 #define __SIRF_MMC_H
 
 #ifdef CONFIG_ARCH_MARCO
-#define SD_MODULE_BASE				0xCD000000
+#define SD_MODULE_BASE			0xCD000000
 #else
-#define SD_MODULE_BASE				0x56000000
+#define SD_MODULE_BASE			0x56000000
 #endif
-#define SD_REG_BASE(index)			(SD_MODULE_BASE + (index) * 0x00100000)
+#define SD_REG_BASE(index)		(SD_MODULE_BASE + (index) * 0x00100000)
 
 int sirf_sdhci_init(u32 regbase, u32 max_clk, u32 min_clk, u32 quirks);
 

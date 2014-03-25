@@ -42,7 +42,7 @@
 #define UART1_TXFIFO_LEVEL_CHK                  UART_REG(0x010c)
 #define UART1_TXFIFO_OP                         UART_REG(0x0110)
 #define UART1_TXFIFO_STATUS                     UART_REG(0x0114)
-#define UART1_TXFIFO_DATA                   	UART_REG(0x0118)
+#define UART1_TXFIFO_DATA			UART_REG(0x0118)
 
 #define UART1_RX_DMA_IO_CTRL                    UART_REG(0x0120)
 #define UART1_RX_DMA_IO_LEN			UART_REG(0x0124)
@@ -50,7 +50,7 @@
 #define UART1_RXFIFO_LEVEL_CHK                  UART_REG(0x012c)
 #define UART1_RXFIFO_OP                         UART_REG(0x0130)
 #define UART1_RXFIFO_STATUS                     UART_REG(0x0134)
-#define UART1_RXFIFO_DATA                   	UART_REG(0x0138)
+#define UART1_RXFIFO_DATA			UART_REG(0x0138)
 
 #define UART1_TX_IO_MODE                        0x1
 #define UART1_RX_IO_MODE                        0x1
@@ -64,7 +64,7 @@
 #define UART1_TXFIFO_EMPTY			0x40
 #define UART1_TXFIFO_FULL                       0x20
 #define UART1_RXFIFO_FULL                       0x20
-#define UART_INT_MASK_ALL  			0xffff
+#define UART_INT_MASK_ALL			0xffff
 #define UART_FIFO_FULL				0x20
 
 #endif

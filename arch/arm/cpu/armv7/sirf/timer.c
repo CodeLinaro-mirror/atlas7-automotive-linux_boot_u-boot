@@ -31,7 +31,8 @@ int timer_init(void)
 #ifdef CONFIG_ARCH_MARCO
 	u32 timer_div;
 	timer_div = CONFIG_IO_CLK_FREQ / CONFIG_CLOCK_TICK_RATE / 2 - 1;
-	writel((timer_div << 16) | readl(TIMER_64COUNTER_CTRL), TIMER_64COUNTER_CTRL);
+	writel((timer_div << 16) |
+		readl(TIMER_64COUNTER_CTRL), TIMER_64COUNTER_CTRL);
 	writel(0, TIMER_64COUNTER_LOAD_LO);
 	writel(0, TIMER_64COUNTER_LOAD_HI);
 	writel(readl(TIMER_64COUNTER_CTRL) | 0x2, TIMER_64COUNTER_CTRL);

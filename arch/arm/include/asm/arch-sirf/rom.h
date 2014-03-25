@@ -66,8 +66,10 @@
 #define ROM_TDF_BM			0x00C00000
 #define ROM_TDF_SF			22
 
-#define ROM_SET_WGAP(x)			(ROM_WRITE_GAP_BM & ((x) << ROM_WRITE_GAP_SF))
-#define ROM_SET_FIFOMODE(x)		(ROM_FIFO_MODE_BM & ((x) << ROM_FIFO_MODE_SF))
+#define ROM_SET_WGAP(x) \
+			(ROM_WRITE_GAP_BM & ((x) << ROM_WRITE_GAP_SF))
+#define ROM_SET_FIFOMODE(x) \
+			(ROM_FIFO_MODE_BM & ((x) << ROM_FIFO_MODE_SF))
 #define ROM_SET_TACC(x)			(ROM_TACC_BM & ((x) << ROM_TACC_SF))
 #define ROM_SET_TCES(x)			(ROM_TCES_BM & ((x) << ROM_TCES_SF))
 #define ROM_SET_TNACC(x)		(ROM_TNACC_BM & ((x) << ROM_TNACC_SF))

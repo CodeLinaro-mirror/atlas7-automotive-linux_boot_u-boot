@@ -56,7 +56,7 @@ on_bit(void *addr, unsigned int mask, int flag, int ustt)
 		if (time-- > 0)
 			udelay(10);
 		else
-			return ETIME;
+			return -ETIME;
 	}
 }
 

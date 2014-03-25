@@ -23,7 +23,7 @@
 #ifdef CONFIG_ARCH_MARCO
 #define CPU_IO_BRIDGE			0xC1000000
 #else
-#define CPU_IO_BRIDGE          		0x80030000
+#define CPU_IO_BRIDGE			0x80030000
 #endif
 #define CPUIOBRG_CTRL			0x00
 #define CPUIOBRG_WRBE			0x04
@@ -38,8 +38,8 @@
 #define PWRC_SCRATCH_PAD3		0x20
 #define PWRC_WARM_BOOT_BIT		0x1
 #define PWRC_DRAM_HOLD_BIT		0x8
-#define PWRC_PDN_START_BIT 		0x1
-#define PWRC_PDN_MODE_BIT 		0x6
+#define PWRC_PDN_START_BIT		0x1
+#define PWRC_PDN_MODE_BIT		0x6
 
 #define SIRFSOC_BOOT_STATUS		(SYS_PWRC_BASE + PWRC_SCRATCH_PAD3)
 #define KERNEL_BOOTING			(1 << 0)

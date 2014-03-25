@@ -44,7 +44,7 @@
 #define GPIO_CTL_DATAOUT_MASK			0x40
 #define GPIO_CTL_DATAIN_MASK			0x80
 #define GPIO_CTL_PULL_MASK			0x100
-#define GPIO_CTL_PULL_HIGH      		0x200
+#define GPIO_CTL_PULL_HIGH			0x200
 #define GPIO_CTL_DSP_INT			0x400
 
 #endif
