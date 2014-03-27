@@ -372,16 +372,16 @@ int board_mmc_init(struct mmc *mmc)
 	if (!get_dev("nand", 0) || !get_dev("nand", 0)->blksz) {
 #if defined(CONFIG_ARCH_PRIMAII)
 		boot_media = readl(NAND_BASE + NAND_BOOTMODE) & PRIMA2_BOOTMODE_NAND_MASK;
-		if (PRIMA2_BOOTMODE_SD0_1 == (boot_media & PRIMA2_BOOTMODE_MASK) ||
+		if (PRIMA2_BOOTMODE_SD1 == (boot_media >> PRIMA2_BOOTMODE_SD1_SHIFT)) {
+			/* enable sd1 */
+			clrbits_le32(GPIO_PAD_EN(0), (1 << 27) | (1 << 28) | (1 << 29));
+			index = CONFIG_SIRF_MMC1_IDX;
+		} else if (PRIMA2_BOOTMODE_SD0_1 == (boot_media & PRIMA2_BOOTMODE_MASK) ||
 			PRIMA2_BOOTMODE_SD0_2 == (boot_media & PRIMA2_BOOTMODE_MASK)) {
 			/* enable sd0 */
 			clrbits_le32(RSC_PIN_MUX, 1 << 5);
 			setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
 			index = CONFIG_SIRF_MMC0_IDX;
-		} else if (PRIMA2_BOOTMODE_SD1 == (boot_media >> PRIMA2_BOOTMODE_SD1_SHIFT)) {
-			/* enable sd1 */
-			clrbits_le32(GPIO_PAD_EN(0), (1 << 27) | (1 << 28) | (1 << 29));
-			index = CONFIG_SIRF_MMC1_IDX;
 		}
 #elif defined(CONFIG_ARCH_ATLASVI)
 		boot_media = readl(NAND_BASE + NAND_BOOTMODE) & ATLAS6_BOOTMODE_NAND_MASK;
