@@ -57,10 +57,10 @@ void _serial_putc_raw(const char c, const int port)
 	uart_putc(c);
 }
 
-void _serial_puts (const char *s, const int port)
+void _serial_puts(const char *s, const int port)
 {
-    while (*s)
-		_serial_putc (*s++, port);
+	while (*s)
+		_serial_putc(*s++, port);
 }
 
 int _serial_getc(const int port)
@@ -73,7 +73,7 @@ int _serial_tstc(const int port)
 	return !(readl(UART1_RXFIFO_STATUS) & UART1_RXFIFO_EMPTY);
 }
 
-void _serial_setbrg (const int port)
+void _serial_setbrg(const int port)
 {
 	uart_config(gd->baudrate);
 }
@@ -100,10 +100,9 @@ int sirfsoc_serial_tstc(void)
 
 void sirfsoc_serial_setbrg(void)
 {
-
 }
 
-int sirfsoc_serial_init (void)
+int sirfsoc_serial_init(void)
 {
 	return 0;
 }
