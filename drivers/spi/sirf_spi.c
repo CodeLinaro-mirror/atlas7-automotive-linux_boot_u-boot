@@ -49,7 +49,7 @@ void set_timer(u64 bytes)
 	timeout_value = spi_timeout + get_timer_masked() + 1;
 }
 
-bool is_timeout()
+bool is_timeout(void)
 {
 	return (get_timer_masked() > timeout_value);
 }
@@ -72,7 +72,6 @@ struct spi_slave *spi_setup_slave(unsigned int bus, unsigned int cs,
 		unsigned int max_hz, unsigned int mode)
 {
 	struct sirf_spi_slave *sirf_slave;
-	u32 clk_div;
 
 	spi_init();
 	if (!spi_cs_is_valid(bus, cs))
@@ -103,7 +102,7 @@ int spi_claim_bus(struct spi_slave *slave)
 	unsigned int regval;
 
 	sirf_slave = to_sirf_spi_slave(slave);
-	spi_set_speed(sirf_slave, SIRF_SPI_CLK);
+	spi_set_speed(slave, SIRF_SPI_CLK);
 	regval = (SIRF_IO_CLK / (2 * sirf_slave->baud_rate)) - 1;
 	regval &= ~SIRFSOC_SPI_SLV_MODE;
 	regval &= ~SIRFSOC_SPI_CMD_MODE;
