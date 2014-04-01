@@ -361,11 +361,12 @@ void sdhci_set_ios(struct mmc *mmc)
 	ctrl = sdhci_readb(host, SDHCI_HOST_CONTROL);
 	if (mmc->bus_width == 8) {
 		ctrl &= ~SDHCI_CTRL_4BITBUS;
-		/* CSR refine for 8 bit setting */
-		ctrl |= SDHCI_CTRL_ADMA1;
 		if ((SDHCI_GET_VERSION(host) >= SDHCI_SPEC_300) ||
 				(host->quirks & SDHCI_QUIRK_USE_WIDE8))
-			ctrl |= SDHCI_CTRL_8BITBUS;
+			/* CSR refine for 8 bit setting */
+			ctrl |= SDHCI_CTRL_ADMA1;
+		else
+			ctrl |= SDHCI_CTRL_4BITBUS;
 	} else {
 		if (SDHCI_GET_VERSION(host) >= SDHCI_SPEC_300)
 			ctrl &= ~SDHCI_CTRL_8BITBUS;

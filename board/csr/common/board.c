@@ -362,6 +362,7 @@ void reset_cpu(unsigned long ignored)
 int board_mmc_init(struct mmc *mmc)
 {
 	unsigned int boot_media, index;
+	int quirks;
 #ifdef CONFIG_ARCH_MARCO
 	writel(0x00000fff, PADCTRL_PAD_CD_0_SET);
 #endif
@@ -370,6 +371,10 @@ int board_mmc_init(struct mmc *mmc)
 	 * when no nand is embedded.
 	 */
 	if (!get_dev("nand", 0) || !get_dev("nand", 0)->blksz) {
+		quirks = SDHCI_QUIRK_REG32_RW |
+			SDHCI_QUIRK_BROKEN_VOLTAGE |
+			SDHCI_QUIRK_WAIT_SEND_CMD |
+			SDHCI_QUIRK_AUTO_STOP_CMD12;
 #if defined(CONFIG_ARCH_PRIMAII)
 		boot_media = readl(NAND_BASE + NAND_BOOTMODE) & PRIMA2_BOOTMODE_NAND_MASK;
 		if (PRIMA2_BOOTMODE_SD1 == (boot_media >> PRIMA2_BOOTMODE_SD1_SHIFT)) {
@@ -382,6 +387,7 @@ int board_mmc_init(struct mmc *mmc)
 			clrbits_le32(RSC_PIN_MUX, 1 << 5);
 			setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
 			index = CONFIG_SIRF_MMC0_IDX;
+			quirks |= SDHCI_QUIRK_USE_WIDE8;
 		}
 #elif defined(CONFIG_ARCH_ATLASVI)
 		boot_media = readl(NAND_BASE + NAND_BOOTMODE) & ATLAS6_BOOTMODE_NAND_MASK;
@@ -391,6 +397,7 @@ int board_mmc_init(struct mmc *mmc)
 			clrbits_le32(GPIO_PAD_EN(3), 1 << 1);
 			setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
 			index = CONFIG_SIRF_MMC0_IDX;
+			quirks |= SDHCI_QUIRK_USE_WIDE8;
 		} else if (boot_media == ATLAS6_BOOTMODE_SD2) {
 			/* enable sd2 */
 			clrbits_le32(RSC_PIN_MUX, 1 << 11);
@@ -402,10 +409,7 @@ int board_mmc_init(struct mmc *mmc)
 		sirf_sdhci_init(SD_REG_BASE(index),
 			CONFIG_SIRF_MMC_MAX_CLK,
 			400000,
-			SDHCI_QUIRK_REG32_RW |
-			SDHCI_QUIRK_BROKEN_VOLTAGE |
-			SDHCI_QUIRK_WAIT_SEND_CMD |
-			SDHCI_QUIRK_AUTO_STOP_CMD12);
+			quirks);
 	}
 
 	return 0;
