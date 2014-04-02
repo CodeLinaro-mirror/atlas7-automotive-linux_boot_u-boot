@@ -180,7 +180,7 @@ static int nanddisk_io(unsigned sector, unsigned nsect, const void *buffer,
 	int i;
 
 	if (sector + nsect > nanddisk_dev_desc.lba) {
-		printf("nand: Beyond-end %s (%d %ld), max %ld\n",
+		printf("nand: Beyond-end %s (%d %d), max %ld\n",
 		       write ? "write" : "read",
 		       sector, nsect,
 		       nanddisk_dev_desc.lba);
