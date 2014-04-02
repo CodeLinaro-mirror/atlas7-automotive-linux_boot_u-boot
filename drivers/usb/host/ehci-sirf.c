@@ -171,8 +171,14 @@ static void sirf_usbcd_init(void)
 
 	setbits_le32(CLKC_CLK_EN0, CLK_USB1_EN);
 
+#ifdef CONFIG_ARCH_ATLASVI
 	sirf_gpio_output(0, 14, 1);
-
+#endif
+#ifdef CONFIG_ARCH_PRIMAII
+	clrbits_le32(GPIO_PAD_EN(1), (1 << 27));
+	setbits_le32(RSC_PIN_MUX, PAD_UTMI_DRVVBUS1_EN);
+#endif
+	udelay(100);
 	usbcd_hw_init();
 }
 
