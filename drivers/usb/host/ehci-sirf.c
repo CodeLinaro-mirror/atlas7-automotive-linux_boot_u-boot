@@ -40,9 +40,11 @@ static void sirf_gpio_output(int group, int index, int value)
 	setbits_le32(GPIO_CTRL_REGBASE(group, index), GPIO_CTL_OUT_EN_MASK);
 	/* set output value */
 	if (value)
-		setbits_le32(GPIO_CTRL_REGBASE(group, index), GPIO_CTL_DATAOUT_MASK);
+		setbits_le32(GPIO_CTRL_REGBASE(group, index),
+			     GPIO_CTL_DATAOUT_MASK);
 	else
-		clrbits_le32(GPIO_CTRL_REGBASE(group, index), GPIO_CTL_DATAOUT_MASK);
+		clrbits_le32(GPIO_CTRL_REGBASE(group, index),
+			     GPIO_CTL_DATAOUT_MASK);
 	/* disable gpio interrupt */
 	clrbits_le32(GPIO_CTRL_REGBASE(group, index), GPIO_CTL_INTR_EN_MASK);
 }
@@ -131,7 +133,8 @@ static void usbcd_hw_init(void)
 	setbits_le32(USB_REG(USBOTG_USBINTR), PCE);
 
 	/* Enable the required interrupts */
-	setbits_le32(USB_REG(USBOTG_OTGSC), IDIE | AVVIE | ASVIE | BSVIE | BSEIE);
+	setbits_le32(USB_REG(USBOTG_OTGSC),
+		     IDIE | AVVIE | ASVIE | BSVIE | BSEIE);
 
 	/* Start Controller */
 	usbcd_start_controller();
@@ -194,8 +197,8 @@ int ehci_hcd_init(int index, struct ehci_hccr **hccr, struct ehci_hcor **hcor)
 	*hcor = (struct ehci_hcor *)(usbcd_db.hcor);
 
 	debug("SiRF-ehci: init hccr %x and hcor %x hc_length %d\n",
-		(uint32_t)*hccr, (uint32_t)*hcor,
-		(uint32_t)HC_LENGTH(ehci_readl(&(*hccr)->cr_capbase)));
+	      (uint32_t)*hccr, (uint32_t)*hcor,
+	      (uint32_t)HC_LENGTH(ehci_readl(&(*hccr)->cr_capbase)));
 
 	return 0;
 }
