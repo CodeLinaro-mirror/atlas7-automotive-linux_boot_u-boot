@@ -34,6 +34,7 @@ static struct usbcd_db usbcd_db;
 
 #define USB_REG(ofs)		(usbcd_db.regbase + (ofs))
 
+#ifdef CONFIG_ARCH_ATLASVI
 static void sirf_gpio_output(int group, int index, int value)
 {
 	/* set as output pin */
@@ -48,13 +49,14 @@ static void sirf_gpio_output(int group, int index, int value)
 	/* disable gpio interrupt */
 	clrbits_le32(GPIO_CTRL_REGBASE(group, index), GPIO_CTL_INTR_EN_MASK);
 }
+#endif
 
 static void usbcd_pad_share(int action)
 {
 #ifdef CONFIG_ARCH_MARCO
-	if (!get_bit(RSC_USB_UART_SHARE_SET, USBUART_SHARE_EN))
+	if (!get_bit((void *)RSC_USB_UART_SHARE_SET, USBUART_SHARE_EN))
 #else
-	if (!get_bit(RSC_USB_UART_SHARE, USBUART_SHARE_EN))
+	if (!get_bit((void *)RSC_USB_UART_SHARE, USBUART_SHARE_EN))
 #endif
 		action = 0;
 
@@ -110,7 +112,7 @@ static inline void usbcd_reset_controller(void)
 {
 	setbits_le32(USB_REG(USBOTG_USBCMD), RST);
 
-	if (on_bit_clear(USB_REG(USBOTG_USBCMD), RST, 1000) == ETIME)
+	if (on_bit_clear(USB_REG(USBOTG_USBCMD), RST, 1000) == -ETIME)
 		debug("USB Host Reset Controller Timeout!\n");
 	else
 		debug("USB Host Controller Reset Done.\n");
@@ -142,10 +144,10 @@ static void usbcd_hw_init(void)
 
 static void sirf_usbcd_init(void)
 {
-	usbcd_db.regbase	= USB_REG_BASE(1);
+	usbcd_db.regbase	= (void *)USB_REG_BASE(1);
 	usbcd_db.phy		= USB_PHY_UTMI;
-	usbcd_db.hccr		= usbcd_db.regbase + HCCR_OFFSET;
-	usbcd_db.hcor		= usbcd_db.regbase + HCOR_OFFSET;
+	usbcd_db.hccr		= (u32)usbcd_db.regbase + HCCR_OFFSET;
+	usbcd_db.hcor		= (u32)usbcd_db.regbase + HCOR_OFFSET;
 
 #ifdef CONFIG_ARCH_MARCO
 	setbits_le32(RESET_SR0_SET, RESET_SR_USB1_RST);
@@ -167,7 +169,7 @@ static void sirf_usbcd_init(void)
 #ifdef CONFIG_ARCH_MARCO
 	on_bit_set(RSC_USB_CTRL_CLR, USBPHY_PLL_LOCK, 500);
 #else
-	on_bit_clear(RSC_USBPHY_PLL_CTRL, USBPHY_PLL_LOCK, 500);
+	on_bit_clear((void *)RSC_USBPHY_PLL_CTRL, USBPHY_PLL_LOCK, 500);
 #endif
 
 	clrbits_le32(USB_REG(USBPHY_PROGRAM), USBPHY_POR);

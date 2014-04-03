@@ -29,16 +29,6 @@ inline unsigned int get_bit(void *addr, unsigned int mask)
 	return readl(addr) & mask;
 }
 
-inline int on_bit_clear(void *addr, unsigned int mask, int ustt)
-{
-	on_bit(addr, mask, 0, ustt);
-}
-
-inline int on_bit_set(void *addr, unsigned int mask, int ustt)
-{
-	on_bit(addr, mask, 1, ustt);
-}
-
 /* ustt: us times 10 */
 int
 on_bit(void *addr, unsigned int mask, int flag, int ustt)
@@ -60,4 +50,15 @@ on_bit(void *addr, unsigned int mask, int flag, int ustt)
 	}
 }
 
+inline int on_bit_clear(void *addr, unsigned int mask, int ustt)
+{
+	return on_bit(addr, mask, 0, ustt);
+}
+
+inline int on_bit_set(void *addr, unsigned int mask, int ustt)
+{
+	return on_bit(addr, mask, 1, ustt);
+}
+
+/* ustt: us times 10 */
 #endif

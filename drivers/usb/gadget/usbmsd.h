@@ -31,6 +31,8 @@ extern int nanddisk_start;
 /* defined in core.c */
 extern struct usb_string_descriptor **usb_strings;
 
+extern block_dev_desc_t *block_dev_init(void);
+
 #define CONFIG_USBD_MANUFACTURER        "SiRF"
 #define CONFIG_USBD_PRODUCT_NAME        "AtlasVI EVB"
 

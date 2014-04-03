@@ -22,8 +22,6 @@
 #include "sirfsoc_udc.h"
 #include "sirfsoc_usb_regs.h"
 
-#define barrier() __asm__ __volatile__("" : : : "memory")
-
 static struct udc_global_var gusbcd_db;
 static int usbcd_init_flag;
 

@@ -35,7 +35,7 @@ static inline u64 block_get_sector_size_shift(void);
 #define CFG_BLOCK_DEV_BASE 0
 static block_dev_desc_t *block_dev;
 
-#if 0
+#ifdef DEBUG
 #define usb_msd_debug(fmt, args...)	\
 	debug("[%s] %s %d: "fmt, __FILE__, __func__, __LINE__, ##args)
 #else
@@ -43,14 +43,8 @@ static block_dev_desc_t *block_dev;
 					} while (0)
 #endif
 
-#if 0
 #define usb_msd_err(fmt, args...)	\
 	debug("[%s] %s %d Err!: "fmt, __FILE__, __func__, __LINE__, ##args)
-#else
-#define usb_msd_err(fmt, args...)	do {\
-					} while (0)
-#endif
-
 
 /* Routines for unaligned data access */
 
@@ -140,10 +134,7 @@ static struct usb_string_descriptor *usbmsd_string_table[STR_COUNT] = {
 	(struct usb_string_descriptor *) wstrInterface
 };
 
-static struct usb_interface_descriptor
-	interface_descriptors[NUM_INTERFACES];
 static struct usb_endpoint_descriptor *ep_descriptor_ptrs[NUM_ENDPOINTS];
-static struct usb_configuration_descriptor *configuration_descriptor;
 
 static struct usb_device_descriptor device_descriptor = {
 	.bLength = sizeof(struct usb_device_descriptor),
@@ -241,8 +232,6 @@ static uchar usbmsd_configured(void);
 static int start_write(struct usb_msd_context *fsg);
 static int usbmsd_class_setup(struct usb_device_request *request,
 							  struct urb *urb);
-static int usbmsd_setup_data(struct usb_device_request *request,
-					void *buffer, uchar length);
 static void usbmsd_poll(void);
 static void usbmsd_receive(char *buf, int len);
 
@@ -588,86 +577,6 @@ static int do_mode_sense_new(struct usb_msd_context *fsg, char *buf)
 }
 
 /******************************************************************************/
-static int do_mode_sense(struct usb_msd_context *fsg, char *buf)
-{
-	struct lun *curlun = fsg->curlun;
-	int mscmnd = fsg->cmnd[0];
-	char *buf0 = buf;
-	int pc, page_code;
-	int changeable_values, all_pages;
-	int valid_page = 0;
-	int len, limit;
-
-	if ((fsg->cmnd[1] & ~0x08) != 0) {	/* Mask away DBD */
-		curlun->sense_data = SS_INVALID_FIELD_IN_CDB;
-		return -EINVAL;
-	}
-	pc = fsg->cmnd[2] >> 6;
-	page_code = fsg->cmnd[2] & 0x3f;
-	if (pc == 3) {
-		curlun->sense_data = SS_SAVING_PARAMETERS_NOT_SUPPORTED;
-		return -EINVAL;
-	}
-	changeable_values = (pc == 1);
-	all_pages = (page_code == 0x3f);
-
-	/* Write the mode parameter header.  Fixed values are: default
-	 * medium type, no cache control (DPOFUA), and no block descriptors.
-	 * The only variable value is the WriteProtect bit.  We will fill in
-	 * the mode data length later. */
-	memset(buf, 0, 8);
-	if (mscmnd == SC_MODE_SENSE_6) {
-		buf[2] = (curlun->ro ? 0x80 : 0x00);	/* WP, DPOFUA */
-		buf += 4;
-		limit = 255;
-	} else {					/* SC_MODE_SENSE_10 */
-		buf[3] = (curlun->ro ? 0x80 : 0x00);	/* WP, DPOFUA */
-		buf += 8;
-		limit = 65535;		/* Should really be mod_data.buflen */
-	}
-
-	/* No block descriptors */
-
-	/* The mode pages, in numerical order.  The only page we support
-	 * is the Caching page. */
-	if (page_code == 0x08 || all_pages) {
-		valid_page = 1;
-		buf[0] = 0x08;			/* Page code */
-		buf[1] = 10;			/* Page length */
-		memset(buf + 2, 0, 10);	/* None of the fields are changeable */
-
-		if (!changeable_values) {
-			buf[2] = 0x04;		/* Write cache enable,
-						 * Read cache not disabled
-						 * No cache retention priorities
-						 */
-			/* Don't disable prefetch */
-			put_be16((u8 *) &buf[4], 0xffff);
-			/* Minimum prefetch = 0 */
-			put_be16((u8 *) &buf[8], 0xffff);/* Maximum prefetch */
-			/* Maximum prefetch ceiling */
-			put_be16((u8 *) &buf[10], 0xffff);
-		}
-		buf += 12;
-	}
-
-	/* Check that a valid page was requested and the mode data length
-	 * isn't too long. */
-	len = buf - buf0;
-	if (!valid_page || len > limit) {
-		curlun->sense_data = SS_INVALID_FIELD_IN_CDB;
-		return -EINVAL;
-	}
-
-	/*  Store the mode data length */
-	if (mscmnd == SC_MODE_SENSE_6)
-		buf0[0] = len - 1;
-	else
-		put_be16((u8 *) buf0, len - 2);
-	return len;
-}
-
-/******************************************************************************/
 static int do_prevent_allow(struct usb_msd_context *fsg)
 {
 	/* nothing to do */
@@ -742,8 +651,8 @@ static int do_read(struct usb_msd_context *fsg, char *buf)
 			curlun->info_valid = 1;
 			fsg->inreq.length = 0;
 		usb_msd_err("Can't read more than the size of the card\n");
-		usb_msd_err("am %d file offset %d file length %d\n",
-				amount, file_offset, curlun->file_length);
+		usb_msd_err("amount %d file offset %llu file length %llu\n",
+			    amount, file_offset, curlun->file_length);
 			break;
 		}
 
@@ -959,8 +868,8 @@ static int do_write(struct usb_msd_context *fsg)
 			curlun->sense_data_info =
 				file_offset >> block_get_sector_size_shift();
 			curlun->info_valid = 1;
-			usb_msd_err("offset %u larger than the size %u\n",
-				amount + file_offset, curlun->file_length);
+			usb_msd_err("offset %llu larger than the size %llu\n",
+				    amount + file_offset, curlun->file_length);
 			break;
 		}
 
@@ -1400,13 +1309,6 @@ usbmsd_class_setup(struct usb_device_request *request, struct urb *urb)
 }
 
 /******************************************************************************/
-static int
-usbmsd_setup_data(struct usb_device_request *request, void *buffer, u8 length)
-{
-	return 0;
-}
-
-/******************************************************************************/
 
 /*
  * Since interrupt handling has not yet been implemented, we use this function
@@ -1440,8 +1342,8 @@ void usb_msd_init_lun(struct usb_msd_context *fsg)
 		((u64) block_dev->lba) << sector_size_shift;
 	fsg->curlun = fsg->luns;
 	fsg->nluns = 1;
-	printf("Exporting block device with capacity %d MB\n",
-		   block_dev->lba >> (20 - sector_size_shift));
+	printf("Exporting block device with capacity" LBAFU " MB\n",
+	       block_dev->lba >> (20 - sector_size_shift));
 }
 
 /******************************************************************************/
@@ -1471,7 +1373,8 @@ static inline u64 block_get_sector_size_shift(void)
 }
 
 /******************************************************************************/
-int usbmsd_init(cmd_tbl_t *cmdtp, int flag, int argc, char *argv[])
+int usbmsd_init(cmd_tbl_t *cmdtp, int flag,
+			       int argc, char * const argv[])
 {
 	struct usb_msd_context *fsg = &g_usb_msd_context;
 
@@ -1500,6 +1403,7 @@ int usbmsd_init(cmd_tbl_t *cmdtp, int flag, int argc, char *argv[])
 	return 0;
 }
 
-U_BOOT_CMD(ums, 1, 0, usbmsd_init,
-		   "ums export internel SD/NAND as USB Mass-Storage",
-		   "ums export internel SD/NAND as USB Mass-Storage");
+
+U_BOOT_CMD(ums, CONFIG_SYS_MAXARGS, 0, usbmsd_init,
+	   "ums export internel SD/NAND as USB Mass-Storage",
+	   "ums export internel SD/NAND as USB Mass-Storage");
