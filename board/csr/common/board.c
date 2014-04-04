@@ -534,8 +534,44 @@ static bool ft_board_fixup_lcd(void *blob)
 
 	return true;
 }
+
+void ft_board_sd_setup(void *blob)
+{
+	uint32_t phandle, boot_media;
+	int err, node;
+
+	if (fdt_check_header(blob)) {
+		printf("check the fdt header error\n");
+		return;
+	}
+#if defined(CONFIG_ARCH_PRIMAII)
+	boot_media = readl(NAND_BASE + NAND_BOOTMODE) &
+		PRIMA2_BOOTMODE_NAND_MASK;
+	if (PRIMA2_BOOTMODE_SD1 == (boot_media >> PRIMA2_BOOTMODE_SD1_SHIFT)) {
+		node = fdt_path_offset(blob,
+			"/axi/peri-iobg/pci-iobg/sdhci@56100000");
+#elif defined(CONFIG_ARCH_ATLASVI)
+	boot_media = readl(NAND_BASE + NAND_BOOTMODE) &
+		ATLAS6_BOOTMODE_NAND_MASK;
+	if (boot_media == ATLAS6_BOOTMODE_SD2) {
+		node = fdt_path_offset(blob,
+			"/axi/peri-iobg/pci-iobg/sdhci@56200000");
+#endif
+		if (node < 0)
+			return;
+	} else
+		return;
+
+	err = fdt_setprop_cell(blob, node, "non-removable", 1);
+	if (err < 0) {
+		printf("sd fix fdt error, err %d\n", err);
+		return;
+	}
+}
+
 void ft_board_setup(void *blob, bd_t *bd)
 {
+	ft_board_sd_setup(blob);
 	if (!ft_board_fixup_lcd(blob))
 		printf("To fix the lcd fdt wrong\n");
 }
