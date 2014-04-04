@@ -134,6 +134,7 @@ static void sirfsoc_apply_boot_config(void)
 {
 	int idx;
 	char tmp[128];
+	char *os_type;
 
 	idx = getenv_ulong(CONFIG_KERNEL_INDEX, 10, 0);
 	if ((idx != 1) && (idx != 2)) {
@@ -142,7 +143,13 @@ static void sirfsoc_apply_boot_config(void)
 			NULL, 10);
 		setenv_ulong(CONFIG_KERNEL_INDEX, idx);
 	}
-	sprintf(tmp, "%s-v%d", "/uImage", idx);
+
+	os_type = sirfsoc_get_boot_config("os_type");
+	if (!strcmp(os_type, "linux"))
+		sprintf(tmp, "%s-v%d", "/zImage", idx);
+	else
+		sprintf(tmp, "%s-v%d", "/uImage", idx);
+
 	setenv("imgfile", tmp);
 	sprintf(tmp, "%s-v%d", "/dtb", idx);
 	setenv("fdtfile", tmp);
@@ -159,7 +166,7 @@ static void sirfsoc_apply_boot_config(void)
 	sprintf(tmp, "%s-v%d", "/rcv_dtb", idx);
 	setenv("rcvfdtfile", tmp);
 
-	setenv("os_type", sirfsoc_get_boot_config("os_type"));
+	setenv("os_type", os_type);
 }
 
 static void sirfsoc_change_image_index(char *idx_name)
