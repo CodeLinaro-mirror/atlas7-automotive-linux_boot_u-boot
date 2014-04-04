@@ -63,12 +63,13 @@ static void sirfsoc_cpu_iobrg_writel(u32 val, u32 addr)
 	return;
 }
 
-static void sirfsoc_board_shutdown()
+static void sirfsoc_board_shutdown(void)
 {
 	sirfsoc_cpu_iobrg_writel(sirfsoc_cpu_iobrg_readl(PWRC_PDN_CTRL) |
 		PWRC_PDN_START_BIT | (PWRC_PDN_MODE_BIT | 0x11), PWRC_PDN_CTRL);
 }
-static void sirfsoc_board_reset()
+
+static void sirfsoc_board_reset(void)
 {
 	puts ("resetting ...\n");
 
@@ -76,9 +77,6 @@ static void sirfsoc_board_reset()
 
 	disable_interrupts();
 	reset_cpu(0);
-
-	/*NOTREACHED*/
-	return 0;
 }
 
 int dram_init (void)
@@ -99,7 +97,7 @@ void sirfsoc_cmd_err_handler(char *arg)
 			strstr(arg, "resize"))) ||
 			(strstr(arg, "ext4load") && strstr(arg, "imgfile")) ||
 			strstr(arg, "bootz")) {
-		sirfsoc_board_reset(NULL, 0, 0, NULL);
+		sirfsoc_board_reset();
 	}
 #else
 	return;
@@ -109,7 +107,8 @@ void sirfsoc_cmd_err_handler(char *arg)
 #define BOOT_CONFIG_MAX_SIZE	128
 
 #ifdef CONFIG_KERNEL_BACKUP
-void sirfsoc_clean_kernel_backup_info()
+extern void sirfsoc_set_watchdog(u32 timeout, int enable);
+void sirfsoc_clean_kernel_backup_info(void)
 {
 	sirfsoc_set_watchdog(0, 0);
 	sirfsoc_cpu_iobrg_writel(0, SIRFSOC_BOOT_STATUS);
@@ -121,8 +120,8 @@ static char* sirfsoc_get_boot_config(char *opt)
 	char *boot_cfg, *p;
 
 	run_command(getenv("loadbootcfg"), 0);
-	boot_cfg = (const char *)getenv_hex("bootcfgaddr", 0);
-	boot_cfg[BOOT_CONFIG_MAX_SIZE - 1] = "\0";
+	boot_cfg = (char *)getenv_hex("bootcfgaddr", 0);
+	boot_cfg[BOOT_CONFIG_MAX_SIZE - 1] = '\0';
 	while ((p = strsep(&boot_cfg, delim)) != NULL) {
 		if (!strcmp(p, opt))
 			return strsep(&boot_cfg, delim);
@@ -131,7 +130,7 @@ static char* sirfsoc_get_boot_config(char *opt)
 	return NULL;
 }
 
-static void sirfsoc_apply_boot_config()
+static void sirfsoc_apply_boot_config(void)
 {
 	int idx;
 	char tmp[128];
@@ -170,7 +169,7 @@ static void sirfsoc_change_image_index(char *idx_name)
 	setenv_ulong(idx_name, (idx == 1) ? 2 : 1);
 }
 
-static void sirfsoc_check_boot_status()
+static void sirfsoc_check_boot_status(void)
 {
 	u32 boot_status = sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS);
 	if (!(boot_status & RECOVERY_MODE)) {
@@ -222,6 +221,8 @@ static void sirfsoc_check_boot_status()
 }
 #endif
 
+extern void spi_init(void);
+extern void sirf_dm9000_hw_init(void);
 int board_init(void)
 {
 	unsigned int boot_media, nand_boot;
@@ -275,7 +276,7 @@ int board_late_init(void)
 	char mem_info[10];
 	unsigned int sect_size;
 	char scert_start[10], scert_size[10];
-	block_dev_desc_t *bdev;
+	block_dev_desc_t *bdev = NULL;
 
 	sect_size = 512;
 
@@ -321,7 +322,7 @@ int board_late_init(void)
 		break;
 	}
 #endif
-	if (bdev->blksz)
+	if (bdev && bdev->blksz)
 		sect_size = bdev->blksz;
 	sprintf(scert_start, "0x%x", CONFIG_SCERT_START / sect_size);
 	sprintf(scert_size, "0x%x", CONFIG_SCERT_SIZE / sect_size);
@@ -361,7 +362,7 @@ void reset_cpu(unsigned long ignored)
 
 int board_mmc_init(struct mmc *mmc)
 {
-	unsigned int boot_media, index;
+	unsigned int boot_media, index = CONFIG_SIRF_MMC0_IDX;
 	int quirks;
 #ifdef CONFIG_ARCH_MARCO
 	writel(0x00000fff, PADCTRL_PAD_CD_0_SET);
@@ -386,7 +387,6 @@ int board_mmc_init(struct mmc *mmc)
 			/* enable sd0 */
 			clrbits_le32(RSC_PIN_MUX, 1 << 5);
 			setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
-			index = CONFIG_SIRF_MMC0_IDX;
 			quirks |= SDHCI_QUIRK_USE_WIDE8;
 		}
 #elif defined(CONFIG_ARCH_ATLASVI)
@@ -396,7 +396,6 @@ int board_mmc_init(struct mmc *mmc)
 			clrsetbits_le32(RSC_PIN_MUX, 1 << 5, 1 << 19);
 			clrbits_le32(GPIO_PAD_EN(3), 1 << 1);
 			setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
-			index = CONFIG_SIRF_MMC0_IDX;
 			quirks |= SDHCI_QUIRK_USE_WIDE8;
 		} else if (boot_media == ATLAS6_BOOTMODE_SD2) {
 			/* enable sd2 */
@@ -421,11 +420,11 @@ void get_board_serial(struct tag_serialnr *serialnr)
 	serialnr->high= readl(EFUSE0_OUT1);
 }
 
+extern bool i2cDevRegBitSet(int u_portIndex, u32 u_devAdrs, u32 u_regAdrs, u8 u_bitMap);
+extern bool i2cDevRegBitClear(int u_portIndex, u32 u_devAdrs, u32 u_regAdrs, u8 u_bitMap);
 void sirf_dm9000_hw_init(void)
 {
 #ifdef CONFIG_SIRFSOC_FPGA
-	extern bool i2cDevRegBitSet(int u_portIndex, u32 u_devAdrs, u32 u_regAdrs, u8 u_bitMap);
-	extern bool i2cDevRegBitClear(int u_portIndex, u32 u_devAdrs, u32 u_regAdrs, u8 u_bitMap);
 	writel(0x01 << 2, GPIO_PAD_EN_SET(0));
 	writel(((~0x7F) & 0xFFFFFFFF) | readl(GPIO_BASE + GPIO_PAD_EN_SET(3)), GPIO_BASE + GPIO_PAD_EN_SET(3));
 #if 0
@@ -549,5 +548,8 @@ int do_reset(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 		SIRFSOC_BOOT_STATUS);
 
 	sirfsoc_board_reset();
+
+	/*NOTREACHED*/
+	return 0;
 }
 #endif

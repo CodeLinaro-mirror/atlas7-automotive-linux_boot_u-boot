@@ -482,11 +482,12 @@ int do_swsusp (cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 #endif
 	arch_preboot_os();
 #ifdef CONFIG_USB_DEVICE
+extern void udc_disconnect(void);
 	udc_disconnect();
 #endif
 	cleanup_before_linux();
 #ifdef CONFIG_KERNEL_BACKUP
-extern void sirfsoc_clean_kernel_backup_info();
+extern void sirfsoc_clean_kernel_backup_info(void);
 	sirfsoc_clean_kernel_backup_info();
 #endif
 
