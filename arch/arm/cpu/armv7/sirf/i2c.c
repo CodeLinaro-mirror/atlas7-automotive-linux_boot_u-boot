@@ -92,7 +92,8 @@ static bool i2c_wait_status(struct sirf_i2c_reg *i2c_reg, u32 u_status)
 {
 	u32 start_tick = get_timer(0);
 
-	while (get_timer(start_tick) < 50) {
+	/* Wait at most 10ms for response */
+	while (get_timer(start_tick) < 10) {
 		if (u_status >= 0x10) {
 			if ((i2c_reg->status & u_status) != 0) {
 				i2c_reg->status |= u_status;
