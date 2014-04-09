@@ -24,7 +24,6 @@
 /* Copyright Infomation */
 #define COPYRIGHT_COMPANY	\
 "Copyright (C) 2012 Cambridge Silicon Radio Limited"
-#define COPYRIGHT_AUTHOR	"Wang Rong<Rong.Wang@csr.com>"
 #define CONFIG_IDENT_STRING	"\n\n"COPYRIGHT_COMPANY"\n"COPYRIGHT_AUTHOR
 #define CONFIG_SYS_PROMPT	"SiRFatlas6 # "
 
