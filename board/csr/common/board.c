@@ -427,39 +427,41 @@ void get_board_serial(struct tag_serialnr *serialnr)
 	serialnr->high= readl(EFUSE0_OUT1);
 }
 
-extern bool i2cDevRegBitSet(int u_portIndex, u32 u_devAdrs, u32 u_regAdrs, u8 u_bitMap);
-extern bool i2cDevRegBitClear(int u_portIndex, u32 u_devAdrs, u32 u_regAdrs, u8 u_bitMap);
+extern bool i2c_dev_reg_bit_set(int port_index, u32 dev_addr,
+	u32 reg_addr, u8 bit_map);
 void sirf_dm9000_hw_init(void)
 {
 #ifdef CONFIG_SIRFSOC_FPGA
 	writel(0x01 << 2, GPIO_PAD_EN_SET(0));
-	writel(((~0x7F) & 0xFFFFFFFF) | readl(GPIO_BASE + GPIO_PAD_EN_SET(3)), GPIO_BASE + GPIO_PAD_EN_SET(3));
+	writel(((~0x7F) & 0xFFFFFFFF) |
+		readl(GPIO_BASE + GPIO_PAD_EN_SET(3)),
+		GPIO_BASE + GPIO_PAD_EN_SET(3));
 #if 0
 	/*
 	 * Select DM9000 through CPLD
 	 */
-	if(false == i2cDevRegBitClear(0, 0x5a, 0x0f, 0x03))
+	if (false == i2c_dev_reg_bit_clear(0, 0x5a, 0x0f, 0x03))
 	{
-		printf("%s:i2cDevRegBitClear\n", __func__);
+		printf("%s:i2c_dev_reg_bit_clear\n", __func__);
 		return;
 	}
-	if(false == i2cDevRegBitSet(0, 0x5a, 0x0f, 0x02))
+	if (false == i2c_dev_reg_bit_set(0, 0x5a, 0x0f, 0x02))
 	{
-		printf("%s:i2cDevRegBitSet\n", __func__);
+		printf("%s:i2c_dev_reg_bit_set\n", __func__);
 		return;
 	}
 	/*
 	 * Reset DM9000 through CPLD
 	 */
-	if(false == i2cDevRegBitClear(0, 0x5a, 0x08, 1 << 7))
+	if (false == i2c_dev_reg_bit_clear(0, 0x5a, 0x08, 1 << 7))
 	{
-		printf("%s:i2cDevRegBitClear\n", __func__);
+		printf("%s:i2c_dev_reg_bit_clear\n", __func__);
 		return;
 	}
 	udelay(100);
-	if(false == i2cDevRegBitSet(0, 0x5a, 0x08, 1 << 7))
+	if (false == i2c_dev_reg_bit_set(0, 0x5a, 0x08, 1 << 7))
 	{
-		printf("%s:i2cDevRegBitSet\n", __func__);
+		printf("%s:i2c_dev_reg_bit_set\n", __func__);
 		return;
 	}
 	udelay(100);
@@ -489,10 +491,10 @@ void sirf_dm9000_hw_init(void)
 static bool board_is_cap_touch(void)
 {
 	/*Set the mcu to enable the touch voltage*/
-	i2cDevRegBitSet(0, 0x80, 8, 1);
+	i2c_dev_reg_bit_set(0, 0x80, 8, 1);
 	/*if the i2c dev can set, the touch is capacitive screen*/
-	return i2cDevRegBitSet(1, 0xB8, 0x00, 1) ||
-			i2cDevRegBitSet(1, 0x70, 0x00, 1);
+	return i2c_dev_reg_bit_set(1, 0xB8, 0x00, 1) ||
+			i2c_dev_reg_bit_set(1, 0x70, 0x00, 1);
 }
 
 static bool ft_board_fixup_lcd(void *blob)

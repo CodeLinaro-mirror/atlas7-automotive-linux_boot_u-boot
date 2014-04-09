@@ -5,42 +5,40 @@
 #include <asm/arch/clk.h>
 #include <asm/arch/gpio.h>
 
-typedef u32 UINT32;
-typedef volatile UINT32 VUINT32;
-typedef struct SIRF_I2C_REG {
-	VUINT32 clkCtrl;
-	VUINT32 res1[2];
+struct sirf_i2c_reg {
+	u32 clk_ctrl;
+	u32 res1[2];
 
-	VUINT32 status;
-	VUINT32 ctrl;
-	VUINT32 ioCtrl;
-	VUINT32 sdaDelay;
-	VUINT32 cmdStart;
-	VUINT32 res2[4];
+	u32 status;
+	u32 ctrl;
+	u32 io_ctrl;
+	u32 sda_delay;
+	u32 cmd_start;
+	u32 res2[4];
 
-	VUINT32 cmd[16];
-	VUINT32 res3[4];
+	u32 cmd[16];
+	u32 res3[4];
 
-	VUINT32 data[4];
-} SIRF_I2C_REG;
+	u32 data[4];
+};
 
-static const u32 g_i2cPortBaseAdrs[] = {I2C0_MODULE_BASE, I2C1_MODULE_BASE};
-static int g_isI2cInit[] = {false, false};
+static const u32 i2c_port_base_addr[] = {I2C0_MODULE_BASE, I2C1_MODULE_BASE};
+static bool is_i2c_init[] = {false, false};
 
-static bool errPrint(char *u_pCalled, char *u_pCalling)
+static bool err_print(char *called, char *calling)
 {
-	printf("Error! Failed to call %s() in %s(). \r\n", u_pCalled, u_pCalling);
+	printf("Error! Failed to call %s() in %s(). \r\n", called, calling);
 
 	return false;
 }
-#define failedCall(x)	   errPrint(x, (char *)(__FUNCTION__))
+#define failed_call(x)	   err_print(x, (char *)(__func__))
 
-bool i2cInit(int u_portIndex, u32 u_clockRate)
+bool i2c_init(int port_index, u32 clock_rate)
 {
-	SIRF_I2C_REG *pI2cReg = (SIRF_I2C_REG *)g_i2cPortBaseAdrs[u_portIndex];
+	struct sirf_i2c_reg *i2c_reg = (struct sirf_i2c_reg *)i2c_port_base_addr[port_index];
 	u32 temp;
 
-	if (0 == u_portIndex) {
+	if (0 == port_index) {
 #ifdef CONFIG_ARCH_MARCO
 		writel(0x0c000000, GPIO_PAD_EN_CLR(2));
 		writel(RESET_SR_I2C0_RST, RESET_SR0_SET);
@@ -66,38 +64,41 @@ bool i2cInit(int u_portIndex, u32 u_clockRate)
 #endif
 	}
 
-	if (u_clockRate > 100*1000)
-		pI2cReg->clkCtrl = (CONFIG_SYS_CLK_FREQ / u_clockRate) * 2 / 11;   /*ratio 5.5*/
+	if (clock_rate > 100*1000)
+		/*ratio 5.5*/
+		i2c_reg->clk_ctrl = (CONFIG_SYS_CLK_FREQ / clock_rate) * 2 / 11;
 	else
-		pI2cReg->clkCtrl = CONFIG_SYS_CLK_FREQ / u_clockRate / 5;		  /*ratio 5*/
+		/*ratio 5*/
+		i2c_reg->clk_ctrl = CONFIG_SYS_CLK_FREQ / clock_rate / 5;
 
-	if (pI2cReg->clkCtrl > 0x1e)
+	if (i2c_reg->clk_ctrl > 0x1e)
 		temp = I2C_10_IOCLK_FILTER;
-	else if (pI2cReg->clkCtrl > 0x12)
+	else if (i2c_reg->clk_ctrl > 0x12)
 		temp = I2C_6_IOCLK_FILTER;
-	else if (pI2cReg->clkCtrl > 0x09)
+	else if (i2c_reg->clk_ctrl > 0x09)
 		temp = I2C_3_IOCLK_FILTER;
 	else
 		temp = I2C_NO_FILTER;
 
-	pI2cReg->clkCtrl = temp | (pI2cReg->clkCtrl > 0xff ? 0xff : pI2cReg->clkCtrl);
-	pI2cReg->ctrl	= I2C_CTRL_CORE_EN | I2C_CTRL_MODE_M;
+	i2c_reg->clk_ctrl = temp |
+		(i2c_reg->clk_ctrl > 0xff ? 0xff : i2c_reg->clk_ctrl);
+	i2c_reg->ctrl	= I2C_CTRL_CORE_EN | I2C_CTRL_MODE_M;
 
 	return true;
 }
 
-static bool i2cWaitStatus(SIRF_I2C_REG *pI2cReg, u32 u_status)
+static bool i2c_wait_status(struct sirf_i2c_reg *i2c_reg, u32 u_status)
 {
 	u32 startTick = get_timer(0);
 
 	while (get_timer(startTick) < 50) {
 		if (u_status >= 0x10) {
-			if ((pI2cReg->status & u_status) != 0) {
-				pI2cReg->status |= u_status;
+			if ((i2c_reg->status & u_status) != 0) {
+				i2c_reg->status |= u_status;
 				return true;
 			}
 		} else {
-			if ((pI2cReg->status & u_status) == 0)
+			if ((i2c_reg->status & u_status) == 0)
 				return true;
 		}
 	}
@@ -105,92 +106,97 @@ static bool i2cWaitStatus(SIRF_I2C_REG *pI2cReg, u32 u_status)
 	return false;
 }
 
-bool i2cRead(int u_portIndex, u32 u_devAdrs, u32 u_regAdrs, u8 *v_pData)
+bool i2c_read(int port_index, u32 dev_addr, u32 reg_addr, u8 *data)
 {
-	SIRF_I2C_REG *pI2cReg = (SIRF_I2C_REG *)g_i2cPortBaseAdrs[u_portIndex];
+	struct sirf_i2c_reg *i2c_reg = (struct sirf_i2c_reg *)i2c_port_base_addr[port_index];
 
-	if (false == i2cWaitStatus(pI2cReg, I2C_STATUS_BUSY))
-		return failedCall("i2cWaitStatus(I2C_STATUS_BUSY)");
+	if (false == i2c_wait_status(i2c_reg, I2C_STATUS_BUSY))
+		return failed_call("i2c_wait_status(I2C_STATUS_BUSY)");
 
-	pI2cReg->cmd[0] = I2C_CMD_SEND_START | I2C_CMD_WRITE;
-	pI2cReg->cmd[1] = u_devAdrs;
-	pI2cReg->cmd[2] = I2C_CMD_WRITE | I2C_CMD_SEND_STOP;
-	pI2cReg->cmd[3] = u_regAdrs;
-	pI2cReg->cmd[4] = I2C_CMD_SEND_START | I2C_CMD_WRITE;
-	pI2cReg->cmd[5] = u_devAdrs | 0x01;
-	pI2cReg->cmd[6] = I2C_CMD_READ | I2C_CMD_NACK | I2C_CMD_SEND_STOP;
-	pI2cReg->cmdStart = 1;			/*start command*/
+	i2c_reg->cmd[0] = I2C_CMD_SEND_START | I2C_CMD_WRITE;
+	i2c_reg->cmd[1] = dev_addr;
+	i2c_reg->cmd[2] = I2C_CMD_WRITE | I2C_CMD_SEND_STOP;
+	i2c_reg->cmd[3] = reg_addr;
+	i2c_reg->cmd[4] = I2C_CMD_SEND_START | I2C_CMD_WRITE;
+	i2c_reg->cmd[5] = dev_addr | 0x01;
+	i2c_reg->cmd[6] = I2C_CMD_READ | I2C_CMD_NACK | I2C_CMD_SEND_STOP;
+	i2c_reg->cmd_start = 1;			/*start command*/
 
-	if (false == i2cWaitStatus(pI2cReg, I2C_STATUS_CMD_FINISH_INT))
-		return failedCall("i2cWaitStatus(I2C_STATUS_CMD_FINISH_INT)");
-	if ((pI2cReg->status & I2C_STATUS_ERROR_INT) != 0) {
-		printf("Error! I2C error in i2cWrite().  \r\n");
+	if (false == i2c_wait_status(i2c_reg, I2C_STATUS_CMD_FINISH_INT))
+		return failed_call("i2c_wait_status(CMD_FINISH_INT)");
+	if ((i2c_reg->status & I2C_STATUS_ERROR_INT) != 0) {
+		printf("Error! I2C error in i2c_write().  \r\n");
 		return false;
 	}
 
-	pI2cReg->status |= I2C_STATUS_CMD_FINISH_INT | I2C_STATUS_ERROR_INT;
+	i2c_reg->status |= I2C_STATUS_CMD_FINISH_INT | I2C_STATUS_ERROR_INT;
 
-	*v_pData = (u8)pI2cReg->data[0];
+	*data = (u8)i2c_reg->data[0];
 
 	return true;
 }
 
 
-bool i2cWrite(int u_portIndex, u32 u_devAdrs, u32 u_regAdrs, u8 u_data)
+bool i2c_write(int port_index, u32 dev_addr, u32 reg_addr, u8 u_data)
 {
-	SIRF_I2C_REG *pI2cReg = (SIRF_I2C_REG *)g_i2cPortBaseAdrs[u_portIndex];
+	struct sirf_i2c_reg *i2c_reg = (struct sirf_i2c_reg *)i2c_port_base_addr[port_index];
 
-	if (false == i2cWaitStatus(pI2cReg, I2C_STATUS_BUSY))
-		return false; /* failedCall("i2cWaitStatus(I2C_STATUS_BUSY)"); */
+	if (false == i2c_wait_status(i2c_reg, I2C_STATUS_BUSY))
+		return false;
 
-	pI2cReg->cmd[0] = I2C_CMD_SEND_START | I2C_CMD_WRITE;
-	pI2cReg->cmd[1] = u_devAdrs;
-	pI2cReg->cmd[2] = I2C_CMD_WRITE | I2C_CMD_NACK;
-	pI2cReg->cmd[3] = u_regAdrs;
-	pI2cReg->cmd[4] = I2C_CMD_WRITE | I2C_CMD_NACK | I2C_CMD_SEND_STOP;
-	pI2cReg->cmd[5] = u_data;
-	pI2cReg->cmdStart = 1;			/*start command*/
+	i2c_reg->cmd[0] = I2C_CMD_SEND_START | I2C_CMD_WRITE;
+	i2c_reg->cmd[1] = dev_addr;
+	i2c_reg->cmd[2] = I2C_CMD_WRITE | I2C_CMD_NACK;
+	i2c_reg->cmd[3] = reg_addr;
+	i2c_reg->cmd[4] = I2C_CMD_WRITE | I2C_CMD_NACK | I2C_CMD_SEND_STOP;
+	i2c_reg->cmd[5] = u_data;
+	i2c_reg->cmd_start = 1;			/*start command*/
 
-	if (false == i2cWaitStatus(pI2cReg, I2C_STATUS_CMD_FINISH_INT))
-		return failedCall("i2cWaitStatus(I2C_STATUS_CMD_FINISH_INT)");
-	if ((pI2cReg->status & I2C_STATUS_ERROR_INT) != 0) {
-		printf("Error! I2C error in i2cWrite().  \r\n");
+	if (false == i2c_wait_status(i2c_reg, I2C_STATUS_CMD_FINISH_INT))
+		return failed_call("i2c_wait_status(CMD_FINISH_INT)");
+	if ((i2c_reg->status & I2C_STATUS_ERROR_INT) != 0) {
+		printf("Error! I2C error in i2c_write().  \r\n");
 		return false;
 	}
 
-	pI2cReg->status |= I2C_STATUS_CMD_FINISH_INT | I2C_STATUS_ERROR_INT;
+	i2c_reg->status |= I2C_STATUS_CMD_FINISH_INT | I2C_STATUS_ERROR_INT;
 
 	return true;
 }
 
-bool DevRegBitModify(int u_portIndex, u32 u_devAdrs, u32 u_regAdrs, u8 u_bitMap, bool u_isSet)
+bool dev_reg_bit_modify(int port_index, u32 dev_addr, u32 reg_addr,
+	u8 bit_map, bool is_set)
 {
 	u8 value;
 
-	if (false == g_isI2cInit[u_portIndex] &&
-		false == i2cInit(u_portIndex, 20*1000))
-		return failedCall("i2cInit");
+	if (is_i2c_init[port_index] == false)
+		if (i2c_init(port_index, 20*1000) == false)
+			return failed_call("i2c_init");
 
-	if (false == i2cRead(u_portIndex, u_devAdrs, u_regAdrs, &value))
-		return failedCall("i2cRead");
+	if (false == i2c_read(port_index, dev_addr, reg_addr, &value))
+		return failed_call("i2c_read");
 
-	if (true == u_isSet)
-		value |= u_bitMap;
+	if (true == is_set)
+		value |= bit_map;
 	else
-		value &= ~u_bitMap;
+		value &= ~bit_map;
 
-	if (false == i2cWrite(u_portIndex, u_devAdrs, u_regAdrs, value))
-		return false; /* failedCall("i2cWrite"); */
+	if (false == i2c_write(port_index, dev_addr, reg_addr, value))
+		return false; /* failed_call("i2c_write"); */
 
 	return true;
 }
 
-bool i2cDevRegBitSet(int u_portIndex, u32 u_devAdrs, u32 u_regAdrs, u8 u_bitMap)
+bool i2c_dev_reg_bit_set(int port_index, u32 dev_addr, u32 reg_addr,
+	u8 bit_map)
 {
-	return DevRegBitModify(u_portIndex, u_devAdrs, u_regAdrs, u_bitMap, true);
+	return dev_reg_bit_modify(port_index, dev_addr, reg_addr,
+		bit_map, true);
 }
 
-bool i2cDevRegBitClear(int u_portIndex, u32 u_devAdrs, u32 u_regAdrs, u8 u_bitMap)
+bool i2c_dev_reg_bit_clear(int port_index, u32 dev_addr, u32 reg_addr,
+	u8 bit_map)
 {
-	return DevRegBitModify(u_portIndex, u_devAdrs, u_regAdrs, u_bitMap, false);
+	return dev_reg_bit_modify(port_index, dev_addr, reg_addr,
+		bit_map, false);
 }
