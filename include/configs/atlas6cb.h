@@ -273,4 +273,16 @@
 #define CONFIG_SPI_FLASH_MACRONIX
 #define CONFIG_SF_DEFAULT_BUS			1
 #define CONFIG_SF_DEFAULT_MODE			SPI_MODE_0
+
+/* Interrupt autoboot even if "bootdelay=0" */
+#define CONFIG_ZERO_BOOTDELAY_CHECK
+
+/* Disable network support */
+#undef CONFIG_CMD_NET
+#undef CONFIG_CMD_NFS
+
+/* Disable console output if "silent" is set */
+#define CONFIG_SILENT_CONSOLE
+#define CONFIG_SILENT_CONSOLE_UPDATE_ON_RELOC
+
 #endif	/* __ATLAS6CB_CONFIG_H */
