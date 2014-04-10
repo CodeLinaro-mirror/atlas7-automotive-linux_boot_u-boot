@@ -24,7 +24,7 @@
 /* Copyright Infomation */
 #define COPYRIGHT_COMPANY	\
 "Copyright (C) 2012 Cambridge Silicon Radio Limited"
-#define CONFIG_IDENT_STRING	"\n\n"COPYRIGHT_COMPANY"\n"COPYRIGHT_AUTHOR
+#define CONFIG_IDENT_STRING	"\n\n"COPYRIGHT_COMPANY"\n"
 #define CONFIG_SYS_PROMPT	"SiRFatlas6 # "
 
 #define CONFIG_ARCH_ATLASVI
