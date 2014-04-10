@@ -35,7 +35,8 @@ static bool err_print(char *called, char *calling)
 
 bool i2c_init(int port_index, u32 clock_rate)
 {
-	struct sirf_i2c_reg *i2c_reg = (struct sirf_i2c_reg *)i2c_port_base_addr[port_index];
+	struct sirf_i2c_reg *i2c_reg =
+		(struct sirf_i2c_reg *)i2c_port_base_addr[port_index];
 	u32 temp;
 
 	if (0 == port_index) {
@@ -89,9 +90,9 @@ bool i2c_init(int port_index, u32 clock_rate)
 
 static bool i2c_wait_status(struct sirf_i2c_reg *i2c_reg, u32 u_status)
 {
-	u32 startTick = get_timer(0);
+	u32 start_tick = get_timer(0);
 
-	while (get_timer(startTick) < 50) {
+	while (get_timer(start_tick) < 50) {
 		if (u_status >= 0x10) {
 			if ((i2c_reg->status & u_status) != 0) {
 				i2c_reg->status |= u_status;
@@ -108,7 +109,8 @@ static bool i2c_wait_status(struct sirf_i2c_reg *i2c_reg, u32 u_status)
 
 bool i2c_read(int port_index, u32 dev_addr, u32 reg_addr, u8 *data)
 {
-	struct sirf_i2c_reg *i2c_reg = (struct sirf_i2c_reg *)i2c_port_base_addr[port_index];
+	struct sirf_i2c_reg *i2c_reg =
+		(struct sirf_i2c_reg *)i2c_port_base_addr[port_index];
 
 	if (false == i2c_wait_status(i2c_reg, I2C_STATUS_BUSY))
 		return failed_call("i2c_wait_status(I2C_STATUS_BUSY)");
@@ -139,7 +141,8 @@ bool i2c_read(int port_index, u32 dev_addr, u32 reg_addr, u8 *data)
 
 bool i2c_write(int port_index, u32 dev_addr, u32 reg_addr, u8 u_data)
 {
-	struct sirf_i2c_reg *i2c_reg = (struct sirf_i2c_reg *)i2c_port_base_addr[port_index];
+	struct sirf_i2c_reg *i2c_reg =
+		(struct sirf_i2c_reg *)i2c_port_base_addr[port_index];
 
 	if (false == i2c_wait_status(i2c_reg, I2C_STATUS_BUSY))
 		return false;
