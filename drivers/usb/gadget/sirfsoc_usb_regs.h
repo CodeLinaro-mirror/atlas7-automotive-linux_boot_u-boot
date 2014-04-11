@@ -611,8 +611,8 @@
 
 #define GET_CMP(r, rv, c)       (((rv) & r##_##c##_MASK) >> r##_##c##_OFFSET)
 #define SET_CMP(r, rv, c, v)		\
-		rv = (((rv) & ~r##_##c##_MASK) | ((v) << r##_##c##_OFFSET))
-#define RESERVE_RESET(r, rv)		rv = ((rv) & ~r##_RESERVE_MASK)
+		(rv = (((rv) & ~r##_##c##_MASK) | ((v) << r##_##c##_OFFSET)))
+#define RESERVE_RESET(r, rv)		(rv = ((rv) & ~r##_RESERVE_MASK))
 
 #define ENPT_FLUSH_ALL_EP		0xFFFFFFFF
 
