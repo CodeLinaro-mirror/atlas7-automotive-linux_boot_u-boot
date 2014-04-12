@@ -546,7 +546,7 @@ static bool ft_board_fixup_lcd(void *blob)
 
 void ft_board_sd_setup(void *blob)
 {
-	uint32_t phandle, boot_media;
+	uint32_t boot_media;
 	int err, node;
 
 	if (fdt_check_header(blob)) {
