@@ -166,7 +166,7 @@ static void sirfsoc_apply_boot_config(void)
 	sprintf(tmp, "%s-v%d", "/rcv_dtb", idx);
 	setenv("rcvfdtfile", tmp);
 
-	setenv("os_type", os_type);
+	setenv("os_type", sirfsoc_get_boot_config("os_type"));
 }
 
 static void sirfsoc_change_image_index(char *idx_name)
