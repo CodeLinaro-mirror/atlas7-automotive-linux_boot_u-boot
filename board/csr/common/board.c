@@ -34,6 +34,16 @@
 #include <libfdt.h>
 
 DECLARE_GLOBAL_DATA_PTR;
+#define PRIMA2_BOOTMODE_NAND_MASK	0x3f
+#define PRIMA2_BOOTMODE_MASK		0x0f
+#define PRIMA2_BOOTMODE_SD0_1		0x0d
+#define PRIMA2_BOOTMODE_SD0_2		0x0e
+#define PRIMA2_BOOTMODE_SD1_SHIFT	4
+#define PRIMA2_BOOTMODE_SD1		0x01
+#define ATLAS6_BOOTMODE_NAND_MASK	0x7
+#define ATLAS6_BOOTMODE_SD0		3
+#define ATLAS6_BOOTMODE_SD0BOOT		7
+#define ATLAS6_BOOTMODE_SD2		2
 
 static u32 sirfsoc_cpu_iobrg_readl(u32 addr)
 {
@@ -316,8 +326,9 @@ int board_late_init(void)
 		setenv("bootdev", "1");
 		bdev = get_dev("usb", 1);
 		break;
-	case 0x2:
-	case 0x3:
+	case ATLAS6_BOOTMODE_SD2:
+	case ATLAS6_BOOTMODE_SD0BOOT:
+	case ATLAS6_BOOTMODE_SD0:
 		setenv("bootinf", "mmc");
 		setenv("bootdev", "0");
 		bdev = get_dev("mmc", 0);
@@ -357,15 +368,6 @@ void reset_cpu(unsigned long ignored)
 	while(1);
 }
 
-#define PRIMA2_BOOTMODE_NAND_MASK	0x3f
-#define PRIMA2_BOOTMODE_MASK		0x0f
-#define PRIMA2_BOOTMODE_SD0_1		0x0d
-#define PRIMA2_BOOTMODE_SD0_2		0x0e
-#define PRIMA2_BOOTMODE_SD1_SHIFT	4
-#define PRIMA2_BOOTMODE_SD1		0x01
-#define ATLAS6_BOOTMODE_NAND_MASK	0x7
-#define ATLAS6_BOOTMODE_SD0		3
-#define ATLAS6_BOOTMODE_SD2		2
 
 int board_mmc_init(struct mmc *mmc)
 {
@@ -398,7 +400,8 @@ int board_mmc_init(struct mmc *mmc)
 		}
 #elif defined(CONFIG_ARCH_ATLASVI)
 		boot_media = readl(NAND_BASE + NAND_BOOTMODE) & ATLAS6_BOOTMODE_NAND_MASK;
-		if (boot_media == ATLAS6_BOOTMODE_SD0) {
+		if ((boot_media == ATLAS6_BOOTMODE_SD0)
+			|| (boot_media == ATLAS6_BOOTMODE_SD0BOOT)) {
 			/* enable sd0 */
 			clrsetbits_le32(RSC_PIN_MUX, 1 << 5, 1 << 19);
 			clrbits_le32(GPIO_PAD_EN(3), 1 << 1);

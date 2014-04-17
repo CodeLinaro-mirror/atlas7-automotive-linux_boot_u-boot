@@ -57,7 +57,9 @@ void set_env_media(void)
 	case 0x0:
 		gem_index = GEM_NANDDISK;
 		break;
+	case 0x2:
 	case 0x3:
+	case 0x7:
 		gem_index = GEM_MMC;
 		break;
 	case 0x5:
