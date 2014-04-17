@@ -529,7 +529,7 @@ static int mmc_change_freq(struct mmc *mmc)
 	return 0;
 }
 
-static int mmc_set_capacity(struct mmc *mmc, int part_num)
+int mmc_set_capacity(struct mmc *mmc, int part_num)
 {
 	switch (part_num) {
 	case 0:

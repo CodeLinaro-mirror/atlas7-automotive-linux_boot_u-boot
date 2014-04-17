@@ -148,9 +148,13 @@ static int boot_part_access(struct mmc *mmc, u8 ack, u8 part_num, u8 access)
 
 		printf("!So, do not close the boot partition");
 		printf("before all images are written.\n");
+		/* mmc capacity should be set to boot partition size */
+		mmc_set_capacity(mmc, part_num);
 		return 0;
-	} else if ((err == 0) && (access == 0))
+	} else if ((err == 0) && (access == 0)) {
+		mmc_set_capacity(mmc, 0);
 		return 0;
+	}
 	else if ((err != 0) && (access != 0)) {
 		printf("EMMC boot partition-%d OPEN Failed.\n", part_num);
 		return 1;
