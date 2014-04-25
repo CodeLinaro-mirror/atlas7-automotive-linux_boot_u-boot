@@ -16,15 +16,19 @@ DECLARE_GLOBAL_DATA_PTR;
 #ifndef CONFIG_SYS_DCACHE_OFF
 void enable_caches(void)
 {
-	u32 *page_table = (u32 *)gd->arch.tlb_addr;
 	u32 *remap_table = NULL;
 	u32 i;
 	enum dcache_option option;
-	u32 nd_min_addr, nd_max_addr;
+	u32 *page_table = (u32 *)gd->arch.tlb_addr;
 
 	/* Enable D-cache. I-cache is already enabled in start.S */
 	dcache_enable();
 
+#ifdef CONFIG_SIRF_NANDDISK
+	u32 nd_min_addr, nd_max_addr;
+	nd_min_addr = CONFIG_NANDDISK_ENTRY_PADDR;
+	nd_max_addr = CONFIG_NANDDISK_ENTRY_PADDR + CONFIG_NANDDISK_CODE_SIZE;
+#endif
 	/* remap for nanddisk firmware and usb data buffer */
 	debug("page table is at 0x%p!\n", page_table);
 	debug("remap 0x%x to 0x%x with size 0x%x!\n",
@@ -45,13 +49,13 @@ void enable_caches(void)
 	 * nanddisk need cacheable memory for good performance
 	 */
 
-	nd_min_addr = CONFIG_NANDDISK_ENTRY_PADDR;
-	nd_max_addr = CONFIG_NANDDISK_ENTRY_PADDR + CONFIG_NANDDISK_CODE_SIZE;
 
 	for (i = 0; i < PHYS_DRAM_SIZE >> 20; i++) {
+#ifdef CONFIG_SIRF_NANDDISK
 		if (i >= (nd_min_addr >> 20) && i < (nd_max_addr) >> 20)
 			option = DCACHE_WRITEBACK;
 		else
+#endif
 			option = DCACHE_OFF;
 
 		remap_table[i] = (((PHYS_DRAM_BASE >> 20) + i) << 20) |

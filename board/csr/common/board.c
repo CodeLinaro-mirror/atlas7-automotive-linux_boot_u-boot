@@ -369,7 +369,7 @@ void reset_cpu(unsigned long ignored)
 }
 
 
-int board_mmc_init(struct mmc *mmc)
+int board_mmc_init(bd_t *bis)
 {
 	unsigned int boot_media, index = CONFIG_SIRF_MMC0_IDX;
 	int quirks;

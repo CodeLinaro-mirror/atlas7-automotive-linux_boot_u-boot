@@ -192,7 +192,8 @@ static void sirf_usbcd_init(void)
  * Create the appropriate control structures to manage
  * a new EHCI host controller.
  */
-int ehci_hcd_init(int index, struct ehci_hccr **hccr, struct ehci_hcor **hcor)
+int ehci_hcd_init(int index, enum usb_init_type init,
+			struct ehci_hccr **hccr, struct ehci_hcor **hcor)
 {
 	sirf_usbcd_init();
 	*hccr = (struct ehci_hccr *)(usbcd_db.hccr);

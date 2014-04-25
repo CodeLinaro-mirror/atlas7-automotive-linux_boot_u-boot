@@ -100,6 +100,7 @@
 #define CONFIG_SIRF_NANDDISK
 
 #ifdef CONFIG_SIRF_NANDDISK
+#define CONFIG_ENV_IS_IN_NANDDISK		1
  /*
   * when use USB MSD to update uboot, we do not know what is the total size
   * of uboot. The update shell will write to this sector to indicate the
@@ -147,7 +148,6 @@
 
 /* Environment Variable Save*/
 #define CONFIG_ENV_IS_IN_MMC			1
-#define CONFIG_ENV_IS_IN_NANDDISK		1
 #define CONFIG_ENV_IS_IN_GENERIC_ENV		1
 #define CONFIG_BOARD_LATE_INIT
 /*

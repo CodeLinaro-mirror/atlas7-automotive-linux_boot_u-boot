@@ -21,37 +21,5 @@
 # MA 02111-1307 USA
 #
 
-include $(TOPDIR)/config.mk
-
-LIB 	= $(obj)libnanddisk.o
-
-SOBJS-$(CONFIG_SIRF_NANDDISK) = nanddisk.o
-COBJS-$(CONFIG_SIRF_NANDDISK) = nand.o
-
-SRCS 	:= $(SOBJS-y:.o=.S) $(COBJS-y:.o=.c)
-OBJS	:= $(addprefix $(obj),$(SOBJS-y) $(COBJS-y))
-
-all:	$(LIB)
-
-$(LIB):	$(obj).depend $(OBJS)
-	$(call cmd_link_o_target, $(OBJS))
-
-#force to build the nanddisk.S, which will include the NANDDisk.bin
-NANDDISK_OBJ := $(addprefix $(obj),nanddisk.o)
-
-#user may want to use old NANDDisk.bin, define it as PHONY.
-.PHONY : NANDDisk.bin
-
-$(NANDDISK_OBJ) : NANDDisk.bin
-
-# SEE README.arm-unaligned-accesses
-$(obj)nand.o: CFLAGS += $(PLATFORM_NO_UNALIGNED)
-
-#########################################################################
-
-# defines $(obj).depend target
-include $(SRCTREE)/rules.mk
-
-sinclude $(obj).depend
-
-#########################################################################
+obj-$(CONFIG_SIRF_NANDDISK) = nand.o
+obj-$(CONFIG_SIRF_NANDDISK) += nanddisk.o

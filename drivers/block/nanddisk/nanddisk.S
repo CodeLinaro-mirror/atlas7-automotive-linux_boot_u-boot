@@ -17,7 +17,7 @@ nanddisk_bin_start:
 /*
  * where to save the NANDDisk.bin is determined later
  */
-	.incbin	"./NANDDisk.bin"
+	.incbin	"drivers/block/nanddisk/NANDDisk.bin"
 	.align	2
 	.globl	nanddisk_bin_end
 nanddisk_bin_end:
