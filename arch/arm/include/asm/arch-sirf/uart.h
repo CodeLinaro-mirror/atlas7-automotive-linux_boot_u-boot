@@ -23,7 +23,11 @@
 #ifdef CONFIG_ARCH_MARCO
 #define UART1_MODULE_BASE			0xCC060000
 #else
+#ifdef CONFIG_ARCH_ATLAS7
+#define UART1_MODULE_BASE			0x17020000
+#else
 #define UART1_MODULE_BASE			0xB0060000
+#endif
 #endif
 #define UART_REG(offset)			(UART1_MODULE_BASE + (offset))
 
@@ -35,6 +39,10 @@
 #define UART1_INT_ENABLE                        UART_REG(0x0054)
 #define UART1_INT_STATUS                        UART_REG(0x0058)
 #define UART1_RISC_DSP_MODE                     UART_REG(0x005C)
+
+#ifdef CONFIG_ARCH_ATLAS7
+#define UART1_INT_EN_CLR			UART_REG(0x0060)
+#endif
 
 #define UART1_TX_DMA_IO_CTRL                    UART_REG(0x0100)
 #define UART1_TX_DMA_IO_LEN                     UART_REG(0x0104)
@@ -51,6 +59,12 @@
 #define UART1_RXFIFO_OP                         UART_REG(0x0130)
 #define UART1_RXFIFO_STATUS                     UART_REG(0x0134)
 #define UART1_RXFIFO_DATA			UART_REG(0x0138)
+
+#ifdef CONFIG_ARCH_ATLAS7
+#define UART1_AFC_CTRL				UART_REG(0x0140)
+#define UART1_RX_DMA_CNTR			UART_REG(0x0144)
+#define UART1_SWH_DMA_IO			UART_REG(0x0148)
+#endif
 
 #define UART1_TX_IO_MODE                        0x1
 #define UART1_RX_IO_MODE                        0x1

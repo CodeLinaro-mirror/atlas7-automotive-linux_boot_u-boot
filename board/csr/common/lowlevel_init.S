@@ -32,6 +32,9 @@
 .globl lowlevel_init
 lowlevel_init:
 
+#ifdef CONFIG_ARCH_ATLAS7
+	mov	pc, lr
+#endif
 	ldr	r7, =CPU_IO_BRIDGE
 	ldr r6, =PWRC_BASE_PHYS
 	WAITCPUIOBRGBESYNCING
@@ -116,11 +119,10 @@ ColdBoot:
 	bx	r1
 
 ResetBoot:
-	bl	cpu_init_cp15
-	ldr	sp, =(CONFIG_SYS_INIT_SP_ADDR)
-	bic	sp, sp, #7 /* 8-byte alignment for ABI compliance */
-	ldr	r0,=0x00000000
+	bl      cpu_init_cp15
+	ldr     sp, =(CONFIG_SYS_INIT_SP_ADDR)
+	bic     sp, sp, #7 /* 8-byte alignment for ABI compliance */
+	ldr     r0,=0x00000000
 	ldr pc, __main__
 
-__board_init_f__: .word board_init_f
 __main__: .word _main

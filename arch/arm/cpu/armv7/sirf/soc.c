@@ -16,66 +16,43 @@ DECLARE_GLOBAL_DATA_PTR;
 #ifndef CONFIG_SYS_DCACHE_OFF
 void enable_caches(void)
 {
-	u32 *remap_table = NULL;
-	u32 i;
-	enum dcache_option option;
-	u32 *page_table = (u32 *)gd->arch.tlb_addr;
-
 	/* Enable D-cache. I-cache is already enabled in start.S */
 	dcache_enable();
+}
 
+static void sirfsoc_fw_mem_remap(u32 vaddr_base, u32 paddr_base,
+		u32 size, enum dcache_option opt)
+{
+	u32 i, start_idx, end_idx;
+	u32 *page_table = (u32 *)gd->arch.tlb_addr;
+
+	start_idx = vaddr_base >> 20;
+	end_idx = (vaddr_base + size) >> 20;
+
+	for (i = start_idx; i < end_idx; i++)
+		page_table[i] = (page_table[i] & 0xFFFFFUL) |
+			(paddr_base + ((i - start_idx) << 20)) | opt;
+}
+void dram_bank_mmu_setup(int bank)
+{
 #ifdef CONFIG_SIRF_NANDDISK
-	u32 nd_min_addr, nd_max_addr;
-	nd_min_addr = CONFIG_NANDDISK_ENTRY_PADDR;
-	nd_max_addr = CONFIG_NANDDISK_ENTRY_PADDR + CONFIG_NANDDISK_CODE_SIZE;
+	sirfsoc_fw_mem_remap(CONFIG_NANDDISK_ENTRY_VADDR,
+			CONFIG_NANDDISK_ENTRY_PADDR,
+			CONFIG_NANDDISK_CODE_SIZE,
+			DCACHE_WRITEBACK);
 #endif
-	/* remap for nanddisk firmware and usb data buffer */
-	debug("page table is at 0x%p!\n", page_table);
-	debug("remap 0x%x to 0x%x with size 0x%x!\n",
-	      KERNEL_MEM_BASE, PHYS_DRAM_BASE, PHYS_DRAM_SIZE);
-
-	remap_table = page_table + (KERNEL_MEM_BASE >> 20);
-
-	/* flush cache for remap */
-	flush_dcache_all();
-
-	/*
-	 * translation table entry
-	 * bit[20~31]: section base address
-	 * bit[10~11..15]: read/write, at any privilege level
-	 * bit[2~3]: uncacheable and unbufferable
-	 * bit[0~1]: section
-	 *
-	 * nanddisk need cacheable memory for good performance
-	 */
-
-
-	for (i = 0; i < PHYS_DRAM_SIZE >> 20; i++) {
-#ifdef CONFIG_SIRF_NANDDISK
-		if (i >= (nd_min_addr >> 20) && i < (nd_max_addr) >> 20)
-			option = DCACHE_WRITEBACK;
-		else
+#ifdef CONFIG_SIRF_UMS
+	sirfsoc_fw_mem_remap(USB_RUNTIME_MEM_BASE,
+			USB_RUNTIME_MEM_BASE - KERNEL_MEM_BASE,
+			USB_RUNTIME_MEM_SIZE,
+			DCACHE_OFF);
 #endif
-			option = DCACHE_OFF;
-
-		remap_table[i] = (((PHYS_DRAM_BASE >> 20) + i) << 20) |
-					(3 << 10) | option;
-	}
-
-	debug("remap is ok!\n");
-
-	/* Invalidate entire unified TLB */
-	asm volatile ("mcr p15, 0, %0, c8, c7, 0" : : "r" (0));
-	/* Invalidate entire data TLB */
-	asm volatile ("mcr p15, 0, %0, c8, c6, 0" : : "r" (0));
-	/* Invalidate entire instruction TLB */
-	asm volatile ("mcr p15, 0, %0, c8, c5, 0" : : "r" (0));
-	/* Full system DSB - make sure that the invalidation is complete */
-	asm volatile ("dsb");
-	/* Full system ISB - make sure the instruction stream sees it */
-	asm volatile ("isb");
-
-	invalidate_icache_all();
+#ifdef CONFIG_CSRVISOR_SUPPORT
+	sirfsoc_fw_mem_remap(CONFIG_CSRVISOR_VADDR,
+			CONFIG_CSRVISOR_PADDR,
+			CONFIG_CSRVISOR_MEM_SIZE,
+			DCACHE_OFF);
+#endif
 }
 #endif
 
@@ -83,7 +60,7 @@ void sirfsoc_set_watchdog(u32 timeout, int enable)
 {
 	u32 timeout_ticks = timeout * 1000000;
 	writel(timeout_ticks, TIMER_MATCH_5);
-#ifdef CONFIG_ARCH_MARCO
+#if defined(CONFIG_ARCH_MARCO) || defined(CONFIG_ARCH_ATLAS7)
 	writel(enable << 1, TIMER_32COUNTER_5_CTRL);
 #else
 	writel((enable << SIRFSOC_TIMER_WDT_INDEX), TIMER_INT_EN);

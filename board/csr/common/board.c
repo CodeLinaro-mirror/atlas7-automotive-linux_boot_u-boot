@@ -30,6 +30,11 @@
 #include <asm/arch/gpio.h>
 #include <asm/arch/clk.h>
 #include <asm/arch/cpu.h>
+
+#ifdef CONFIG_ARCH_ATLAS7
+#include <asm/arch/ioctop.h>
+#endif
+
 #include <sdhci.h>
 #include <libfdt.h>
 
@@ -243,6 +248,11 @@ extern void sirf_dm9000_hw_init(void);
 int board_init(void)
 {
 	unsigned int boot_media, nand_boot;
+#if defined(CONFIG_ARCH_ATLAS7)
+	/* FIXME */
+	printf("%s returned without doing anything\n", __func__);
+	return 0;
+#endif
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE);
 	printf("boot media is 0x%x!\n", boot_media);
 
@@ -297,6 +307,9 @@ int board_late_init(void)
 
 	sect_size = 512;
 
+#if defined(CONFIG_ARCH_ATLAS7)
+	boot_media = 0; /* FIXME: should be implemented when EVB ready */
+#endif
 #if defined(CONFIG_ARCH_PRIMAII)
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE) & 0x3f;
 
@@ -311,7 +324,8 @@ int board_late_init(void)
 		setenv("bootdev", "0");
 		bdev = get_dev("nand", 0);
 	}
-#elif defined(CONFIG_ARCH_ATLASVI)
+#endif
+#if defined(CONFIG_ARCH_ATLASVI)
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE) & 0x7;
 
 	switch (boot_media) {
@@ -368,6 +382,20 @@ void reset_cpu(unsigned long ignored)
 	while(1);
 }
 
+#ifdef CONFIG_ARCH_ATLAS7
+void sirfsoc_ioc_set_sd(void)
+{
+	sirfsoc_ioc_set_func_sel(REG_8_SD_CMD_2);
+	sirfsoc_ioc_set_func_sel(REG_8_SD_DATA_2_0);
+	sirfsoc_ioc_set_func_sel(REG_8_SD_DATA_2_1);
+	sirfsoc_ioc_set_func_sel(REG_8_SD_DATA_2_2);
+	sirfsoc_ioc_set_func_sel(REG_8_SD_DATA_2_3);
+	sirfsoc_ioc_set_func_sel(REG_8_SD_CLK_2);
+	sirfsoc_ioc_set_func_sel(REG_7_SD_CD_B_2);
+	sirfsoc_ioc_set_func_sel(REG_7_SD_VCC_ON_2);
+	sirfsoc_ioc_set_func_sel(REG_7_SD_WP_B_2);
+}
+#endif
 
 int board_mmc_init(bd_t *bis)
 {
@@ -376,6 +404,23 @@ int board_mmc_init(bd_t *bis)
 #ifdef CONFIG_ARCH_MARCO
 	writel(0x00000fff, PADCTRL_PAD_CD_0_SET);
 #endif
+
+#ifdef CONFIG_ARCH_ATLAS7
+	boot_media = 0; /* FIXME: should be implemented when EVB ready */
+	printf("%s: setting ioc for sd ...", __func__);
+	sirfsoc_ioc_set_sd();
+	printf("done\n");
+	printf("%s: add sd card...", __func__);
+	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC2_IDX),
+			CONFIG_SIRF_MMC_MAX_CLK, 400000,
+			(SDHCI_QUIRK_REG32_RW |
+			SDHCI_QUIRK_BROKEN_VOLTAGE |
+			SDHCI_QUIRK_WAIT_SEND_CMD |
+			SDHCI_QUIRK_AUTO_STOP_CMD12));
+	printf("done\n");
+	return 0;
+#endif
+
 	/*
 	 * nand and sd0 share the same slot, so only enable sd0 pinumx
 	 * when no nand is embedded.
@@ -398,7 +443,8 @@ int board_mmc_init(bd_t *bis)
 			setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
 			quirks |= SDHCI_QUIRK_USE_WIDE8;
 		}
-#elif defined(CONFIG_ARCH_ATLASVI)
+#endif
+#if defined(CONFIG_ARCH_ATLASVI)
 		boot_media = readl(NAND_BASE + NAND_BOOTMODE) & ATLAS6_BOOTMODE_NAND_MASK;
 		if ((boot_media == ATLAS6_BOOTMODE_SD0)
 			|| (boot_media == ATLAS6_BOOTMODE_SD0BOOT)) {
@@ -556,22 +602,30 @@ void ft_board_sd_setup(void *blob)
 		printf("check the fdt header error\n");
 		return;
 	}
+#if defined(CONFIG_ARCH_ATLAS7)
+	boot_media = 0; /* FIXME: should be implemented when EVB ready */
+#endif
+
 #if defined(CONFIG_ARCH_PRIMAII)
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE) &
 		PRIMA2_BOOTMODE_NAND_MASK;
 	if (PRIMA2_BOOTMODE_SD1 == (boot_media >> PRIMA2_BOOTMODE_SD1_SHIFT)) {
 		node = fdt_path_offset(blob,
 			"/axi/peri-iobg/pci-iobg/sdhci@56100000");
-#elif defined(CONFIG_ARCH_ATLASVI)
+		if (node < 0)
+			return;
+	} else
+#endif
+#if defined(CONFIG_ARCH_ATLASVI)
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE) &
 		ATLAS6_BOOTMODE_NAND_MASK;
 	if (boot_media == ATLAS6_BOOTMODE_SD2) {
 		node = fdt_path_offset(blob,
 			"/axi/peri-iobg/pci-iobg/sdhci@56200000");
-#endif
 		if (node < 0)
 			return;
 	} else
+#endif
 		return;
 
 	err = fdt_setprop_cell(blob, node, "non-removable", 1);

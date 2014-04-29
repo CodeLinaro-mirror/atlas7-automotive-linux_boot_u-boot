@@ -150,6 +150,12 @@
 /* USB Device */
 #define CONFIG_USB_DEVICE
 #define CONFIG_SIRF_UMS
+#ifdef CONFIG_SIRF_UMS
+/* RAM address definitions, MUST consider the whole memory map */
+/* the later 8MB of the 128M SDRAM */
+#define USB_RUNTIME_MEM_BASE			(0xc8000000 - 0x00800000)
+#define USB_RUNTIME_MEM_SIZE			0x00200000
+#endif
 
 /* Size of malloc() pool */
 #define CONFIG_ENV_SIZE				(16 << 10)

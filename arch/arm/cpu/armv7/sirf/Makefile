@@ -21,3 +21,4 @@
 obj-y	+= timer.o
 obj-y	+= soc.o
 obj-y	+= i2c.o
+obj-$(CONFIG_ARCH_ATLAS7)	+= ioc.o

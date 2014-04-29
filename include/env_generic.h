@@ -9,7 +9,9 @@
 #define __ENV_GENERIC_H__
 enum gem_type {
 	GEM_MMC,
+#ifdef CONFIG_SIRF_NANDDISK
 	GEM_NANDDISK,
+#endif
 	GEM_SF,
 };
 typedef int (*generic_env_func) (void);

@@ -28,11 +28,16 @@ DECLARE_GLOBAL_DATA_PTR;
 
 int timer_init(void)
 {
-#ifdef CONFIG_ARCH_MARCO
+#if defined(CONFIG_ARCH_MARCO) || defined(CONFIG_ARCH_ATLAS7)
 	u32 timer_div;
+#if defined(CONFIG_ARCH_MARCO)
 	timer_div = CONFIG_IO_CLK_FREQ / CONFIG_CLOCK_TICK_RATE / 2 - 1;
-	writel((timer_div << 16) |
-		readl(TIMER_64COUNTER_CTRL), TIMER_64COUNTER_CTRL);
+#endif
+#if defined(CONFIG_ARCH_ATLAS7)
+	timer_div = CONFIG_IO_CLK_FREQ / CONFIG_CLOCK_TICK_RATE - 1;
+#endif
+	writel((timer_div << 16) | readl(TIMER_64COUNTER_CTRL)
+			, TIMER_64COUNTER_CTRL);
 	writel(0, TIMER_64COUNTER_LOAD_LO);
 	writel(0, TIMER_64COUNTER_LOAD_HI);
 	writel(readl(TIMER_64COUNTER_CTRL) | 0x2, TIMER_64COUNTER_CTRL);
@@ -58,7 +63,7 @@ void __udelay(unsigned long usec)
 	unsigned long tmo = SIRF_USEC_TO_REGV(usec);
 	unsigned long now, last;
 
-#ifdef CONFIG_ARCH_MARCO
+#if defined(CONFIG_ARCH_MARCO) || defined(CONFIG_ARCH_ATLAS7)
 	writel(readl(TIMER_64COUNTER_CTRL) | 0x1, TIMER_64COUNTER_CTRL);
 	last = readl(TIMER_64COUNTER_RLATCHED_LO);
 #else
@@ -67,7 +72,7 @@ void __udelay(unsigned long usec)
 #endif
 
 	while ((long)tmo > 0) {
-#ifdef CONFIG_ARCH_MARCO
+#if defined(CONFIG_ARCH_MARCO) || defined(CONFIG_ARCH_ATLAS7)
 		writel(readl(TIMER_64COUNTER_CTRL) | 0x1, TIMER_64COUNTER_CTRL);
 		now = readl(TIMER_64COUNTER_RLATCHED_LO);
 #else
@@ -83,7 +88,7 @@ unsigned long get_timer_masked(void)
 {
 	unsigned long now;
 
-#ifdef CONFIG_ARCH_MARCO
+#if defined(CONFIG_ARCH_MARCO) || defined(CONFIG_ARCH_ATLAS7)
 	writel(readl(TIMER_64COUNTER_CTRL) | 0x1, TIMER_64COUNTER_CTRL);
 	now = readl(TIMER_64COUNTER_RLATCHED_LO);
 #else

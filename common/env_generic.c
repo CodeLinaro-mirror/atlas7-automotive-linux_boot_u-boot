@@ -45,6 +45,11 @@ static struct generic_env_media gem[] = {
 
 void set_env_media(void)
 {
+#ifdef CONFIG_ARCH_ATLAS7
+	/* FIXME */
+	gem_index = GEM_MMC;
+	return;
+#endif
 	unsigned int boot_media;
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE);
 	/*
