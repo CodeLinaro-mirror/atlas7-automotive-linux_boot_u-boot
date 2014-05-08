@@ -289,7 +289,7 @@
 /* Miscellaneous configurable options */
 #define CONFIG_SYS_CBSIZE			512
 #define CONFIG_SYS_PBSIZE			256
-#define CONFIG_SYS_MAXARGS			18
+#define CONFIG_SYS_MAXARGS			22
 
 /* Interrupt autoboot even if "bootdelay=0" */
 #define CONFIG_ZERO_BOOTDELAY_CHECK
