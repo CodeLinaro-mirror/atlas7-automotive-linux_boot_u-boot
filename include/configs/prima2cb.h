@@ -253,7 +253,7 @@
 
 #define CONFIG_KERNEL_INDEX			"kernel_index"
 #define CONFIG_RECOVERY_INDEX			"recovery_index"
-#define CONFIG_BOOTDELAY			1
+#define CONFIG_BOOTDELAY			0
 #define CONFIG_BOOT_TIMEOUT			30
 
 #define CONFIG_KERNEL_BACKUP			1
