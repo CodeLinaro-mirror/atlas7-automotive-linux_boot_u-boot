@@ -78,12 +78,28 @@ int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 			unsigned long blk  = simple_strtoul(argv[3], NULL, 16);
 			unsigned long cnt  = simple_strtoul(argv[4], NULL, 16);
 			unsigned long n;
+			unsigned long time_start, time_cost, len;
+
 			printf("\nNANDDISK read: block # %ld, count %ld"
 					"...\n", blk, cnt);
+
+			time_start = get_timer(0);
 			n = nanddisk_dev->block_read(0, blk, cnt,
 					(ulong *)addr);
-			printf("%ld blocks read: %s\n", n,
-					(n == cnt) ? "OK" : "ERROR");
+			time_cost = get_timer(time_start);
+
+			printf("%ld blocks read: %s.\n", n,
+			       (n == cnt) ? "OK" : "ERROR");
+
+			len = n * nanddisk_dev->blksz;
+			printf("%lu bytes read in %lu ms", len, time_cost);
+			if (time_cost > 0) {
+				puts("(");
+				print_size(len / time_cost * 1000, "/s");
+				puts(")");
+			}
+			puts("\n");
+
 			if (n == cnt)
 				return 0;
 			return 1;
@@ -96,12 +112,28 @@ int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 			unsigned long blk  = simple_strtoul(argv[3], NULL, 16);
 			unsigned long cnt  = simple_strtoul(argv[4], NULL, 16);
 			unsigned long n;
+			unsigned long time_start, time_cost, len;
+
 			printf("\nNANDDISK write: block # %ld, count %ld"
 					"...\n",  blk, cnt);
+
+			time_start = get_timer(0);
 			n = nanddisk_dev->block_write(0, blk, cnt,
 					(ulong *)addr);
+			time_cost = get_timer(time_start);
+
 			printf("%ld blocks write: %s\n", n,
-					(n == cnt) ? "OK" : "ERROR");
+			       (n == cnt) ? "OK" : "ERROR");
+
+			len = n * nanddisk_dev->blksz;
+			printf("%lu bytes write in %lu ms", len, time_cost);
+			if (time_cost > 0) {
+				puts("(");
+				print_size(len / time_cost * 1000, "/s");
+				puts(")");
+			}
+			puts("\n");
+
 			if (n == cnt)
 				return 0;
 			return 1;
