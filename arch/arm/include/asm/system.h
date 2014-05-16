@@ -180,9 +180,9 @@ static inline void set_dacr(unsigned int val)
 
 /* options available for data cache on each page */
 enum dcache_option {
-	DCACHE_OFF = 0x12,
-	DCACHE_WRITETHROUGH = 0x1a,
-	DCACHE_WRITEBACK = 0x1e,
+	DCACHE_OFF = 0x02,
+	DCACHE_WRITETHROUGH = 0x0a,
+	DCACHE_WRITEBACK = 0x0e,
 };
 
 /* Size of an MMU section */
