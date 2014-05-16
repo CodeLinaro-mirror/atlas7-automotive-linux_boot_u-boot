@@ -820,6 +820,9 @@ static int cread_line(const char *const prompt, char *buf, unsigned int *len,
 		}
 
 		ichar = getcmd_getch();
+		/*workaround PXP telnet extra '\0',one day we will delete it*/
+		if (0 == ichar)
+			continue;
 
 		if ((ichar == '\n') || (ichar == '\r')) {
 			putc('\n');
