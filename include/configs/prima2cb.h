@@ -40,7 +40,7 @@
 /* Enable uboot dt support */
 #define CONFIG_OF_CONTROL		1
 #define CONFIG_OF_SEPARATE		1
-#define CONFIG_DEFAULT_DEVICE_TREE	(prima2cb-uboot)
+#define CONFIG_DEFAULT_DEVICE_TREE	prima2cb
 
 /* Enable fit rsa sign support */
 #define CONFIG_RSA			1
