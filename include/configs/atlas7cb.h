@@ -143,7 +143,7 @@
 #define CONFIG_ENV_SPI_MODE			SPI_MODE_0
 #endif
 #define CONFIG_SYS_MMC_ENV_DEV			0
-#define CONFIG_SYS_MALLOC_LEN			(CONFIG_ENV_SIZE + (2 << 20))
+#define CONFIG_SYS_MALLOC_LEN			(CONFIG_ENV_SIZE + (1 << 16))
 
 /* scert */
 #define CONFIG_SCERT_START			3145728
