@@ -35,6 +35,78 @@ lowlevel_init:
 #ifdef CONFIG_ARCH_ATLAS7
 	mov	pc, lr
 #endif
+#if (CONFIG_RAM_SIZE_M & 1024)
+	@ Memory 1 CS patch
+	ldr     r0, =MEMC_PHY_PGCR
+	ldr     r1, [r0]
+	and     r1, r1, #0xc0000
+	cmp     r1, #0x40000
+	bne     No_Mem_Patch
+
+	ldr     r5, =0xFFF03007
+	ldr     r0, =MEMC_PHY_DX0DQSTR
+	ldr     r1, [r0]
+	and     r2, r1, r5
+	and     r3, r1, #0x7
+	mov     r3, r3, LSL #3
+	and     r4, r1, #0x3000
+	mov     r4, r4, LSL #2
+	mov     r1, #0x0
+	orr     r1, r2, r3
+	orr     r1, r1, r4
+	str     r1, [r0]
+
+	ldr     r0, =MEMC_PHY_DX1DQSTR
+	ldr     r1, [r0]
+	and     r2, r1, r5
+	and     r3, r1, #0x7
+	mov     r3, r3, LSL #3
+	and     r4, r1, #0x3000
+	mov     r4, r4, LSL #2
+	mov     r1, #0x0
+	orr     r1, r2, r3
+	orr     r1, r1, r4
+	str     r1, [r0]
+
+	ldr     r0, =MEMC_PHY_DX2DQSTR
+	ldr     r1, [r0]
+	and     r2, r1, r5
+	and     r3, r1, #0x7
+	mov     r3, r3, LSL #3
+	and     r4, r1, #0x3000
+	mov     r4, r4, LSL #2
+	mov     r1, #0x0
+	orr     r1, r2, r3
+	orr     r1, r1, r4
+	str     r1, [r0]
+
+	ldr     r0, =MEMC_PHY_DX3DQSTR
+	ldr     r1, [r0]
+	and     r2, r1, r5
+	and     r3, r1, #0x7
+	mov     r3, r3, LSL #3
+	and     r4, r1, #0x3000
+	mov     r4, r4, LSL #2
+	mov     r1, #0x0
+	orr     r1, r2, r3
+	orr     r1, r1, r4
+	str     r1, [r0]
+
+	@ LPDDR2, not set a14
+	ldr     r0, =DENALI_CTL_00
+	ldr     r1, [r0]
+	and     r1, r1, #0xff00
+	cmp     r1, #0x500
+	beq     No_Mem_Patch
+
+	@ set a14
+	ldr     r0, =MEMC_PHY_00
+	ldr     r1, [r0]
+	orr     r1, r1, #0x1
+	str     r1, [r0]
+
+No_Mem_Patch:
+#endif
 	ldr	r7, =CPU_IO_BRIDGE
 	ldr r6, =PWRC_BASE_PHYS
 	WAITCPUIOBRGBESYNCING

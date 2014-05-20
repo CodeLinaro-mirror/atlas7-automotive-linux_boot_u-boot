@@ -20,6 +20,21 @@
 #ifndef __SIRF_CPU_H
 #define __SIRF_CPU_H
 
+#define MEMC_PHY_00_OFFSET              0x400
+#define MEMC_PHY_00                     0x90000400
+#define MEMC_PHY_DX0DQSTR_OFFSET        0x11d4
+#define MEMC_PHY_DX0DQSTR               0x900011d4
+#define MEMC_PHY_DX1DQSTR_OFFSET        0x1214
+#define MEMC_PHY_DX1DQSTR               0x90001214
+#define MEMC_PHY_DX2DQSTR_OFFSET        0x1254
+#define MEMC_PHY_DX2DQSTR               0x90001254
+#define MEMC_PHY_DX3DQSTR_OFFSET        0x1294
+#define MEMC_PHY_DX3DQSTR               0x90001294
+#define MEMC_PHY_PGCR_OFFSET            0x1008
+#define MEMC_PHY_PGCR                   0x90001008
+#define DENALI_CTL_00_OFFSET            0x0000
+#define DENALI_CTL_00                   0x90000000
+
 #ifdef CONFIG_ARCH_MARCO
 #define CPU_IO_BRIDGE			0xC1000000
 #else
