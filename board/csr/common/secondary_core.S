@@ -1,0 +1,47 @@
+#include <config.h>
+#include <linux/linkage.h>
+#include <asm/armv7.h>
+#include <asm/arch/uart.h>
+
+#ifdef CSRVISOR_DUAL_OS
+ENTRY(sirf_smp_pen)
+	/* clear wake up MAGIC */
+	mov	r0, #0x0
+	ldr	r1, =SMP_WAKEMAGIC_ADDR
+	str	r0, [r1]
+
+	/* print AB */
+	ldr	r1,=UART1_TXFIFO_DATA
+	mov	r0,#0x41
+	str	r0,[r1]
+	mov	r0,#0x42
+	str	r0,[r1]
+
+	/* set SGI to non-security */
+#define GIC_DIST_IGROUP         (GIC_DIST_BASE + 0x080)
+	ldr  r0, =0xffffffff
+	ldr  r1, =GIC_DIST_IGROUP
+	str  r0, [r1]
+
+	/* switch to non-secure mode */
+#define SCR_BIT_0_NS                  0b0000001
+#define SCR_BIT_5_AW_MODIFY_ENABLE    0b0100000
+#define SCR_NS  SCR_BIT_0_NS | SCR_BIT_5_AW_MODIFY_ENABLE
+	mov	r0, #SCR_NS
+	mcr     p15, 0, r0, c1, c1, 0
+	dsb
+
+	/* sleep again and wait for frontend OS to wakeup */
+	adr     r0, sirf_smp_pen
+	b       smp_waitloop
+ENDPROC(sirf_smp_pen)
+
+ENTRY(smp_waitloop)
+	wfe
+	ldr     r1, =SMP_PEN_ADDR
+	ldr     r1, [r1]
+	cmp     r0, r1
+	beq     smp_waitloop
+	mov     pc, r1
+ENDPROC(smp_waitloop)
+#endif

@@ -38,6 +38,8 @@
 #include <sdhci.h>
 #include <libfdt.h>
 
+#include "secondary_core.h"
+
 DECLARE_GLOBAL_DATA_PTR;
 #define PRIMA2_BOOTMODE_NAND_MASK	0x3f
 #define PRIMA2_BOOTMODE_MASK		0x0f
@@ -243,11 +245,27 @@ static void sirfsoc_check_boot_status(void)
 }
 #endif
 
+#ifdef CSRVISOR_DUAL_OS
+static void wakeup_secondary_core(void)
+{
+	printf("Wakeup CPU1 and set to non-secure mode\n");
+	writel((unsigned long)sirf_smp_pen, SMP_PEN_ADDR);
+	writel(SMP_WAKEMAGIC_VALUE, SMP_WAKEMAGIC_ADDR);
+	asm volatile("dsb " : : : "memory");
+	asm volatile("sev" : : : "memory");
+}
+#endif
+
 extern void spi_init(void);
 extern void sirf_dm9000_hw_init(void);
 int board_init(void)
 {
 	unsigned int boot_media, nand_boot;
+
+#ifdef CSRVISOR_DUAL_OS
+	wakeup_secondary_core();
+#endif
+
 #if defined(CONFIG_ARCH_ATLAS7)
 	/* FIXME */
 	printf("%s returned without doing anything\n", __func__);

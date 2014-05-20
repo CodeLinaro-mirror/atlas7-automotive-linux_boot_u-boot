@@ -42,8 +42,25 @@
 #define CONFIG_CSRVISOR_MEM_SIZE	0x400000
 #endif
 
-/* hypervisor */
-#define CONFIG_SIRF_HYERVISOR
+/* enable this if we want to support Dual OS */
+#define CSRVISOR_DUAL_OS	1
+
+/* for FPGA, some components have different address with PXP */
+#define ATLAG7_FPGA		1
+
+#ifdef CSRVISOR_DUAL_OS
+#ifdef ATLAG7_FPGA
+#define SMP_PEN_ADDR		0x4008004
+#define SMP_WAKEMAGIC_ADDR	0x4008000
+#define SMP_WAKEMAGIC_VALUE	0x3CAF5D62
+#define GIC_DIST_BASE		0xc0011000
+#else
+#define SMP_PEN_ADDR		0x186202bc
+#define SMP_PEN_ADDR		0x186202b8
+#define GIC_DIST_BASE		0x10301000
+#endif
+#endif
+
 /* Serial */
 #define CONFIG_SYS_BAUDRATE_TABLE	{9600, 19200, 38400, 57600, 115200}
 #define CONFIG_BAUDRATE			650000
@@ -210,7 +227,12 @@
 #define CONFIG_BOOTDELAY			3
 #define CONFIG_BOOT_TIMEOUT			30
 
+#ifndef CSRVISOR_DUAL_OS
 #define CONFIG_BOOTCOMMAND			"run devboot"
+#else
+#define CONFIG_BOOTCOMMAND			"go cfc00000"
+#define CONFIG_BOOTCOMMAND2			"go 40008000"
+#endif
 
 
 /* kernel image */

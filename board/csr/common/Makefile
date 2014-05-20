@@ -24,3 +24,4 @@ ifndef CONFIG_SPL_BUILD
 obj-y += board.o
 endif
 obj-y += lowlevel_init.o
+obj-y += secondary_core.o
