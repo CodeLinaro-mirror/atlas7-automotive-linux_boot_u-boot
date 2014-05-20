@@ -204,6 +204,7 @@
 		"scert_size=${scert_size} " \
 		"kernel_index=${kernel_index} " \
 		"recovery_index=${recovery_index} " \
+		"vmalloc=496M " \
 		"os_type=${os_type}\0" \
 	"loadbootcfg=" \
 		"ext4load ${bootinf} ${bootdev}:${bootpart} " \
