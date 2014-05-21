@@ -104,6 +104,7 @@
 #define CONFIG_SDHCI				1
 #define CONFIG_SIRF_SDHCI			1
 #define CONFIG_SIRF_MMC_MAX_CLK			20000000
+#define CONFIG_MMC_SDMA				1
 
 /* NAND */
 /*#define CONFIG_SIRF_NANDDISK */
