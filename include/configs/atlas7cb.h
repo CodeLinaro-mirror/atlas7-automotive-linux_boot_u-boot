@@ -5,8 +5,8 @@
  * SPDX-License-Identifier:     GPL-2.0+
  */
 
-#ifndef __ATLAS6CB_CONFIG_H
-#define __ATLAS6CB_CONFIG_H
+#ifndef __ATLAS7CB_CONFIG_H
+#define __ATLAS7CB_CONFIG_H
 
 /* Copyright Infomation */
 #define COPYRIGHT_COMPANY	\
@@ -270,4 +270,4 @@
 #define CONFIG_SF_DEFAULT_BUS			1
 #define CONFIG_SF_DEFAULT_MODE			SPI_MODE_0
 #endif
-#endif	/* __ATLAS6CB_CONFIG_H */
+#endif	/* __ATLAS7CB_CONFIG_H */
