@@ -119,6 +119,7 @@ No_Mem_Patch:
 	WAITCPUIOBRGBESYNCING
 	ldr	r9,[r7, #CPUIOBRG_DATA]
 	orr	r5,r9, #0x380
+	bic	r5,r5, #(0x1 << 12) @ clear FORCE_SHUTDOWN_EN
 	str	r5,[r7, #CPUIOBRG_DATA]
 	mov	r4,#0xf1
 	str	r4,[r7, #CPUIOBRG_WRBE]
