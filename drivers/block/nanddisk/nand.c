@@ -58,7 +58,7 @@ block_dev_desc_t nanddisk_dev_desc;
 
 #define BOOT_ZONE  0
 #define FTL_ZONE   1
-#define TOTAL_ZONE 2
+#define TOTAL_ZONE 8
 
 #define UBOOT_UPDATE_BUF  0x01000000
 #define MAX_UBOOT_SECOTR  8000
@@ -87,6 +87,7 @@ static unsigned boot_zone_size;
 static struct NAND_CHIP_INFO nand_chip_info;
 static unsigned zone_handle[TOTAL_ZONE];
 static struct NAND_ZONE nand_zone[TOTAL_ZONE];
+static unsigned version;
 
 static unsigned boot_zone_log_sector_start, boot_zone_log_sector_num;
 static unsigned uboot_commit_flag_sector;
@@ -454,7 +455,6 @@ static int nand_format(void)
 
 int nanddisk_init(void)
 {
-	unsigned  version;
 	unsigned  enable;
 	unsigned flag;
 	unsigned zone;
@@ -633,7 +633,7 @@ int nanddisk_init(void)
 	}
 
 	/* if this chip is invalid for uboot, format it */
-	if (i != TOTAL_ZONE || !valid_zones) {
+	if (!i || !valid_zones) {
 		NANDDISK_PRINTF("formating nand ...\n");
 		if (nand_format()) {
 			printf("format nand failed\n");
@@ -686,7 +686,7 @@ int nanddisk_init(void)
 			}
 		} else {
 			printf("open zone %d failed.\n", i);
-			return -EIO;
+			break;
 		}
 	}
 
@@ -736,6 +736,71 @@ int nanddisk_init(void)
 
 	return 0;
 }
+
+void nanddisk_print_info(void)
+{
+	struct BLK_DEV_INFO *bdev_info = NULL;
+	struct ZONE_MAP *zone_map = NULL;
+	u64 size;
+	int i;
+
+	printf("\n== nanddisk info  ==\n");
+	printf("<binary info>\t0x%x\n", version);
+
+	printf("\n== flash info ==\n");
+	bdev_info = &nand_chip_info.phy_bdev_info;
+	printf("<physical info, refer to spec>\n");
+	printf("\t<page size>\t%d\n", bdev_info->byte_per_sector);
+	printf("\t<page in blk>\t%d\n", bdev_info->sector_per_block);
+	printf("\t<blk num>\t%d\n", bdev_info->block_num);
+	size = (u64)bdev_info->byte_per_sector *
+		bdev_info->sector_per_block;
+	printf("\t<blk size>\t");
+	print_size(size, "\n");
+	size = size * bdev_info->block_num;
+	printf("\t<flash size>\t");
+	print_size(size, "\n");
+
+	printf("\n== zone info ==\n");
+	for (i = 0; i < TOTAL_ZONE; i++) {
+		bdev_info = &nand_zone[i].bdev_info;
+
+		if (!nand_zone[i].type)
+			break;
+
+		printf("<zone type %d>\n", nand_zone[i].type);
+		printf("\t<physical info>\n");
+		printf("\t\t<page size>\t%d\n", bdev_info->byte_per_sector);
+		printf("\t\t<page in blk>\t%d\n", bdev_info->sector_per_block);
+		printf("\t\t<blk num>\t%d\n", bdev_info->block_num);
+		size = (u64)bdev_info->byte_per_sector *
+			bdev_info->sector_per_block;
+		printf("\t\t<blk size>\t");
+		print_size(size, "\n");
+		size = size * bdev_info->block_num;
+		printf("\t\t<zone size>\t");
+		print_size(size, "\n");
+
+		bdev_info = &nand_zone[i].io_bdev_info;
+		printf("\t<logical info>\n");
+		printf("\t\t<page size>\t%d\n", bdev_info->byte_per_sector);
+		printf("\t\t<page in blk>\t%d\n", bdev_info->sector_per_block);
+		printf("\t\t<blk num>\t%d\n", nand_zone[i].log_block_num);
+		size = (u64)bdev_info->byte_per_sector *
+			bdev_info->sector_per_block;
+		printf("\t\t<blk size>\t");
+		print_size(size, "\n");
+		size = size * nand_zone[i].log_block_num;
+		printf("\t\t<zone size>\t");
+		print_size(size, "\n");
+
+		zone_map = &nand_zone[i].zone_map;
+		printf("\t<mapping info>\n");
+		printf("\t\t<start page>\t%d\n", zone_map->start);
+		printf("\t\t<page num>\t%d\n", zone_map->sector_num);
+	}
+}
+
 
 #ifdef CONFIG_PARTITIONS
 block_dev_desc_t *nanddisk_get_dev(int dev)

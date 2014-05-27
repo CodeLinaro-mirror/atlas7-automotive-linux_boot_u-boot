@@ -65,10 +65,7 @@ int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 	}
 
 	if (strncmp(cmd, "info", 4) == 0) {
-		printf("NANDDISK info:\n");
-		printf("blocks count = %ld\n", nanddisk_dev->lba);
-		printf("block size = %ld\n", nanddisk_dev->blksz);
-		printf("firmware version = %s\n", nanddisk_dev->revision);
+		nanddisk_print_info();
 		return 0;
 	}
 

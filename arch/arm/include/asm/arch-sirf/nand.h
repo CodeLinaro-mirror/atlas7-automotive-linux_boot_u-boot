@@ -197,6 +197,7 @@ extern unsigned nanddisk_bin_start, nanddisk_bin_end;
 int nanddisk_init(void);
 int nanddisk_erase(void);
 int nanddisk_reset(void);
+void nanddisk_print_info(void);
 unsigned long nanddisk_read(int dev, unsigned long start, lbaint_t blkcnt,
 		void *buffer);
 unsigned long nanddisk_write(int dev, unsigned long start, lbaint_t blkcnt,
