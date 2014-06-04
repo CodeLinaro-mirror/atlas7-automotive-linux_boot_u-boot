@@ -200,6 +200,7 @@
 		"real_root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
 		"root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
 		"resume=/dev/${bootinf}blk${bootdev}p${resumepart} "\
+		"block.events_dfl_poll_msecs=2000 " \
 		"scert_start=${scert_start} " \
 		"scert_size=${scert_size} " \
 		"kernel_index=${kernel_index} " \
