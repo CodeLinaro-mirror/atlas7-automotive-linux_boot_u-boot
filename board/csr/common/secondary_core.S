@@ -17,6 +17,11 @@ ENTRY(sirf_smp_pen)
 	mov	r0,#0x42
 	str	r0,[r1]
 
+	/* Set NSACR: all copros to non-sec */
+	movw    r1, #0x3fff
+	movt    r1, #0x0006
+	mcr     p15, 0, r1, c1, c1, 2
+
 	/* set SGI to non-security */
 #define GIC_DIST_IGROUP         (GIC_DIST_BASE + 0x080)
 	ldr  r0, =0xffffffff
