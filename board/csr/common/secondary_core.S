@@ -59,6 +59,10 @@ ENTRY(sirf_smp_pen)
 	isb
 	smc #0
 
+	/* set non-secure VBAR */
+	ldr     r1, =_start
+	mcr     p15, 0, r1, c12, c0, 0
+
 	/* sleep again and wait for frontend OS to wakeup */
 	adr     r0, sirf_smp_pen
 	b       smp_waitloop
