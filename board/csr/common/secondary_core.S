@@ -3,7 +3,30 @@
 #include <asm/armv7.h>
 #include <asm/arch/uart.h>
 
+.arch_extension sec
+
 #ifdef CSRVISOR_DUAL_OS
+
+/* the vector table for secure state */
+_sirf_monitor_vectors:
+	.word 0	/* reset */
+	.word 0 /* undef */
+	adr pc, _sirf_secure_monitor
+	.word 0
+	.word 0
+	.word 0
+	.word 0
+	.word 0
+
+	.align	5
+_sirf_secure_monitor:
+#define SCR_BIT_0_NS                  0b0000001
+#define SCR_BIT_5_AW_MODIFY_ENABLE    0b0100000
+#define SCR_NS  SCR_BIT_0_NS | SCR_BIT_5_AW_MODIFY_ENABLE
+	mov	r0, #SCR_NS
+	mcr     p15, 0, r0, c1, c1, 0
+	movs	pc, lr
+
 ENTRY(sirf_smp_pen)
 	/* clear wake up MAGIC */
 	mov	r0, #0x0
@@ -28,13 +51,13 @@ ENTRY(sirf_smp_pen)
 	ldr  r1, =GIC_DIST_IGROUP
 	str  r0, [r1]
 
+	/* set MVBAR */
+	adr     r1, _sirf_monitor_vectors
+	mcr     p15, 0, r1, c12, c0, 1
+
 	/* switch to non-secure mode */
-#define SCR_BIT_0_NS                  0b0000001
-#define SCR_BIT_5_AW_MODIFY_ENABLE    0b0100000
-#define SCR_NS  SCR_BIT_0_NS | SCR_BIT_5_AW_MODIFY_ENABLE
-	mov	r0, #SCR_NS
-	mcr     p15, 0, r0, c1, c1, 0
-	dsb
+	isb
+	smc #0
 
 	/* sleep again and wait for frontend OS to wakeup */
 	adr     r0, sirf_smp_pen
