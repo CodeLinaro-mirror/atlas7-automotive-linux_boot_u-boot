@@ -28,6 +28,16 @@ _sirf_secure_monitor:
 	movs	pc, lr
 
 ENTRY(sirf_smp_pen)
+	/* disable FIQ and IRQ, set CPU1 to SVC32, set VBAR */
+	mrs     r0, cpsr
+	and     r1, r0, #0x1f
+	bic     r0, r0, #0x1f
+	orr     r0, r0, #0x13           @ set SVC mode
+	orr     r0, r0, #0xc0           @ disable FIQ and IRQ
+	msr     cpsr,r0
+	ldr     r1, =_start
+	mcr     p15, 0, r1, c12, c0, 0  @ set VBAR
+
 	/* clear wake up MAGIC */
 	mov	r0, #0x0
 	ldr	r1, =SMP_WAKEMAGIC_ADDR
