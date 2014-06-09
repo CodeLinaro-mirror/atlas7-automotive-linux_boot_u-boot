@@ -61,6 +61,17 @@ ENTRY(sirf_smp_pen)
 	ldr  r1, =GIC_DIST_IGROUP
 	str  r0, [r1]
 
+	/* init GIC CPU interfaces */
+#define GIC_CPU_CTRL           (GIC_CPU_BASE + 0x00)
+#define GIC_CPU_PRIMASK        (GIC_CPU_BASE + 0x04)
+	ldr  r0, =0xf0
+	ldr  r1, =GIC_CPU_PRIMASK
+	str  r0, [r1]
+
+	ldr  r0, =0x1fb
+	ldr  r1, =GIC_CPU_CTRL
+	str  r0, [r1]
+
 	/* set MVBAR */
 	adr     r1, _sirf_monitor_vectors
 	mcr     p15, 0, r1, c12, c0, 1
