@@ -30,6 +30,7 @@
 #include <asm/arch/gpio.h>
 #include <asm/arch/clk.h>
 #include <asm/arch/cpu.h>
+#include <asm/arch/i2c.h>
 
 #ifdef CONFIG_ARCH_ATLAS7
 #include <asm/arch/ioctop.h>
@@ -653,11 +654,27 @@ void ft_board_sd_setup(void *blob)
 	}
 }
 
+void check_pmic_id(void)
+{
+	u8 val;
+
+#define DA9063_CHIPID 0x61
+	if (!i2c_dev_reg_bit_set(1, 0xb0, 0x0, 0x2))
+		return;
+	if (!i2c_dev_reg_read(1, 0xb0, 0x81, &val))
+		return;
+
+	if (val == DA9063_CHIPID)
+		printf("pmic chipid 0x%x\n", val);
+	return;
+}
+
 void ft_board_setup(void *blob, bd_t *bd)
 {
 	ft_board_sd_setup(blob);
 	if (!ft_board_fixup_lcd(blob))
 		printf("To fix the lcd fdt wrong\n");
+	check_pmic_id();
 }
 
 #if defined (CONFIG_HAVE_OWN_RESET)

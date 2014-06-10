@@ -65,4 +65,7 @@
 #define	I2C_6_IOCLK_FILTER			(0x2 << 8)
 #define	I2C_10_IOCLK_FILTER			(0x3 << 8)
 
+bool i2c_dev_reg_read(int port_index, u32 dev_addr,
+	u32 reg_addr, u8 *bit_map);
+
 #endif

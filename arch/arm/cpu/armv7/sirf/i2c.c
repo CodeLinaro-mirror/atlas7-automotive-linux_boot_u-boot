@@ -191,6 +191,19 @@ bool dev_reg_bit_modify(int port_index, u32 dev_addr, u32 reg_addr,
 	return true;
 }
 
+bool i2c_dev_reg_read(int port_index, u32 dev_addr, u32 reg_addr,
+	u8 *value)
+{
+	if (!is_i2c_init[port_index])
+		if (!i2c_init(port_index, 20*1000))
+			return failed_call("i2c_init");
+
+	if (!i2c_read(port_index, dev_addr, reg_addr, value))
+		return failed_call("i2c_read");
+	else
+		return 1;
+}
+
 bool i2c_dev_reg_bit_set(int port_index, u32 dev_addr, u32 reg_addr,
 	u8 bit_map)
 {
