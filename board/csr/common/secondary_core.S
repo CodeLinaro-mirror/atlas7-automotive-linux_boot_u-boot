@@ -85,12 +85,20 @@ ENTRY(sirf_smp_pen)
 	mcr     p15, 0, r1, c12, c0, 0
 
 	/* sleep again and wait for frontend OS to wakeup */
-	adr     r0, sirf_smp_pen
 	b       smp_waitloop
 ENDPROC(sirf_smp_pen)
 
 ENTRY(smp_waitloop)
 	wfe
+	/* check magic*/
+	ldr     r0, =SMP_WAKEMAGIC_ADDR
+	ldr     r0, [r0]
+
+	ldr     r1, =SMP_WAKEMAGIC_VALUE
+	cmp     r0, r1
+	bne     smp_waitloop
+
+	adr     r0, sirf_smp_pen
 	ldr     r1, =SMP_PEN_ADDR
 	ldr     r1, [r1]
 	cmp     r0, r1
