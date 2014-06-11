@@ -46,8 +46,8 @@
 #define CSRVISOR_DUAL_OS	1
 
 /* for FPGA, some components have different address with PXP */
-#define ATLAG7_FPGA		1
 
+/*#define ATLAG7_FPGA		1*/
 #ifdef CSRVISOR_DUAL_OS
 #ifdef ATLAG7_FPGA
 #define SMP_PEN_ADDR		0x4008004
@@ -226,7 +226,11 @@
 
 #define CONFIG_KERNEL_INDEX			"kernel_index"
 #define CONFIG_RECOVERY_INDEX			"recovery_index"
+#ifdef CSRVISOR_DUAL_OS
+#define CONFIG_BOOTDELAY			0
+#else
 #define CONFIG_BOOTDELAY			3
+#endif
 #define CONFIG_BOOT_TIMEOUT			30
 
 #ifndef CSRVISOR_DUAL_OS
