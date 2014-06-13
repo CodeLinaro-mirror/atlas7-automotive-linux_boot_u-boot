@@ -35,6 +35,9 @@ static void sirfsoc_fw_mem_remap(u32 vaddr_base, u32 paddr_base,
 }
 void dram_bank_mmu_setup(int bank)
 {
+	sirfsoc_fw_mem_remap
+	(PHYS_DRAM_BASE, PHYS_DRAM_BASE, PHYS_DRAM_SIZE, DCACHE_WRITEBACK);
+
 #ifdef CONFIG_SIRF_NANDDISK
 	sirfsoc_fw_mem_remap(CONFIG_NANDDISK_ENTRY_VADDR,
 			CONFIG_NANDDISK_ENTRY_PADDR,
