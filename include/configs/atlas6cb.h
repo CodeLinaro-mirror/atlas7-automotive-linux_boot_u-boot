@@ -119,6 +119,7 @@
 /* Partition */
 #define CONFIG_PARTITIONS			1
 #define CONFIG_DOS_PARTITION			1
+#define CONFIG_EFI_PARTITION			1
 
 /* USB Host */
 #define CONFIG_EHCI_HCD_INIT_AFTER_RESET	1
