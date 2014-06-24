@@ -86,12 +86,16 @@ static BOOT_DEVICE get_boot_dev(void)
 block_dev_desc_t *block_dev_init(void)
 {
 	static int inited = 0;
+	bool mmc_dev;
 	BOOT_DEVICE boot_dev;
 
 	if (!inited) {
 		boot_dev = get_boot_dev();
 
-		if ((BOOT_DEV_SD0_NORMAL == boot_dev)) {
+		mmc_dev = (BOOT_DEV_SD0_NORMAL == boot_dev) ||
+			(BOOT_DEV_SD0_BOOTPART == boot_dev);
+
+		if (mmc_dev) {
 #ifdef CONFIG_MMC
 			block_dev = get_dev("mmc", 0);
 #else
