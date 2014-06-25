@@ -161,9 +161,8 @@ No_Mem_Patch:
 	WAITCPUIOBRGBESYNCING
 	ldr	r2,[r7,#CPUIOBRG_DATA]
 
-#ifdef CONFIG_ARCH_MARCO
 	/*
-	 * for marco, bootrom turns MMU on and map 16MB memory
+	 * Bootrom turns MMU on and map 16MB memory
 	 * here we disable MMU before resuming back into kernel
 	 * otherwise, there are only 16MB memory accessable for
 	 * kernel, kernel will get data abort while taking back
@@ -173,7 +172,7 @@ No_Mem_Patch:
 	bic     r1, r1, #0x1
 	mcr     p15, 0, r1, c1, c0, 0           @ disable MMU
 	isb
-#endif
+
 	/* jump to kernel */
 	bx	r2
 
