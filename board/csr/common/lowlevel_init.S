@@ -35,7 +35,8 @@ lowlevel_init:
 #ifdef CONFIG_ARCH_ATLAS7
 	mov	pc, lr
 #endif
-#if (CONFIG_SYS_SDRAM_SIZE_M & 1024)
+
+#ifdef DO_CS_PATCH
 	@ Memory 1 CS patch
 	ldr     r0, =MEMC_PHY_PGCR
 	ldr     r1, [r0]
