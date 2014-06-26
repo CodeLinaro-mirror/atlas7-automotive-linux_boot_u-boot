@@ -669,42 +669,12 @@ void check_pmic_id(void)
 	return;
 }
 
-static bool ft_board_setup_rc_dqs_mem(void *blob)
-{
-	int err, node;
-
-	if (fdt_check_header(blob)) {
-		printf("check the fdt header error\n");
-		return false;
-	}
-
-	node = fdt_path_offset(blob,
-		"/axi/mem-fw");
-	if (node < 0) {
-		printf("get path error\n");
-		return false;
-	}
-
-	/* setting romcode and dqs address to end of the whole memory */
-	err = fdt_setprop_cell(blob, node, "rc-dqs-addr",
-			CONFIG_SYS_SDRAM_SIZE_M * 1024 * 1024 - 0x8000);
-	if (err < 0) {
-		printf("romcode & dqs memory setup error, err %d\n", err);
-		return false;
-	}
-
-	return true;
-}
-
 void ft_board_setup(void *blob, bd_t *bd)
 {
 	ft_board_sd_setup(blob);
 	if (!ft_board_fixup_lcd(blob))
 		printf("To fix the lcd fdt wrong\n");
 	check_pmic_id();
-
-	if (!ft_board_setup_rc_dqs_mem(blob))
-		printf("Setup romcode & dqs memory fdt wrong\n");
 }
 
 #if defined (CONFIG_HAVE_OWN_RESET)
