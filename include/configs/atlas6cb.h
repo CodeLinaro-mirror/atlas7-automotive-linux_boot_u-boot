@@ -236,7 +236,7 @@
 		"run devargs;" \
 		"set bootinf usb; " \
 		"set bootpart 1; " \
-		"set imgfile /uImage; " \
+		"set imgfile /zImage; " \
 		"set fdtfile /dtb; " \
 		"run loadfdt;" \
 		"run loadimage;" \
