@@ -102,8 +102,63 @@ void sirfsoc_serial_setbrg(void)
 {
 }
 
+
+#ifdef CONFIG_ARCH_ATLAS7
+void uart0_ini(int baudrate, int stop_bit_num,
+		int data_bit_num, int parity_bit, int sample_div, int io_clk)
+{
+	u32 uart_baud_rate;
+	u32 val;
+
+	uart_baud_rate = (io_clk * 2 + baudrate * sample_div)
+			/ (baudrate * sample_div * 2) - 1;
+
+	val = uart_baud_rate | ((sample_div - 1) << 16);
+	writel(val, UART0_DIVISOR);
+
+	val = data_bit_num | (stop_bit_num << 2) | (parity_bit << 3);
+	writel(val, UART0_LINE_CTRL);
+	writel(UART0_TX_IO_MODE, UART0_TX_DMA_IO_CTRL);
+	writel(UART0_RX_IO_MODE, UART0_RX_DMA_IO_CTRL);
+	writel(0, UART0_TX_DMA_IO_LEN);
+	writel(0, UART0_RX_DMA_IO_LEN);
+	writel(0x08, UART0_TXFIFO_CTRL);
+	writel(0x18, UART0_RXFIFO_CTRL);
+
+	writel(0x06 | (0x04 << 10) | (0x02 << 20), UART0_TXFIFO_LEVEL_CHK);
+	writel(0x02 | (0x04 << 10) | (0x06 << 20), UART0_RXFIFO_LEVEL_CHK);
+	val = readl(UART0_TXRX_ENA_REG);
+	val |= UART0_RX_EN | UART0_TX_EN;
+	writel(val, UART0_TXRX_ENA_REG);
+	writel(UART0_TXFIFO_RESET, UART0_TXFIFO_OP);
+	writel(UART0_RXFIFO_RESET, UART0_RXFIFO_OP);
+	writel(UART0_TXFIFO_START, UART0_TXFIFO_OP);
+	writel(UART0_RXFIFO_START, UART0_RXFIFO_OP);
+
+	/*clear all pending uart interrupts*/
+	writel(UART_INT_MASK_ALL, UART0_INT_STATUS);
+	/*set set funcsel rxd_0 txd_0 of uart0*
+	val = readl(SW_TOP_FUNC_SEL_19_REG_SET);
+	val |= UART0_RXD_0 | UART0_TXD_0;*/
+	writel(0x00110011, SW_TOP_FUNC_SEL_19_REG_CLR);
+	writel(0x00110011, SW_TOP_FUNC_SEL_19_REG_SET);
+	return;
+}
+#endif
 int sirfsoc_serial_init(void)
 {
+#ifdef CONFIG_ARCH_ATLAS7
+
+	  int baud_rate = 115200;
+	  int sample_div = 1;
+	  int clock_speed = 20000000; /*FPGA 20MHz clock*/
+	  uart0_ini(baud_rate,
+			   UART_1_STOP_BIT,
+			   UART_8_DATA_BIT,
+			   UART_NO_PARITY,
+			   sample_div,
+			   clock_speed);
+#endif
 	return 0;
 }
 
