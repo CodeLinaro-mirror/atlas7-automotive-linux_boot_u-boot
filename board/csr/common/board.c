@@ -418,7 +418,7 @@ void sirfsoc_ioc_set_sd(void)
 
 int board_mmc_init(bd_t *bis)
 {
-	unsigned int boot_media, index = CONFIG_SIRF_MMC0_IDX;
+	unsigned int boot_media, sdx_boot, index = CONFIG_SIRF_MMC0_IDX;
 	int quirks;
 #ifdef CONFIG_ARCH_MARCO
 	writel(0x00000fff, PADCTRL_PAD_CD_0_SET);
@@ -440,18 +440,35 @@ int board_mmc_init(bd_t *bis)
 	return 0;
 #endif
 
+#if defined(CONFIG_ARCH_PRIMAII)
+	boot_media = readl(NAND_BASE + NAND_BOOTMODE) & PRIMA2_BOOTMODE_NAND_MASK;
+	sdx_boot = boot_media >> PRIMA2_BOOTMODE_SD1_SHIFT;
+#endif
+#if defined(CONFIG_ARCH_ATLASVI)
+	sdx_boot = readl(NAND_BASE + NAND_BOOTMODE) & ATLAS6_BOOTMODE_NAND_MASK;
+#endif
+
 	/*
 	 * nand and sd0 share the same slot, so only enable sd0 pinumx
 	 * when no nand is embedded.
 	 */
-	if (!get_dev("nand", 0) || !get_dev("nand", 0)->blksz) {
+	if (!get_dev("nand", 0) || !get_dev("nand", 0)->blksz ||
+		/*
+		 * take one condition that nand is in dimm and boot from sdx(1/2)
+		 */
+		(get_dev("nand", 0) && get_dev("nand", 0)->blksz &&
+#if defined(CONFIG_ARCH_PRIMAII)
+		sdx_boot == PRIMA2_BOOTMODE_SD1)) {
+#endif
+#if defined(CONFIG_ARCH_ATLASVI)
+		sdx_boot == ATLAS6_BOOTMODE_SD2)) {
+#endif
 		quirks = SDHCI_QUIRK_REG32_RW |
 			SDHCI_QUIRK_BROKEN_VOLTAGE |
 			SDHCI_QUIRK_WAIT_SEND_CMD |
 			SDHCI_QUIRK_AUTO_STOP_CMD12;
 #if defined(CONFIG_ARCH_PRIMAII)
-		boot_media = readl(NAND_BASE + NAND_BOOTMODE) & PRIMA2_BOOTMODE_NAND_MASK;
-		if (PRIMA2_BOOTMODE_SD1 == (boot_media >> PRIMA2_BOOTMODE_SD1_SHIFT)) {
+		if (PRIMA2_BOOTMODE_SD1 == sdx_boot) {
 			/* enable sd1 */
 			clrbits_le32(GPIO_PAD_EN(0), (1 << 27) | (1 << 28) | (1 << 29));
 			index = CONFIG_SIRF_MMC1_IDX;
@@ -464,15 +481,14 @@ int board_mmc_init(bd_t *bis)
 		}
 #endif
 #if defined(CONFIG_ARCH_ATLASVI)
-		boot_media = readl(NAND_BASE + NAND_BOOTMODE) & ATLAS6_BOOTMODE_NAND_MASK;
-		if ((boot_media == ATLAS6_BOOTMODE_SD0)
-			|| (boot_media == ATLAS6_BOOTMODE_SD0BOOT)) {
+		if ((sdx_boot == ATLAS6_BOOTMODE_SD0)
+			|| (sdx_boot == ATLAS6_BOOTMODE_SD0BOOT)) {
 			/* enable sd0 */
 			clrsetbits_le32(RSC_PIN_MUX, 1 << 5, 1 << 19);
 			clrbits_le32(GPIO_PAD_EN(3), 1 << 1);
 			setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
 			quirks |= SDHCI_QUIRK_USE_WIDE8;
-		} else if (boot_media == ATLAS6_BOOTMODE_SD2) {
+		} else if (sdx_boot == ATLAS6_BOOTMODE_SD2) {
 			/* enable sd2 */
 			clrbits_le32(RSC_PIN_MUX, 1 << 11);
 			clrbits_le32(GPIO_PAD_EN(0), (1 << 27) | (1 << 28) | (1 << 29));
