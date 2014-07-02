@@ -61,7 +61,7 @@ block_dev_desc_t nanddisk_dev_desc;
 #define TOTAL_ZONE 8
 
 #define UBOOT_UPDATE_BUF  0x01000000
-#define MAX_UBOOT_SECOTR  8000
+#define UBOOT_MAX_LENGTH  0x80000
 #define ZONE_MAGIC_BASE   0xabcd6700
 
 /*
@@ -95,90 +95,10 @@ static unsigned sector_size_shift;
 static PFN_NANDDISK_IOCTRL nanddisk_ioctrl
 	= (PFN_NANDDISK_IOCTRL)CONFIG_NANDDISK_ENTRY_VADDR;
 
-static int adjust_img_for_rand(uchar *pbImageAddr)
-{
-	unsigned int dwParamLen;
-	unsigned int dwParamOffset;
-	unsigned int dwParamEnd;
-
-	if (pbImageAddr == NULL) {
-		printf("%s: Parameter error: img address is null\n", __func__);
-		return -EINVAL;
-	}
-
-	/*
-	 * To avoid the address is not DWORD aligned, we use byte to operate
-	 * Check if it is valid image magic
-	*/
-	if ((pbImageAddr[20] != 0x53)
-		|| (pbImageAddr[21] != 0x43)
-		|| (pbImageAddr[22] != 0x53)
-		|| (pbImageAddr[23] != 0x52)) {
-		printf("%s: Can't find valid image magic, "
-			"expect 0x53,0x43,0x53,0x52,"
-			"actually 0x%x,0x%x,0x%x,0x%x\n",
-			__func__,
-			pbImageAddr[20], pbImageAddr[21],
-			pbImageAddr[22], pbImageAddr[23]);
-		return -ENODEV;
-	} else {
-		/*Check parameter end sign*/
-		dwParamOffset = (pbImageAddr[0x0d] << 8) + pbImageAddr[0x0c];
-		dwParamLen = (pbImageAddr[dwParamOffset+3] << 24)
-			+ (pbImageAddr[dwParamOffset+2] << 16)
-			+ (pbImageAddr[dwParamOffset+1] << 8)
-			+ (pbImageAddr[dwParamOffset]);
-		dwParamEnd = (pbImageAddr[dwParamOffset+dwParamLen+3] << 24)
-			+ (pbImageAddr[dwParamOffset+dwParamLen+2] << 16)
-			+ (pbImageAddr[dwParamOffset+dwParamLen+1] << 8)
-			+ (pbImageAddr[dwParamOffset+dwParamLen]);
-
-		if (0xFF44CCFF != dwParamEnd) {
-			/* Check parameter end sign */
-			printf("%s:Check parameter end sign fail,"
-				"expect 0xFF44CCFF, actually 0x%x, "
-				"ParamOffset = 0x%x,"
-				"ParamLen = 0x%x\r\n",
-				__func__,
-				dwParamEnd, dwParamOffset, dwParamLen);
-			return -ENODEV;
-		} else {
-			if ((dwParamOffset+dwParamLen+7) >=
-				BOOT_IMAGE_SECURE_HEADER_SIZE) {
-				/* Check if we exceed the header */
-				printf("%s:We have no space to store"
-					"RAND flag, ParamOffset = 0x%x, "
-					"ParamLen = 0x%x\r\n", __func__,
-					dwParamOffset, dwParamLen);
-				return -ENOMEM;
-			} else {
-				/*
-				 * Write RAND flag just after
-				 * parameter end flag, 'R', 'A', 'N','D'
-				 */
-				pbImageAddr[BOOT_IMAGE_SECURE_HEADER_SIZE - 4]
-								= 0x52;
-				pbImageAddr[BOOT_IMAGE_SECURE_HEADER_SIZE - 3]
-								= 0x41;
-				pbImageAddr[BOOT_IMAGE_SECURE_HEADER_SIZE - 2]
-								= 0x4E;
-				pbImageAddr[BOOT_IMAGE_SECURE_HEADER_SIZE - 1]
-								= 0x44;
-				return 0;
-			}
-		}
-	}
-}
-
 static int nanddisk_io(unsigned sector, unsigned nsect, const void *buffer,
 		int write)
 {
 	struct NAND_IO nand_io;
-	static int uboot_sec_num;
-	static uchar *uboot_write_map = (uchar *)UBOOT_UPDATE_BUF;
-	static uchar *uboot_buf =
-			(uchar *)(UBOOT_UPDATE_BUF + MAX_UBOOT_SECOTR);
-	int i;
 
 	if (sector + nsect > nanddisk_dev_desc.lba) {
 		printf("nand: Beyond-end %s (%d %d), max %ld\n",
@@ -188,118 +108,21 @@ static int nanddisk_io(unsigned sector, unsigned nsect, const void *buffer,
 		return -EINVAL;
 	}
 
-	if (write && sector >= boot_zone_log_sector_start &&
-		sector + nsect <= boot_zone_log_sector_start +
-					boot_zone_log_sector_num) {
-		/*
-		 * write to bootzone need specify handler, because:
-		 * 1. in mlc block, sector write need be in order.
-		 *    becuase of linux block buffers, the uboot write
-		 *    sequence is disorder.
-		 * 2. when update the new uboot, the current uboot
-		 *    does not know the new one's size. so I add one
-		 *    flag sector, if write to this flag sector, it
-		 *    means the new uboot transfer has finished, and
-		 *    we can commit it to nand chip.
-		 */
-		if (!uboot_sec_num) {
-			NANDDISK_PRINTF("reset uboot write map.\n");
-			memset(uboot_write_map, 0, MAX_UBOOT_SECOTR);
-		}
+	nand_io.start_sector = sector;
+	nand_io.sector_num = nsect;
+	nand_io.sector_buf = (void *)buffer;
 
-		if (sector == uboot_commit_flag_sector) {
-			unsigned int uboot_size, phy_sector_size;
-
-			phy_sector_size =
-				nand_chip_info.phy_bdev_info.byte_per_sector;
-			nand_io.start_sector = boot_zone_log_sector_start;
-
-			/* phy sector size align */
-			uboot_size = uboot_sec_num << sector_size_shift;
-			uboot_size = ALIGN(uboot_size, phy_sector_size);
-			nand_io.sector_num = uboot_size >> sector_size_shift;
-			nand_io.sector_buf = (void *)uboot_buf;
-			NANDDISK_PRINTF("sync boot_zone, total %d sector.\n",
-					nand_io.sector_num);
-
-			for (i = 0; i < uboot_sec_num; i++) {
-				if (!uboot_write_map[i]) {
-					printf("err, sector %d "
-						"is not valid.\n", i);
-					return 0;
-				}
-			}
-
-			uboot_sec_num = 0;
-
-			/* For randomizer, we set a flag in parameter area */
-			if (nand_chip_info.chip_feature.randmizer &&
-				(CHIP_ID == 0x1501)) {
-				if (!!adjust_img_for_rand(nand_io.sector_buf)) {
-					printf("Adjust image failed,"
-						"return false!\n");
-					return -ENODEV;
-				}
-			}
-
-#ifdef CONFIG_SPI_FLASH
-			struct spi_flash *sirf_spi_flash;
-			/* SiRF altlasVI only support SPI1 boot */
-			sirf_spi_flash = spi_flash_probe(1/*bus*/, 0/*cs*/,
-						1000*1000/*max_hz*/, SPI_MODE_0);
-			if (sirf_spi_flash) {
-				int ret;
-				ret = spi_flash_erase(sirf_spi_flash, 0,
-					boot_zone_log_sector_num << sector_size_shift);
-				if (ret) {
-					printf("spi flash erase fail\n");
-				} else {
-					ret = spi_flash_write(sirf_spi_flash, 0,
-						uboot_size, nand_io.sector_buf);
-					if (ret)
-						printf("spi flash write fail\n");
-				}
-				spi_flash_free(sirf_spi_flash);
-			}
-#endif
-			if (!nanddisk_ioctrl(MAP_HANDLE,
-					NAND_IOCTRL_WRITE_SECTOR,
-					&nand_io, sizeof(nand_io),
-					NULL, 0, NULL))
-				return -EIO;
-		} else {
-			for (i = sector - boot_zone_log_sector_start;
-			    i < sector + nsect - boot_zone_log_sector_start;
-			    i++) {
-				memcpy(uboot_buf + (i << sector_size_shift),
-					(void *)buffer, (1<<sector_size_shift));
-				if (!uboot_write_map[i]) {
-					uboot_write_map[i] = 1;
-					uboot_sec_num++;
-				} else {
-					NANDDISK_PRINTF("%d is written mutiple"
-						" time\n", i);
-				}
-				buffer += (1 << sector_size_shift);
-			}
-		}
-	} else {
-		nand_io.start_sector = sector;
-		nand_io.sector_num = nsect;
-		nand_io.sector_buf = (void *)buffer;
-
-		if (!nanddisk_ioctrl(MAP_HANDLE, write ?
+	if (!nanddisk_ioctrl(MAP_HANDLE, write ?
 				NAND_IOCTRL_WRITE_SECTOR :
 				NAND_IOCTRL_READ_SECTOR,
 				&nand_io, sizeof(nand_io),
 				NULL, 0, NULL)) {
-			printf("%s:nanddisk_ioctrl(%s,%d,%d,0x%p) "
+		printf("%s:nanddisk_ioctrl(%s,%d,%d,0x%p) "
 				"failed.\n", __func__, write ?
 				"NAND_IOCTRL_WRITE_SECTOR" :
 				"NAND_IOCTRL_READ_SECTOR", sector,
 				nsect, buffer);
-			return -EIO;
-		}
+		return -EIO;
 	}
 
 	return 0;
@@ -732,6 +555,13 @@ int nanddisk_init(void)
 			printf("NAND_IOCTRL_SET_ZONEMAP failed.\n");
 			return -EIO;
 		}
+	}
+
+	if (!nanddisk_ioctrl(0, NAND_IOCTRL_BOOT_BUFFER,
+			     (void *)UBOOT_UPDATE_BUF, sizeof(void *),
+			     NULL, 0, NULL)) {
+		dev_err(dev, "NAND_IOCTRL_BOOT_BUFFER failed.\r\n");
+		return -EIO;
 	}
 
 	return 0;
