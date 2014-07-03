@@ -418,8 +418,8 @@ void sirfsoc_ioc_set_sd(void)
 
 int board_mmc_init(bd_t *bis)
 {
-	unsigned int boot_media, sdx_boot, index = CONFIG_SIRF_MMC0_IDX;
-	int quirks;
+	unsigned int boot_media, index = CONFIG_SIRF_MMC0_IDX;
+	int quirks, sdx_boot;
 #ifdef CONFIG_ARCH_MARCO
 	writel(0x00000fff, PADCTRL_PAD_CD_0_SET);
 #endif
@@ -443,9 +443,10 @@ int board_mmc_init(bd_t *bis)
 #if defined(CONFIG_ARCH_PRIMAII)
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE) & PRIMA2_BOOTMODE_NAND_MASK;
 	sdx_boot = boot_media >> PRIMA2_BOOTMODE_SD1_SHIFT;
-#endif
-#if defined(CONFIG_ARCH_ATLASVI)
+#elif defined(CONFIG_ARCH_ATLASVI)
 	sdx_boot = readl(NAND_BASE + NAND_BOOTMODE) & ATLAS6_BOOTMODE_NAND_MASK;
+#else
+	sdx_boot = -1; /* Unknown Boards */
 #endif
 
 	/*
@@ -459,9 +460,10 @@ int board_mmc_init(bd_t *bis)
 		(get_dev("nand", 0) && get_dev("nand", 0)->blksz &&
 #if defined(CONFIG_ARCH_PRIMAII)
 		sdx_boot == PRIMA2_BOOTMODE_SD1)) {
-#endif
-#if defined(CONFIG_ARCH_ATLASVI)
+#elif defined(CONFIG_ARCH_ATLASVI)
 		sdx_boot == ATLAS6_BOOTMODE_SD2)) {
+#else
+		sdx_boot != -1)) {
 #endif
 		quirks = SDHCI_QUIRK_REG32_RW |
 			SDHCI_QUIRK_BROKEN_VOLTAGE |
@@ -479,8 +481,7 @@ int board_mmc_init(bd_t *bis)
 			setbits_le32(CLKC_CLK_EN1, CLK_SDIO01_EN);
 			quirks |= SDHCI_QUIRK_USE_WIDE8;
 		}
-#endif
-#if defined(CONFIG_ARCH_ATLASVI)
+#elif defined(CONFIG_ARCH_ATLASVI)
 		if ((sdx_boot == ATLAS6_BOOTMODE_SD0)
 			|| (sdx_boot == ATLAS6_BOOTMODE_SD0BOOT)) {
 			/* enable sd0 */
@@ -650,8 +651,7 @@ void ft_board_sd_setup(void *blob)
 		if (node < 0)
 			return;
 	} else
-#endif
-#if defined(CONFIG_ARCH_ATLASVI)
+#elif defined(CONFIG_ARCH_ATLASVI)
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE) &
 		ATLAS6_BOOTMODE_NAND_MASK;
 	if (boot_media == ATLAS6_BOOTMODE_SD2) {
