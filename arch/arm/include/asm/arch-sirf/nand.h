@@ -198,6 +198,13 @@ int nanddisk_init(void);
 int nanddisk_erase(void);
 int nanddisk_reset(void);
 void nanddisk_print_info(void);
+
+enum nanddisk_map_state {
+	NANDISK_MAP_NORMAL,
+	NANDISK_MAP_BOOTPARTITION,
+};
+int nanddisk_map_change(enum nanddisk_map_state state);
+
 unsigned long nanddisk_read(int dev, unsigned long start, lbaint_t blkcnt,
 		void *buffer);
 unsigned long nanddisk_write(int dev, unsigned long start, lbaint_t blkcnt,

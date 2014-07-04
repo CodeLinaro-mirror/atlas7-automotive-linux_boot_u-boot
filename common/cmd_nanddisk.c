@@ -31,6 +31,7 @@
 int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 {
 	char *cmd;
+	enum nanddisk_map_state state;
 
 	block_dev_desc_t *nanddisk_dev = NULL;
 
@@ -66,6 +67,23 @@ int do_nanddisk(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 
 	if (strncmp(cmd, "info", 4) == 0) {
 		nanddisk_print_info();
+		return 0;
+	}
+
+	if (strncmp(cmd, "map", 3) == 0) {
+		if (cmd[3] != 0) {
+			if (!strcmp(&cmd[3], ".nml")) {
+				printf("change to normal map.\n");
+				state = NANDISK_MAP_NORMAL;
+			} else if (!strcmp(&cmd[3], ".bpa")) {
+				state = NANDISK_MAP_BOOTPARTITION;
+				printf("change to new map for boot partition.\n");
+			} else {
+				goto usage;
+			}
+			return !!nanddisk_map_change(state);
+		}
+
 		return 0;
 	}
 
@@ -146,6 +164,8 @@ U_BOOT_CMD(
 	"NANDDISK firmware",
 	"init - init nanddisk firmware.\n"
 	"ndisk info - nanddisk information.\n"
+	"ndisk map.nml - nanddisk normal map.\n"
+	"ndisk map.bpa - nanddisk new map for boot partition.\n"
 	"ndisk erase.part - erase the data partition.\n"
 	"ndisk erase.chip - erase the whole nand.\n"
 	"ndisk read addr blk# cnt - read `cnt' blocks starting at\n"

@@ -554,6 +554,49 @@ int nanddisk_init(void)
 	return 0;
 }
 
+int nanddisk_map_change(enum nanddisk_map_state state)
+{
+	struct ZONE_MAP zone_map;
+	int i;
+
+	zone_map.priority = 5;
+	zone_map.start = (state == NANDISK_MAP_BOOTPARTITION ? 0 : 1);
+	zone_map.sector_num = boot_zone_log_sector_num;
+	if (!nanddisk_ioctrl(zone_handle[BOOT_ZONE],
+			     NAND_IOCTRL_SET_ZONEMAP, &zone_map,
+			     sizeof(zone_map), NULL, 0, NULL)) {
+		printf("NAND_IOCTRL_SET_ZONEMAP failed.\n");
+		return -EIO;
+	}
+
+	zone_map.priority = 4;
+	zone_map.start = (state == NANDISK_MAP_BOOTPARTITION ?
+				(zone_map.start + zone_map.sector_num) : 0);
+	zone_map.sector_num = nand_zone[FTL_ZONE].log_block_num *
+		nand_zone[FTL_ZONE].io_bdev_info.sector_per_block;
+	if (!nanddisk_ioctrl(zone_handle[FTL_ZONE],
+			     NAND_IOCTRL_SET_ZONEMAP, &zone_map,
+			     sizeof(zone_map), NULL, 0, NULL)) {
+		printf("NAND_IOCTRL_SET_ZONEMAP failed.\n");
+		return -EIO;
+	}
+
+	for (i = 0; i < TOTAL_ZONE; i++) {
+		if (nanddisk_ioctrl(0, NAND_IOCTRL_OPEN_ZONE, &i,
+				    sizeof(i), &zone_handle[i],
+				    sizeof(unsigned), NULL)) {
+			nanddisk_ioctrl(zone_handle[i],
+					NAND_IOCTRL_GET_ZONEINFO, NULL,
+					0, &nand_zone[i],
+					sizeof(struct NAND_ZONE), NULL);
+		} else {
+			break;
+		}
+	}
+
+	return 0;
+}
+
 void nanddisk_print_info(void)
 {
 	struct BLK_DEV_INFO *bdev_info = NULL;
