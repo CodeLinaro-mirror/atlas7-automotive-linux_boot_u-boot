@@ -54,7 +54,7 @@ static int nanddisk_resouce[] = {
 };
 #endif
 
-block_dev_desc_t nanddisk_dev_desc;
+static block_dev_desc_t nanddisk_dev_desc;
 
 #define BOOT_ZONE  0
 #define FTL_ZONE   1
