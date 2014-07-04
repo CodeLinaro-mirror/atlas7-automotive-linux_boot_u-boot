@@ -90,8 +90,6 @@ static struct NAND_ZONE nand_zone[TOTAL_ZONE];
 static unsigned version;
 
 static unsigned boot_zone_log_sector_start, boot_zone_log_sector_num;
-static unsigned uboot_commit_flag_sector;
-static unsigned sector_size_shift;
 static PFN_NANDDISK_IOCTRL nanddisk_ioctrl
 	= (PFN_NANDDISK_IOCTRL)CONFIG_NANDDISK_ENTRY_VADDR;
 
@@ -463,27 +461,22 @@ int nanddisk_init(void)
 		}
 	}
 
-	sector_size_shift =
-		LOG2(nand_chip_info.io_bdev_info.byte_per_sector);
-	NANDDISK_PRINTF("sector size shift=%d\n", sector_size_shift);
+	nanddisk_dev_desc.if_type = IF_TYPE_SATA;
+	nanddisk_dev_desc.dev = 0;
+	nanddisk_dev_desc.part_type = PART_TYPE_DOS;
+	nanddisk_dev_desc.type = DEV_TYPE_HARDDISK;
+	nanddisk_dev_desc.blksz = nand_chip_info.io_bdev_info.byte_per_sector;
+	nanddisk_dev_desc.log2blksz = LOG2(nanddisk_dev_desc.blksz);
+	sprintf(nanddisk_dev_desc.revision, "%x", version);
+	nanddisk_dev_desc.block_read = nanddisk_read;
+	nanddisk_dev_desc.block_write = nanddisk_write;
 
 	/* init the boot zone boundary variables */
 	boot_zone_log_sector_start = 1;
 	NANDDISK_PRINTF("boot_zone_log_sector_start=%d\n",
 			boot_zone_log_sector_start);
 	boot_zone_log_sector_num =
-		(CONFIG_NANDDISK_BOOTZONE_SIZE >> sector_size_shift);
-
-	memset(&nanddisk_dev_desc, 0, sizeof(struct block_dev_desc));
-	nanddisk_dev_desc.if_type = IF_TYPE_SATA;
-	nanddisk_dev_desc.dev = 0;
-	nanddisk_dev_desc.part_type = PART_TYPE_DOS;
-	nanddisk_dev_desc.type = DEV_TYPE_HARDDISK;
-	nanddisk_dev_desc.blksz = 1 << sector_size_shift;
-	nanddisk_dev_desc.log2blksz = sector_size_shift;
-	sprintf(nanddisk_dev_desc.revision, "%x", version);
-	nanddisk_dev_desc.block_read = nanddisk_read;
-	nanddisk_dev_desc.block_write = nanddisk_write;
+		(CONFIG_NANDDISK_BOOTZONE_SIZE >> nanddisk_dev_desc.log2blksz);
 
 	/* get all zones' handle, and mount them */
 	for (i = 0; i < TOTAL_ZONE; i++) {
