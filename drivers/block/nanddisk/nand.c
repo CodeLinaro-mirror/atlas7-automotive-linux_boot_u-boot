@@ -410,11 +410,10 @@ int nanddisk_init(void)
 		boot_zone_size = (nand_chip_info.phy_bdev_info.sector_per_block
 			* nand_chip_info.phy_bdev_info.byte_per_sector) * 4;
 	}
-	if (boot_zone_size < CONFIG_UBOOT_COMMIT_FLAG_ADDR -
-				nand_chip_info.io_bdev_info.byte_per_sector) {
+	if (boot_zone_size < CONFIG_NANDDISK_BOOTZONE_SIZE) {
 		printf("commit flag addr(0x%x) is out of boot zone (0x%x)\n",
-		       CONFIG_UBOOT_COMMIT_FLAG_ADDR, boot_zone_size);
-		boot_zone_size = CONFIG_UBOOT_COMMIT_FLAG_ADDR;
+		       CONFIG_NANDDISK_BOOTZONE_SIZE, boot_zone_size);
+		boot_zone_size = CONFIG_NANDDISK_BOOTZONE_SIZE;
 		printf("boot zone has been adapt to 0x%x\n", boot_zone_size);
 	}
 
@@ -468,17 +467,12 @@ int nanddisk_init(void)
 		LOG2(nand_chip_info.io_bdev_info.byte_per_sector);
 	NANDDISK_PRINTF("sector size shift=%d\n", sector_size_shift);
 
-	uboot_commit_flag_sector =
-		(CONFIG_UBOOT_COMMIT_FLAG_ADDR >> sector_size_shift);
-	NANDDISK_PRINTF("uboot_commit_flag_sector=%d\n",
-			uboot_commit_flag_sector);
-
 	/* init the boot zone boundary variables */
 	boot_zone_log_sector_start = 1;
 	NANDDISK_PRINTF("boot_zone_log_sector_start=%d\n",
 			boot_zone_log_sector_start);
-	boot_zone_log_sector_num = uboot_commit_flag_sector -
-				boot_zone_log_sector_start + 1;
+	boot_zone_log_sector_num =
+		(CONFIG_NANDDISK_BOOTZONE_SIZE >> sector_size_shift);
 
 	memset(&nanddisk_dev_desc, 0, sizeof(struct block_dev_desc));
 	nanddisk_dev_desc.if_type = IF_TYPE_SATA;
