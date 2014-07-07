@@ -382,7 +382,7 @@ int board_late_init(void)
 	}
 #endif
 #if defined(CONFIG_ARCH_ATLASVI)
-	boot_media = readl(ATLAS6_REALBOOTMODE + NAND_BOOTMODE) & 0x7;
+	boot_media = readl(ATLAS6_REALBOOTMODE) & 0x7;
 
 	switch (boot_media) {
 	case 0x0:
