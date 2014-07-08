@@ -487,7 +487,7 @@ int board_mmc_init(bd_t *bis)
 	sirfsoc_ioc_set_sd();
 	printf("done\n");
 	printf("%s: add sd card...", __func__);
-	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC2_IDX),
+	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC1_IDX),
 			CONFIG_SIRF_MMC_MAX_CLK, 400000,
 			(SDHCI_QUIRK_REG32_RW |
 			SDHCI_QUIRK_BROKEN_VOLTAGE |
