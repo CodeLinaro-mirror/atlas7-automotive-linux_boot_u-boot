@@ -53,6 +53,7 @@ DECLARE_GLOBAL_DATA_PTR;
 #define ATLAS6_BOOTMODE_SD0BOOT		7
 #define ATLAS6_BOOTMODE_SD2		2
 #define ATLAS6_REALBOOTMODE		0xa8008034
+#define ATLAS6_BM_SERIAL		8
 
 enum mmcbootmode {
 	BM_SD0,
@@ -77,8 +78,11 @@ static int getmmcbootmode(void)
 	else
 		return BM_OTHER;
 #elif defined(CONFIG_ARCH_ATLASVI)
-	bootmedia =
-		readl(ATLAS6_REALBOOTMODE) & ATLAS6_BOOTMODE_NAND_MASK;
+	bootmedia = readl(ATLAS6_REALBOOTMODE) & 0xf;
+	if (bootmedia == ATLAS6_BM_SERIAL)
+		/* boot from launcher through uart, check board bootmode */
+		bootmedia =
+		readl(NAND_BASE + NAND_BOOTMODE) & ATLAS6_BOOTMODE_NAND_MASK;
 
 	if ((bootmedia & 0x7) == 0x2)
 		return BM_SD1;
@@ -382,7 +386,13 @@ int board_late_init(void)
 	}
 #endif
 #if defined(CONFIG_ARCH_ATLASVI)
-	boot_media = readl(ATLAS6_REALBOOTMODE) & 0x7;
+	boot_media = readl(ATLAS6_REALBOOTMODE) & 0xf;
+	if (boot_media == ATLAS6_BM_SERIAL)
+		/* boot from launcher through uart, check board bootmode */
+		boot_media =
+		readl(NAND_BASE + NAND_BOOTMODE) & ATLAS6_BOOTMODE_NAND_MASK;
+	else
+		boot_media = boot_media & ATLAS6_BOOTMODE_NAND_MASK;
 
 	switch (boot_media) {
 	case 0x0:
