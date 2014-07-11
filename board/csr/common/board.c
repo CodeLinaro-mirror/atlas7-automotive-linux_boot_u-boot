@@ -233,9 +233,16 @@ static void sirfsoc_apply_boot_config(void)
 
 static void sirfsoc_change_image_index(char *idx_name)
 {
-	int idx;
-	idx = simple_strtoul(sirfsoc_get_boot_config(idx_name), NULL, 10);
+	int idx, idx_cfg, idx_u;
+	idx_cfg = simple_strtoul(sirfsoc_get_boot_config(idx_name), NULL, 10);
+	idx_u = getenv_ulong(CONFIG_KERNEL_INDEX, 10, 0);
+	if ((idx_u != 1) && (idx_u != 2))
+		idx = idx_cfg;
+	else
+		idx = idx_u;
+
 	setenv_ulong(idx_name, (idx == 1) ? 2 : 1);
+	saveenv();
 }
 
 static void sirfsoc_check_boot_status(void)
