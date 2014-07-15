@@ -83,6 +83,7 @@ static block_dev_desc_t nanddisk_dev_desc;
 static unsigned CHIP_ID;
 
 static unsigned boot_zone_size;
+static struct BOOT_BUFFER boot_buf;
 
 static struct NAND_CHIP_INFO nand_chip_info;
 static unsigned zone_handle[TOTAL_ZONE];
@@ -544,8 +545,12 @@ int nanddisk_init(void)
 		}
 	}
 
+	boot_buf.buf = (void *)UBOOT_UPDATE_BUF;
+	memset(boot_buf.buf, 0, UBOOT_MAX_LENGTH);
+	boot_buf.size = UBOOT_MAX_LENGTH;
+
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_BOOT_BUFFER,
-			     (void *)UBOOT_UPDATE_BUF, sizeof(void *),
+			     (void *)&boot_buf, sizeof(boot_buf),
 			     NULL, 0, NULL)) {
 		dev_err(dev, "NAND_IOCTRL_BOOT_BUFFER failed.\r\n");
 		return -EIO;
