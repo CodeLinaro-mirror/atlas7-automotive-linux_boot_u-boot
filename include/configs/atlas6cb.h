@@ -250,6 +250,8 @@
 
 #define CONFIG_KERNEL_BACKUP			1
 
+#define CONFIG_SECURE_RECOVERY			1
+
 #define CONFIG_BOOTCOMMAND			"run devboot"
 
 
