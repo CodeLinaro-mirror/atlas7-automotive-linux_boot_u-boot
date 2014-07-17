@@ -290,6 +290,26 @@ static void sirfsoc_check_boot_status(void)
 }
 #endif
 
+#if defined(CONFIG_SECURE_RECOVERY)
+#define RFLAG_ADDR	0x0027f000 /* 2.5MB-4096 */
+#define RFLAG_START	0x5a
+#define RFLAG_FINISH	0xa5
+static int get_recovery_flag(block_dev_desc_t *bdev, int devn)
+{
+	unsigned long blk;
+	unsigned int buf[1024];
+	if (bdev == NULL)
+		return -1;
+	blk = RFLAG_ADDR / bdev->blksz;
+
+	bdev->block_read(devn, blk, 1, buf);
+	printf("RCVFLAG:read 1 sector(%lu bytes), buf[0]=0x%08x\n"
+			, bdev->blksz, buf[0]);
+
+	return buf[0];
+}
+#endif
+
 #ifdef CSRVISOR_DUAL_OS
 static void wakeup_secondary_core(void)
 {
@@ -363,6 +383,7 @@ int board_init(void)
 int board_late_init(void)
 {
 	unsigned int boot_media;
+	unsigned int boot_mode;
 	char mem_info[10];
 	unsigned int sect_size;
 	char scert_start[10], scert_size[10];
@@ -374,6 +395,7 @@ int board_late_init(void)
 	boot_media = 0; /* FIXME: should be implemented when EVB ready */
 #endif
 #if defined(CONFIG_ARCH_PRIMAII)
+	boot_mode = readl(NAND_BASE + NAND_BOOTMODE) & 0x3f;
 	boot_media = getmmcbootmode();
 	if (boot_media != BM_OTHER) {
 		setenv("bootinf", "mmc");
@@ -386,6 +408,8 @@ int board_late_init(void)
 	}
 #endif
 #if defined(CONFIG_ARCH_ATLASVI)
+	boot_mode = readl(NAND_BASE + NAND_BOOTMODE)
+		& ATLAS6_BOOTMODE_NAND_MASK;
 	boot_media = readl(ATLAS6_REALBOOTMODE) & 0xf;
 	if (boot_media == ATLAS6_BM_SERIAL)
 		/* boot from launcher through uart, check board bootmode */
@@ -428,6 +452,61 @@ int board_late_init(void)
 	setenv("scert_size", scert_size);
 	sprintf(mem_info, "%dM", SDRAM_SIZE);
 	setenv("meminfo", mem_info);
+
+#if defined(CONFIG_SECURE_RECOVERY)
+#if defined(CONFIG_ARCH_ATLASVI)
+	printf("SRCV:boot_mode=%x, boot_media=%x\n", boot_mode, boot_media);
+	printf("SRCV:SIRFSOC_BOOT_STATUS=%x!\n"
+			, sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS));
+	int devn = 0;
+	int rcvflag = 0;
+	u32 boot_status = 0;
+	/*
+	 * Boot from SD2 but the recovery target maybe NAND or SD0.
+	 * Get the recovery target media
+	 */
+	if (boot_media == ATLAS6_BOOTMODE_SD2) {
+		printf("SRCV:boot(uboot) from SD2\n");
+		if (boot_mode == 0x0 || boot_mode == 0x6) {
+			bdev = get_dev("nand", 0);
+			devn = 0;
+		}
+		if (boot_mode == ATLAS6_BOOTMODE_SD0) {
+			bdev = get_dev("mmc", 1);
+			devn = 1;
+		}
+	}
+	rcvflag = get_recovery_flag(bdev, devn);
+	if ((rcvflag & 0xff) == RFLAG_START) {
+		boot_status = sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS);
+		/*
+		 * WORST: recovery.img-v1 and recovery.img-v2 both boot
+		 * failed. Try recovery from production UDISK if uboot is
+		 * OK. Otherwise ROMCODE will try boot uboot from SD2 and
+		 * we can try recovery from SD2.
+		 */
+		if (boot_status == RECOVERY_SECURE_FAIL) {
+			if (boot_mode == boot_media) {
+				printf("\n\nSRCV:recovery from UDISK!\n\n");
+				setenv("bootcmd", "run devboot_usb");
+				return 0;
+			} else {
+				printf("\n\nSRCV:bad recovery SD2 card!\n");
+				printf("SRCV:try good recovery SD2 card!\n");
+				sirfsoc_board_shutdown();
+			}
+		}
+
+		printf("SRCV:pre-recovery broke, try secure recovery!\n");
+		sirfsoc_cpu_iobrg_writel(
+				sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS) |
+				RECOVERY_MODE | RECOVERY_SECURE,
+				SIRFSOC_BOOT_STATUS);
+		printf("SRCV:SIRFSOC_BOOT_STATUS=%x!\n"
+				, sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS));
+	}
+#endif
+#endif
 
 #ifdef CONFIG_KERNEL_BACKUP
 	sirfsoc_check_boot_status();

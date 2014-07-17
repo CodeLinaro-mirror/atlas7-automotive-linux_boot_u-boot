@@ -62,6 +62,8 @@
 #define RECOVERY_BOOTING		(1 << 2)
 #define RECOVERY_BOOTING_FAIL		(1 << 3)
 #define RECOVERY_MODE			(1 << 4)
+#define RECOVERY_SECURE			(1 << 5)
+#define RECOVERY_SECURE_FAIL		0x3c
 
 #ifdef CONFIG_ARCH_MARCO
 #define BOOTLOADER_ENTRY		0x40400000
