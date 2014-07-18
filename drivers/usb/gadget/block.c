@@ -22,6 +22,7 @@
 #include <common.h>
 #include <asm/io.h>
 #include <part.h>
+#include "usbmsd.h"
 
 extern int nanddisk_start;
 static block_dev_desc_t *block_dev;
@@ -112,9 +113,8 @@ block_dev_desc_t *block_dev_init(void)
 					" support nanddisk device ...\n");
 #endif
 		} else if (BOOT_DEV_SPI1 == boot_dev) {
-#if defined(CONFIG_MMC) || defined(CONFIG_SIRF_NANDDISK)
-			block_dev = get_dev(getenv("bootinf"),
-					getenv_ulong("bootdev", 10, 0));
+#if defined(CONFIG_SPI)
+			block_dev = get_dev("spi", BLOCK_DEV_SPI_INDEX);
 #else
 			error("Spi1 boot work with MMC or NAND configure\n");
 #endif

@@ -49,6 +49,12 @@ static const struct block_drvr block_drvr[] = {
 #if defined(CONFIG_SANDBOX)
 	{ .name = "host", .get_dev = host_get_dev, },
 #endif
+#if defined(CONFIG_SPI)
+	{
+		.name = "spi",
+		.get_dev = spi_get_dev,
+	},
+#endif
 	{ },
 };
 

@@ -299,10 +299,14 @@
 /* On-Chip SPI driver support */
 #define CONFIG_SIRF_SPI
 #define CONFIG_CMD_SF
+#define CONFIG_SPI
 #define CONFIG_SPI_FLASH
 #define CONFIG_SPI_FLASH_MACRONIX
 #define CONFIG_SF_DEFAULT_BUS			1
 #define CONFIG_SF_DEFAULT_MODE			SPI_MODE_0
+#define CONFIG_SF_DEFAULT_CS			0
+#define CONFIG_SF_DEFAULT_SPEED			37500000
+#define CONFIG_NOR_UBOOT_SIZE			(0x200000)
 
 /* Interrupt autoboot even if "bootdelay=0" */
 #define CONFIG_ZERO_BOOTDELAY_CHECK

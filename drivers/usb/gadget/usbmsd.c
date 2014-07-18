@@ -26,7 +26,7 @@
 #include <asm/byteorder.h>
 #include <part.h>
 #include <asm/unaligned.h>
-
+#include <spi_flash.h>
 #include "usbmsd.h"
 
 /* u64 block_get_capacity(void); */
@@ -1383,7 +1383,11 @@ int usbmsd_init(cmd_tbl_t *cmdtp, int flag,
 	if (block_dev == NULL)
 		error("Failed to Get Block Device");
 	sector_size_shift = compute_log2(block_dev->blksz);
-
+#if defined(CONFIG_SPI_FLASH)
+	if (block_dev->dev == BLOCK_DEV_SPI_INDEX && block_dev->priv)
+		spi_flash_erase(block_dev->priv, 0,
+				CONFIG_NOR_UBOOT_SIZE);
+#endif
 	/* Init Controller */
 	drv_usbmsd_init();
 
@@ -1398,6 +1402,10 @@ int usbmsd_init(cmd_tbl_t *cmdtp, int flag,
 	usb_msd_init_lun(fsg);
 	usb_msd_main_thread(fsg);
 	serial_printf("Exiting USB MSD\n");
+#if defined(CONFIG_SPI_FLASH)
+	if (block_dev->dev == BLOCK_DEV_SPI_INDEX && block_dev->priv)
+		spi_flash_free(block_dev->priv);
+#endif
 	do_reset(cmdtp, flag, argc, argv);
 
 	return 0;

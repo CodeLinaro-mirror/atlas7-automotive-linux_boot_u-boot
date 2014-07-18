@@ -243,4 +243,5 @@ struct bulk_cs_wrap {
 #define ASC(x)		((u8) ((x) >> 8))
 #define ASCQ(x)		((u8) (x))
 
+#define BLOCK_DEV_SPI_INDEX		0x2
 #endif
