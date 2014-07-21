@@ -102,7 +102,7 @@ int spi_claim_bus(struct spi_slave *slave)
 	unsigned int regval;
 
 	sirf_slave = to_sirf_spi_slave(slave);
-	spi_set_speed(slave, SIRF_SPI_CLK);
+	spi_set_speed(slave, sirf_slave->max_hz);
 	regval = (SIRF_IO_CLK / (2 * sirf_slave->baud_rate)) - 1;
 	regval &= ~SIRFSOC_SPI_SLV_MODE;
 	regval &= ~SIRFSOC_SPI_CMD_MODE;
