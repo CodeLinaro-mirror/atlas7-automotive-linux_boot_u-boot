@@ -454,13 +454,37 @@ int board_late_init(void)
 	setenv("meminfo", mem_info);
 
 #if defined(CONFIG_SECURE_RECOVERY)
-#if defined(CONFIG_ARCH_ATLASVI)
 	printf("SRCV:boot_mode=%x, boot_media=%x\n", boot_mode, boot_media);
 	printf("SRCV:SIRFSOC_BOOT_STATUS=%x!\n"
 			, sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS));
 	int devn = 0;
 	int rcvflag = 0;
 	u32 boot_status = 0;
+#if defined(CONFIG_ARCH_PRIMAII)
+	rcvflag = get_recovery_flag(bdev, devn);
+	if ((rcvflag & 0xff) == RFLAG_START) {
+		boot_status = sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS);
+		/*
+		 * WORST: recovery.img-v1 and recovery.img-v2 both boot
+		 * failed. Try recovery from production UDISK if uboot is
+		 * OK.
+		 */
+		if (boot_status == RECOVERY_SECURE_FAIL) {
+			printf("\n\nSRCV:recovery from UDISK!\n\n");
+			setenv("bootcmd", "run devboot_usb");
+			return 0;
+		}
+
+		printf("SRCV:pre-recovery broke, try secure recovery!\n");
+		sirfsoc_cpu_iobrg_writel(
+				sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS) |
+				RECOVERY_MODE | RECOVERY_SECURE,
+				SIRFSOC_BOOT_STATUS);
+		printf("SRCV:SIRFSOC_BOOT_STATUS=%x!\n"
+				, sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS));
+	}
+#endif
+#if defined(CONFIG_ARCH_ATLASVI)
 	/*
 	 * Boot from SD2 but the recovery target maybe NAND or SD0.
 	 * Get the recovery target media
