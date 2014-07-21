@@ -143,6 +143,16 @@
 #define USB_RUNTIME_MEM_SIZE			0x00200000
 #endif
 
+/* #define CONFIG_SIRF_USB_NETWORK */
+/* if usb network feature is configured, the UMS will not be available */
+#ifdef CONFIG_SIRF_USB_NETWORK
+#define CONFIG_CI_UDC
+#define CONFIG_USB_GADGET_DUALSPEED
+#define CONFIG_USB_ETHER
+#define CONFIG_USB_ETH_CDC
+#define CONFIG_USB_ETH_RNDIS
+#endif
+
 /* Size of malloc() pool */
 #define CONFIG_ENV_SIZE				(16 << 10)
 #define CONFIG_ENV_SECT_SIZE			(64 << 10)
@@ -183,6 +193,11 @@
 	"rcvfile=/recovery.img\0" \
 	"kernel_index=0\0" \
 	"recovery_index=0\0" \
+	"usbnet_devaddr=00:11:22:33:44:55\0" \
+	"usbnet_hostaddr=00:aa:bb:cc:dd:ee\0" \
+	"ipaddr=192.168.2.100\0" \
+	"serverip=192.168.2.1\0" \
+	"netmask=255.255.255.0\0" \
 	"devargs=" \
 		"setenv bootargs no_console_suspend retain_initrd " \
 		"earlyprintk resumewait " \
@@ -293,8 +308,10 @@
 #define CONFIG_ZERO_BOOTDELAY_CHECK
 
 /* Disable network support */
-#undef CONFIG_CMD_NET
-#undef CONFIG_CMD_NFS
+#ifdef CONFIG_SIRF_USB_NETWORK
+#define CONFIG_CMD_NET
+#define CONFIG_CMD_PING
+#endif
 
 /* Disable console output if "silent" is set */
 #define CONFIG_SILENT_CONSOLE
