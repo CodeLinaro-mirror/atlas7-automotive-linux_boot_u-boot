@@ -251,9 +251,19 @@ static void sirfsoc_check_boot_status(void)
 		}
 		if (boot_status & KERNEL_BOOTING) {
 			if (boot_status & KERNEL_BOOTING_FAIL) {
-				printf("!!kernel image is not available, shutdown!!");
-				udelay(2000);
-				sirfsoc_board_shutdown();
+				if (boot_status & MP_MODE_BOOT) {
+					printf("!!kernel image is not available, shutdown!!");
+					udelay(2000);
+					sirfsoc_board_shutdown();
+				} else {
+					printf("normal boot failed, try mp boot mode\n");
+					sirfsoc_cpu_iobrg_writel(
+						sirfsoc_cpu_iobrg_readl(
+							SIRFSOC_BOOT_STATUS) |
+							MP_MODE_BOOT,
+							SIRFSOC_BOOT_STATUS);
+					setenv("bootcmd", "run devboot_mp");
+				}
 			} else {
 				printf("last kernel booting failed, change kernel index and try again\n");
 				sirfsoc_cpu_iobrg_writel(
