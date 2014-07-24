@@ -203,19 +203,19 @@
 		"console=ttySiRF1 " \
 		"lpj=7995392\0" \
 	"loadbootcfg=" \
-		"ext4load ${bootinf} ${bootdev}:${bootpart} " \
+		"load ${bootinf} ${bootdev}:${bootpart} " \
 		"${bootcfgaddr} ${bootcfgfile}\0" \
 	"loadfdt=" \
-		"ext4load ${bootinf} ${bootdev}:${bootpart} "\
+		"load ${bootinf} ${bootdev}:${bootpart} "\
 		"${fdtaddr} ${fdtfile}\0" \
 	"loadimage=" \
-		"ext4load ${bootinf} ${bootdev}:${bootpart} "\
+		"load ${bootinf} ${bootdev}:${bootpart} "\
 		"${imgaddr} ${imgfile}\0" \
 	"loadrcvfdt=" \
-		"ext4load ${bootinf} ${bootdev}:${bootpart} "\
+		"load ${bootinf} ${bootdev}:${bootpart} "\
 		"${fdtaddr} ${rcvfdtfile}\0" \
 	"loadrcvimage=" \
-		"ext4load ${bootinf} ${bootdev}:${bootpart} "\
+		"load ${bootinf} ${bootdev}:${bootpart} "\
 		"${imgaddr} ${rcvfile}\0" \
 	"fdtresize=" \
 		"fdt addr ${fdtaddr};" \
@@ -254,6 +254,7 @@
 #include <config_cmd_default.h>
 #define CONFIG_CMD_MMC				1
 #define CONFIG_CMD_STORAGE			1
+#define CONFIG_CMD_FS_GENERIC			1
 #define CONFIG_CMD_FAT				1
 #define CONFIG_CMD_EXT4
 #define CONFIG_CMD_EXT4_WRITE

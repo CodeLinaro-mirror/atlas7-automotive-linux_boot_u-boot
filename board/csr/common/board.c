@@ -154,11 +154,12 @@ int dram_init (void)
 void sirfsoc_cmd_err_handler(char *arg)
 {
 #ifdef CONFIG_KERNEL_BACKUP
-	if ((strstr(arg, "ext4load") && strstr(arg, "fdtfile")) ||
-			(strstr(arg, "fdt") && (strstr(arg, "addr") ||
-			strstr(arg, "resize"))) ||
-			(strstr(arg, "ext4load") && strstr(arg, "imgfile")) ||
-			strstr(arg, "bootz")) {
+	if (
+		(strstr(arg, "load") && strstr(arg, "fdtfile")) ||
+		(strstr(arg, "fdt") && (strstr(arg, "addr") ||
+		strstr(arg, "resize"))) ||
+		(strstr(arg, "load") && strstr(arg, "imgfile")) ||
+		strstr(arg, "bootz")) {
 		sirfsoc_board_reset();
 	}
 #else
