@@ -599,14 +599,14 @@ static void board_sdhci_init(int sdx_boot, int quirks, int index)
 
 int board_mmc_init(bd_t *bis)
 {
-	int boot_media, quirks, sdx_boot;
+	int quirks, sdx_boot;
 	bool nanddev, sd1_init;
 #ifdef CONFIG_ARCH_MARCO
 	writel(0x00000fff, PADCTRL_PAD_CD_0_SET);
 #endif
 
 #ifdef CONFIG_ARCH_ATLAS7
-	boot_media = 0; /* FIXME: should be implemented when EVB ready */
+	/* FIXME: boot_media should be implemented when EVB ready */
 	printf("%s: setting ioc for sd ...", __func__);
 	sirfsoc_ioc_set_sd();
 	printf("done\n");
