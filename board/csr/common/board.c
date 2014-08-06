@@ -59,9 +59,10 @@ enum mmcbootmode {
 	BM_SD0,
 	BM_SD0BOOT,
 	BM_SD1,
+	BM_SPI,
 	BM_OTHER
 };
-
+static int nanddisk_init_result;
 static int getmmcbootmode(void)
 {
 	int bootmedia;
@@ -75,6 +76,8 @@ static int getmmcbootmode(void)
 		return BM_SD0;
 	else if ((bootmedia & 0xf) == 0xe)
 		return BM_SD0BOOT;
+	else if ((bootmedia & 0x5) == 0x5)
+		return BM_SPI;
 	else
 		return BM_OTHER;
 #elif defined(CONFIG_ARCH_ATLASVI)
@@ -90,6 +93,8 @@ static int getmmcbootmode(void)
 		return BM_SD0;
 	else if ((bootmedia & 0x7) == 0x7)
 		return BM_SD0BOOT;
+	else if ((bootmedia & 0x5) == 0x5)
+		return BM_SPI;
 	else
 		return BM_OTHER;
 #else
@@ -370,7 +375,7 @@ int board_init(void)
 
 	if (nand_boot) {
 #ifdef CONFIG_SIRF_NANDDISK
-		nanddisk_init();
+		nanddisk_init_result = nanddisk_init();
 #endif
 	}
 
@@ -452,6 +457,14 @@ int board_late_init(void)
 		setenv("bootinf", "efuse");
 		break;
 	case 0x5:
+		bdev = get_dev("spi", 2);
+		if (nanddisk_init_result < 0) {
+			setenv("bootinf", "mmc");
+			setenv("bootdev", "0");
+		} else {
+			setenv("bootinf", "nand");
+			setenv("bootdev", "0");
+		}
 		break;
 	}
 #endif
@@ -632,7 +645,12 @@ int board_mmc_init(bd_t *bis)
 #else
 	sd1_init = (sdx_boot != -1);
 #endif
-
+	/*
+	 * in spi1 boot mode if can't init nand flash, think sd card
+	 * insert in slot 0, otherwise nand is inserted.
+	 */
+	if (sdx_boot == BM_SPI && nanddisk_init_result < 0)
+		nanddev = 0;
 	if (!nanddev || (nanddev && sd1_init)) {
 		/* take one condition that nand is in dimm
 		and boot from sdx(1/2) */
