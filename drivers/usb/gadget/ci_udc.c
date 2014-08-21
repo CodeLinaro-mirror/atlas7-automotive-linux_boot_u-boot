@@ -631,7 +631,12 @@ static int ci_pullup(struct usb_gadget *gadget, int is_on)
 
 void udc_disconnect(void)
 {
-	struct ci_udc *udc = (struct ci_udc *)controller.ctrl->hcor;
+	struct ci_udc *udc;
+
+	if (controller.ctrl == NULL)
+		return;
+
+	udc = (struct ci_udc *)controller.ctrl->hcor;
 	/* disable pullup */
 	stop_activity();
 	writel(USBCMD_FS2, &udc->usbcmd);
