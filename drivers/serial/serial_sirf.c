@@ -150,7 +150,7 @@ int sirfsoc_serial_init(void)
 #ifdef CONFIG_ARCH_ATLAS7
 
 	  int baud_rate = 115200;
-	  int sample_div = 1;
+	  int sample_div = 15;
 	  int clock_speed = 20000000; /*FPGA 20MHz clock*/
 	  uart0_ini(baud_rate,
 			   UART_1_STOP_BIT,
