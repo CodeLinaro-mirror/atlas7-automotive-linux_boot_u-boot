@@ -23,13 +23,16 @@
 #ifdef CONFIG_ARCH_MARCO
 #define SD_MODULE_BASE			0xCD000000
 #else
-#ifdef CONFIG_ARCH_ATLAS7
-#define SD_MODULE_BASE			0x14000000
-#else
 #define SD_MODULE_BASE			0x56000000
 #endif
-#endif
+
+#ifdef CONFIG_ARCH_ATLAS7
+#define SD_REG_BASE(index) ((index < 2) ? \
+		(0x16000000 + (index) * 0x00100000) : \
+		(0x14000000 + (index) * 0x00100000))
+#else
 #define SD_REG_BASE(index)		(SD_MODULE_BASE + (index) * 0x00100000)
+#endif
 
 int sirf_sdhci_init(u32 regbase, u32 max_clk, u32 min_clk, u32 quirks);
 
