@@ -153,7 +153,10 @@ ENTRY(_nonsec_init)
 	mrc	p15, 0, ip, c12, c0, 0		@ save secure copy of VBAR
 
 	isb
+
+#ifndef CONFIG_CSRVISOR_SUPPORT
 	smc	#0				@ call into MONITOR mode
+#endif
 
 	mcr	p15, 0, ip, c12, c0, 0		@ write non-secure copy of VBAR
 
@@ -161,7 +164,6 @@ ENTRY(_nonsec_init)
 	str	r1, [r3, #GICC_CTLR]		@ enable non-secure CPU i/f
 	add	r2, r2, #GIC_DIST_OFFSET
 	str	r1, [r2, #GICD_CTLR]		@ allow private interrupts
-
 	mov	r0, r3				@ return GICC address
 
 	bx	lr

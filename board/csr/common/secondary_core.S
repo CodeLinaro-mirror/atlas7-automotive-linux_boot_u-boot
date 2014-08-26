@@ -1,11 +1,15 @@
 #include <config.h>
 #include <linux/linkage.h>
 #include <asm/armv7.h>
+#include <asm/gic.h>
 #include <asm/arch/uart.h>
+
+#define GIC_DIST_BASE (CONFIG_ARM_GIC_BASE_ADDRESS + GIC_DIST_OFFSET)
+#define GIC_CPU_BASE (CONFIG_ARM_GIC_BASE_ADDRESS + GIC_CPU_OFFSET_A15)
 
 .arch_extension sec
 
-#ifdef CSRVISOR_DUAL_OS
+#ifdef CONFIG_CSRVISOR_SUPPORT
 
 /* the vector table for secure state */
 _sirf_monitor_vectors:

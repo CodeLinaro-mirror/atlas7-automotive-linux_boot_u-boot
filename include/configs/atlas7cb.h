@@ -34,35 +34,35 @@
 
 #define CONFIG_SYS_L2CACHE_OFF         1
 
-/* CSRvisor */
+/*
+ * enable the below two if we want Linux/Android running in non-security
+ * mode with a security backend
+ */
 #define CONFIG_CSRVISOR_SUPPORT		1
+#define CONFIG_ARMV7_NONSEC		1
+
 #ifdef CONFIG_CSRVISOR_SUPPORT
 #define CONFIG_CSRVISOR_PADDR		0x5fc00000
 #define CONFIG_CSRVISOR_VADDR		0xcfc00000
 #define CONFIG_CSRVISOR_MEM_SIZE	0x400000
 #endif
 
-/* enable this if we want to support Dual OS */
-#define CSRVISOR_DUAL_OS	1
-
 /* for FPGA, some components have different address with PXP */
 
 /*#define ATLAG7_FPGA		1*/
-#ifdef CSRVISOR_DUAL_OS
+#ifdef CONFIG_CSRVISOR_SUPPORT
 #ifdef ATLAG7_FPGA
 #define SMP_PEN_ADDR		0x4008004
 #define SMP_WAKEMAGIC_ADDR	0x4008000
 #define SMP_WAKEMAGIC_VALUE	0x3CAF5D62
-#define GIC_DIST_BASE		0x10301000
-#define GIC_CPU_BASE		0x10302000
 #else
 #define SMP_PEN_ADDR		0x186202bc
 #define SMP_WAKEMAGIC_ADDR	0x186202b8
 #define SMP_WAKEMAGIC_VALUE	0x3CAF5D62
-#define GIC_DIST_BASE		0x10301000
-#define GIC_CPU_BASE		0x10302000
 #endif
 #endif
+
+#define CONFIG_ARM_GIC_BASE_ADDRESS 0x10300000
 
 /* Serial */
 #define CONFIG_SYS_BAUDRATE_TABLE	{9600, 19200, 38400, 57600, 115200}
@@ -227,14 +227,14 @@
 
 #define CONFIG_KERNEL_INDEX			"kernel_index"
 #define CONFIG_RECOVERY_INDEX			"recovery_index"
-#ifdef CSRVISOR_DUAL_OS
+#ifdef CONFIG_CSRVISOR_SUPPORT
 #define CONFIG_BOOTDELAY			0
 #else
 #define CONFIG_BOOTDELAY			3
 #endif
 #define CONFIG_BOOT_TIMEOUT			30
 
-#ifndef CSRVISOR_DUAL_OS
+#ifndef CONFIG_CSRVISOR_SUPPORT
 #define CONFIG_BOOTCOMMAND			"run devboot"
 #else
 #define CONFIG_BOOTCOMMAND			"go cfc00000"

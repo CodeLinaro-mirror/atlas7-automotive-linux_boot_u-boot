@@ -326,7 +326,7 @@ static int get_recovery_flag(block_dev_desc_t *bdev, int devn)
 }
 #endif
 
-#ifdef CSRVISOR_DUAL_OS
+#ifdef CONFIG_CSRVISOR_SUPPORT
 static void wakeup_secondary_core(void)
 {
 	printf("Wakeup CPU1 and set to non-secure mode\n");
@@ -343,7 +343,7 @@ int board_init(void)
 {
 	unsigned int boot_media, nand_boot;
 
-#ifdef CSRVISOR_DUAL_OS
+#ifdef CONFIG_CSRVISOR_SUPPORT
 	wakeup_secondary_core();
 #endif
 

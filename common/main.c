@@ -22,6 +22,7 @@
 #include <watchdog.h>
 #include <linux/ctype.h>
 #include <menu.h>
+#include <asm/armv7.h>
 #include <asm/arch-sirf/hyper.h>
 
 DECLARE_GLOBAL_DATA_PTR;
@@ -410,6 +411,16 @@ static void process_boot_delay(void)
 			}
 		} else {
 			/* back from save_context, which returns 0, boot the backend OS */
+
+#ifdef CONFIG_CSRVISOR_SUPPORT
+			/*
+			 * here we only switch GIC targets and HW to non
+			 * security, but ARM core is still in security
+			 * CSRVisor will prepare non-security context
+			 */
+			armv7_switch_nonsec();
+#endif
+
 			s = getenv ("bootcmd");
 #ifdef CONFIG_OF_CONTROL
 			/* Allow the fdt to override the boot command */
