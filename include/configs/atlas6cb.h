@@ -350,4 +350,6 @@
 
 #define CONFIG_HW_WATCHDOG
 #define CONFIG_DA9061_WATCHDOG
+#define	CONFIG_CMD_TIME				1
+#define	CONFIG_SOURCE				1
 #endif	/* __ATLAS6CB_CONFIG_H */
