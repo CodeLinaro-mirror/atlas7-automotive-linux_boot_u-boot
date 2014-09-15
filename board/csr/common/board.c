@@ -213,10 +213,14 @@ static void sirfsoc_apply_boot_config(void)
 	}
 
 	os_type = sirfsoc_get_boot_config("os_type");
-	if (!strcmp(os_type, "linux"))
+	if (!strcmp(os_type, "linux")) {
+		/* Just linux change the root part and resume part num */
+		sprintf(tmp, "%d", CONFIG_LINUX_ROOT_PARTITION);
+		setenv("rootpart", tmp);
 		sprintf(tmp, "%s-v%d", "/zImage", idx);
-	else
+	} else {
 		sprintf(tmp, "%s-v%d", "/uImage", idx);
+	}
 
 	setenv("imgfile", tmp);
 	sprintf(tmp, "%s-v%d", "/dtb", idx);

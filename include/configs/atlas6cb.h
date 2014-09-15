@@ -125,6 +125,7 @@
 #define CONFIG_PARTITIONS			1
 #define CONFIG_DOS_PARTITION			1
 #define CONFIG_EFI_PARTITION			1
+#define CONFIG_LINUX_ROOT_PARTITION		3
 
 /* USB Host */
 #define CONFIG_EHCI_HCD_INIT_AFTER_RESET	1
@@ -180,7 +181,6 @@
 	"bootinf=nand\0" \
 	"bootdev=0\0" \
 	"bootpart=2\0" \
-	"resumepart=3\0" \
 	"rootpart=5\0" \
 	"fdtaddr=0x03608000\0" \
 	"imgaddr=0x02008000\0" \
@@ -206,7 +206,6 @@
 		"lpj=7995392 " \
 		"real_root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
 		"root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
-		"resume=/dev/${bootinf}blk${bootdev}p${resumepart} "\
 		"scert_start=${scert_start} " \
 		"scert_size=${scert_size} " \
 		"kernel_index=${kernel_index} " \
@@ -232,7 +231,6 @@
 		"fdt resize\0" \
 	"devboot=" \
 		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
-		"swsusp ${bootinf} ${bootdev}:${resumepart};" \
 		"run devargs;" \
 		"run loadfdt;" \
 		"run loadimage;" \

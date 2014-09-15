@@ -144,6 +144,7 @@
 /* Partition */
 #define CONFIG_PARTITIONS			1
 #define CONFIG_DOS_PARTITION			1
+#define CONFIG_LINUX_ROOT_PARTITION		3
 
 /* USB Host */
 #define CONFIG_EHCI_HCD_INIT_AFTER_RESET	1
@@ -183,7 +184,6 @@
 	"bootinf=nanddisk\0" \
 	"bootdev=0\0" \
 	"bootpart=2\0" \
-	"resumepart=3\0" \
 	"rootpart=5\0" \
 	"fdtaddr=0x03608000\0" \
 	"imgaddr=0x02008000\0" \
@@ -204,7 +204,6 @@
 		"lpj=7995392 " \
 		"real_root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
 		"root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
-		"resume=/dev/${bootinf}blk${bootdev}p${resumepart} "\
 		"block.events_dfl_poll_msecs=2000 " \
 		"scert_start=${scert_start} " \
 		"scert_size=${scert_size} " \
@@ -232,7 +231,6 @@
 		"fdt resize\0" \
 	"devboot=" \
 		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
-		"swsusp ${bootinf} ${bootdev}:${resumepart};" \
 		"run devargs;" \
 		"run loadfdt;" \
 		"run loadimage;" \
@@ -240,7 +238,6 @@
 		"bootz ${imgaddr} - ${fdtaddr}\0" \
 	"devseboot=" \
 		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
-		"swsusp ${bootinf} ${bootdev}:${resumepart};" \
 		"run devargs;" \
 		"run loadimage;" \
 		"bootm ${imgaddr}\0" \
