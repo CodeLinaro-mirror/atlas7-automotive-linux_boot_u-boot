@@ -269,7 +269,15 @@
 		"run loadfdt;" \
 		"run loadimage;" \
 		"run fdtresize;" \
-		"bootz ${imgaddr} - ${fdtaddr}\0"
+		"bootz ${imgaddr} - ${fdtaddr}\0" \
+	"devseboot_mp=" \
+		"set bootpart 1; " \
+		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
+		"swsusp ${bootinf} ${bootdev}:${resumepart};" \
+		"run devargs;" \
+		"set imgfile /mpImage; " \
+		"run loadimage;" \
+		"bootm ${imgaddr}\0"
 
 #define CONFIG_KERNEL_INDEX			"kernel_index"
 #define CONFIG_RECOVERY_INDEX			"recovery_index"

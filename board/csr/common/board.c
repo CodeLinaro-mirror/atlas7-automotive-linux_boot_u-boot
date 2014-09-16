@@ -271,7 +271,11 @@ static void sirfsoc_check_boot_status(void)
 							SIRFSOC_BOOT_STATUS) |
 							MP_MODE_BOOT,
 							SIRFSOC_BOOT_STATUS);
+#ifndef SECURE_BOOT
 					setenv("bootcmd", "run devboot_mp");
+#else
+					setenv("bootcmd", "run devseboot_mp");
+#endif
 				}
 			} else {
 				printf("last kernel booting failed, change kernel index and try again\n");
