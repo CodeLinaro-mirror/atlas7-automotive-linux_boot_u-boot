@@ -19,7 +19,13 @@
 
 #include <config.h>
 #include <version.h>
+#include <linux/linkage.h>
+#include <asm/system.h>
+#include <asm-offsets.h>
 #include <asm/arch/cpu.h>
+#include <asm/arch/uart.h>
+#include <asm/arch/clkc.h>
+#include <asm/arch/ipc.h>
 
         .macro WAITCPUIOBRGBESYNCING
 1:
@@ -33,7 +39,131 @@
 lowlevel_init:
 
 #ifdef CONFIG_ARCH_ATLAS7
-	mov	pc, lr
+
+### dependent mode:
+### m3load -> wakeup_m3 -> load_stage2 -> launch_stage2 -> start.s
+### independent mode:
+### load_stage2 -> launch_stage2 -> start.s
+###
+
+	/* check whether already in DDR  */
+	ldr     r1, =CONFIG_SYS_SDRAM_BASE
+	adr     r2, lowlevel_init
+	cmp     r1, r2
+	blt     _exit
+
+	/* check boot mode  */
+	ldr     r0, =CPU_BOOT_CFG
+	ldr     r1, [r0]
+	ands    r1, r1, #M3_BOOT_TYPE_INDEP
+	bne	independent_mode /* branch to independent process */
+
+	/* enter dependent mode, load firmware for M3 if needed*/
+	#check dependent mode wakeup in sram
+	ldr     r0, =CLKC_RSTC_STATUS
+	ldr     r1, [r0]
+	ldr     r2, =0x08001000
+	ands    r1, r1, r2
+	beq     m3load
+
+	ldr     r0, =PWRC_SCRATCH_PAD2_F
+	ldr     r1, [r0]
+	ldr     r2, =M3_SRAM_BASE
+	cmp     r1, r2
+	blt     m3load
+
+	b       load_stage2
+_exit:
+	mov     pc, lr
+	### main procedure end ###
+	b       .   /* never be here */
+
+
+	/** load 2nd stage u-boot **/
+ENTRY(load_stage2)
+	/* ROM_LOAD_IDX */
+	ldr     r0, =ROM_LOAD_INDEX
+	ldr     r1, =0x1
+	str     r1,[r0]
+	/* ROM_LAUNCH_ADDR */
+	ldr     r0, =P_BOOTLOADER_LAUNCH_ADRS
+	ldr     r1, =launch_stage2
+	str     r1, [r0]
+	/* ROM_RETURN_ADRS */
+	ldr     r0, =ROM_RETURN_ADRS
+	ldr     r1, [r0]
+	bx      r1
+	b	.
+	.ltorg
+ENDPROC(load_stage2)
+
+	/** lauch uboot stage2 **/
+ENTRY(launch_stage2)
+	mov     r4,#0x10
+pr:
+	#print 'E'
+	mov     r0,#0x45
+	bl      printch
+	subs    r4, r4, #1
+	bne     pr
+	b       _start  /* return to start.s */
+	.ltorg
+ENDPROC(launch_stage2)
+
+	/** m3load: A7 ROM code load firmware for m3 **/
+ENTRY(m3load)
+	#load image for m3
+	/* ROM_LOAD_IDX */
+	ldr     r0, =ROM_LOAD_INDEX
+	ldr     r1, =0x2
+	str     r1,[r0]
+	/* ROM_LAUNCH_ADDR */
+	ldr     r0, =P_BOOTLOADER_LAUNCH_ADRS
+	adr     r1, wakeup_m3
+	str     r1, [r0]
+	/* ROM_RETURN_ADRS */
+	ldr     r0, =ROM_RETURN_ADRS
+	ldr     r1, [r0]
+	bx      r1
+	b	.
+	.ltorg
+ENDPROC(m3load)
+
+	/** wakeup_m3: A7 wake up m3 by IPC **/
+ENTRY(wakeup_m3)
+	ldr     r0, =CLKC_ROOT_CLK_EN1_SET
+	ldr     r1, =0x1000
+	str     r1, [r0] 			/* enable ipc clock */
+	ldr     r0, =M3_WAKEUP_FLAG_ADDR
+	ldr     r1, =M3_WAKEUP_FLAG_VALID   /* wakeup flag */
+	str     r1, [r0]
+	ldr     r0, =M3_WAKEUP_JUMP_ADDR
+	ldr     r1, =0x00004000 	/* M3 code jump to here */
+	str     r1, [r0]
+	ldr     r0, =IPC_TRGT2_INIT0_1
+	ldr     r1, =0xFFFFFFFF
+	str     r1, [r0]
+	b       load_stage2
+ENDPROC(wakeup_m3)
+
+independent_mode:
+	b       load_stage2
+	b       .
+
+	/** printch: print char to uart1 **/
+ENTRY(printch)
+	stmfd   sp!, {r5-r7, lr}
+1:
+	ldr     r6, =UART1_TXFIFO_STATUS
+	ldr     r7, [r6]
+	ldr     r5, =0x20
+	ands    r7, r7, r5
+	bne     1b
+	ldr     r6, =UART1_TXFIFO_DATA
+	str     r0,[r6]
+	ldmfd   sp!, {r5-r7, pc}
+ENDPROC(printch)
+
 #endif
 
 #ifdef DO_CS_PATCH
