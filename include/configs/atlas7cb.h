@@ -38,8 +38,8 @@
  * enable the below two if we want Linux/Android running in non-security
  * mode with a security backend
  */
-#define CONFIG_CSRVISOR_SUPPORT		1
-#define CONFIG_ARMV7_NONSEC		1
+/*#define CONFIG_CSRVISOR_SUPPORT		1*/
+/*#define CONFIG_ARMV7_NONSEC		1*/
 
 #ifdef CONFIG_CSRVISOR_SUPPORT
 #define CONFIG_CSRVISOR_PADDR		0x5fc00000
@@ -49,17 +49,11 @@
 
 /* for FPGA, some components have different address with PXP */
 
-/*#define ATLAG7_FPGA		1*/
+#define ATLAG7_FPGA		1
 #ifdef CONFIG_CSRVISOR_SUPPORT
-#ifdef ATLAG7_FPGA
-#define SMP_PEN_ADDR		0x4008004
-#define SMP_WAKEMAGIC_ADDR	0x4008000
-#define SMP_WAKEMAGIC_VALUE	0x3CAF5D62
-#else
 #define SMP_PEN_ADDR		0x186202bc
 #define SMP_WAKEMAGIC_ADDR	0x186202b8
 #define SMP_WAKEMAGIC_VALUE	0x3CAF5D62
-#endif
 #endif
 
 #define CONFIG_ARM_GIC_BASE_ADDRESS 0x10300000
@@ -109,6 +103,7 @@
 #define CONFIG_SIRF_SDHCI			1
 #define CONFIG_SIRF_MMC_MAX_CLK			20000000
 #define CONFIG_MMC_SDMA				1
+#define CONFIG_MMC2_ENABLE
 
 /* NAND */
 /*#define CONFIG_SIRF_NANDDISK */
@@ -230,12 +225,15 @@
 #ifdef CONFIG_CSRVISOR_SUPPORT
 #define CONFIG_BOOTDELAY			0
 #else
-#define CONFIG_BOOTDELAY			3
+#define CONFIG_BOOTDELAY			1
 #endif
 #define CONFIG_BOOT_TIMEOUT			30
 
 #ifndef CONFIG_CSRVISOR_SUPPORT
-#define CONFIG_BOOTCOMMAND			"run devboot"
+#define CONFIG_BOOTCOMMAND    "ext4load mmc 0:1 ${imgaddr} zImage 0;"\
+	"ext4load mmc 0:1 ${fdtaddr} dtb 0;"\
+	"run devboot"
+
 #else
 #define CONFIG_BOOTCOMMAND			"go cfc00000"
 #define CONFIG_BOOTCOMMAND2			"go 40008000"
