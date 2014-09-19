@@ -264,7 +264,7 @@
 		"set bootpart 1; " \
 		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
 		"run devargs;" \
-		"set imgfile /zImage; " \
+		"set imgfile /mpImage; " \
 		"set fdtfile /dtb; " \
 		"run loadfdt;" \
 		"run loadimage;" \
