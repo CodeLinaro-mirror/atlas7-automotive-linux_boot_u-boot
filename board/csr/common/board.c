@@ -586,15 +586,27 @@ void reset_cpu(unsigned long ignored)
 #ifdef CONFIG_ARCH_ATLAS7
 void sirfsoc_ioc_set_sd(void)
 {
-	sirfsoc_ioc_set_func_sel(REG_8_SD_CMD_2);
-	sirfsoc_ioc_set_func_sel(REG_8_SD_DATA_2_0);
-	sirfsoc_ioc_set_func_sel(REG_8_SD_DATA_2_1);
-	sirfsoc_ioc_set_func_sel(REG_8_SD_DATA_2_2);
-	sirfsoc_ioc_set_func_sel(REG_8_SD_DATA_2_3);
-	sirfsoc_ioc_set_func_sel(REG_8_SD_CLK_2);
-	sirfsoc_ioc_set_func_sel(REG_7_SD_CD_B_2);
-	sirfsoc_ioc_set_func_sel(REG_7_SD_VCC_ON_2);
-	sirfsoc_ioc_set_func_sel(REG_7_SD_WP_B_2);
+	u32 val;
+
+	val = REG_3_SD_CLK_2_MASK | REG_3_SD_CMD_2_MASK;
+	val |= REG_3_SD_DAT_2_0_MASK | REG_3_SD_DAT_2_1_MASK;
+	val |=  REG_3_SD_DAT_2_2_MASK | REG_3_SD_DAT_2_3_MASK;
+	writel(val, SW_TOP_FUNC_SEL_REG_CLR(3));
+
+	val = (1 << REG_3_SD_CLK_2_SHIFT) | (1 << REG_3_SD_CMD_2_SHIFT);
+	val |= (1 << REG_3_SD_DAT_2_0_SHIFT) | (1 << REG_3_SD_DAT_2_1_SHIFT);
+	val |= (1 << REG_3_SD_DAT_2_2_SHIFT) | (1 << REG_3_SD_DAT_2_3_SHIFT);
+	writel(val, SW_TOP_FUNC_SEL_REG_SET(3));
+
+	val = REG_16_SD_CD_B_2_MASK | REG_16_SD_WP_B_2_MASK;
+	writel(val, SW_TOP_FUNC_SEL_REG_CLR(16));
+
+	val = (2 << REG_16_SD_CD_B_2_SHIFT) | (2 << REG_16_SD_WP_B_2_SHIFT);
+	writel(val, SW_TOP_FUNC_SEL_REG_SET(16));
+
+	val = SW_RTC_IN_DISABLE_1_REG_CLR_SD2__SD_CD_B_2;
+	writel(val, SW_RTC_IN_DISABLE_1_REG_CLR);
+
 }
 #endif
 
