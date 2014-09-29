@@ -192,6 +192,7 @@ int spi_xfer(struct spi_slave *slave, unsigned int bitlen, const void *dout,
 		wr_regl(sirf_slave, SIRFSOC_SPI_CTRL,
 			rd_regl(sirf_slave, SIRFSOC_SPI_CTRL) |
 			SIRFSOC_SPI_ENA_AUTO_CLR);
+
 		/*
 		 * step 2 frame len and mode setting:1 byte sigle frame;
 		 * >1 byte multi frame.
@@ -207,6 +208,7 @@ int spi_xfer(struct spi_slave *slave, unsigned int bitlen, const void *dout,
 		min_val = min(256, data_len);
 		wr_regl(sirf_slave, SIRFSOC_SPI_TX_DMA_IO_LEN, min_val - 1);
 		wr_regl(sirf_slave, SIRFSOC_SPI_RX_DMA_IO_LEN, min_val - 1);
+
 		/* step 3 fill data into TX fifo */
 		while (min_val--) {
 			if (ptx)
@@ -216,6 +218,7 @@ int spi_xfer(struct spi_slave *slave, unsigned int bitlen, const void *dout,
 			wr_regl(sirf_slave, SIRFSOC_SPI_TXFIFO_DATA, data);
 		}
 		set_timer(data_len);
+
 		/* step 4 enable transfer and check if RX completed */
 		wr_regl(sirf_slave, SIRFSOC_SPI_TX_RX_EN, SIRFSOC_SPI_RX_EN |
 			SIRFSOC_SPI_TX_EN);
@@ -232,6 +235,7 @@ int spi_xfer(struct spi_slave *slave, unsigned int bitlen, const void *dout,
 			spi_dbg("timeout because no frame end\n");
 			break;
 		}
+
 		/* step 5 fetch data from RX fifo */
 		while (min_val--) {
 			data = rd_regl(sirf_slave, SIRFSOC_SPI_RXFIFO_DATA);
