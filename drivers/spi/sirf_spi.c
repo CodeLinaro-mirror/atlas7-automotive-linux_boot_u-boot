@@ -30,6 +30,7 @@
 #define SIRF_SPI_CLK	(1*MHZ)
 #define CLKSPERBYTE     (8*200)
 #define SPI_TIMEOUT(bytes)   ((((u64)(bytes+5))*CLKSPERBYTE)/(MHZ/1000000))
+#define min(x, y)	((x) > (y) ? (y) : (x))
 enum sirf_cs_mode {
 	HARD_CTL_MODE,
 	RISC_IO_MODE,
@@ -165,6 +166,7 @@ int spi_xfer(struct spi_slave *slave, unsigned int bitlen, const void *dout,
 	u32 data = 0;
 	const u8 *ptx = dout;
 	u8 *prx = din;
+	int min_val;
 	if (!bitlen)
 		goto out;
 	if (bitlen % 8) {
@@ -174,38 +176,68 @@ int spi_xfer(struct spi_slave *slave, unsigned int bitlen, const void *dout,
 	data_len = bitlen / 8;
 	if (flags & SPI_XFER_BEGIN)
 		spi_cs_activate(slave);
-	wr_regl(sirf_slave, SIRFSOC_SPI_INT_STATUS, SIRFSOC_SPI_INT_MASK_ALL);
-	wr_regl(sirf_slave,
-		SIRFSOC_SPI_TXFIFO_OP, SIRFSOC_SPI_FIFO_RESET);
-	wr_regl(sirf_slave,
-		SIRFSOC_SPI_TXFIFO_OP, SIRFSOC_SPI_FIFO_START);
-	wr_regl(sirf_slave,
-		SIRFSOC_SPI_RXFIFO_OP, SIRFSOC_SPI_FIFO_RESET);
-	wr_regl(sirf_slave,
-		SIRFSOC_SPI_RXFIFO_OP, SIRFSOC_SPI_FIFO_START);
-	wr_regl(sirf_slave,
-		SIRFSOC_SPI_TX_RX_EN, SIRFSOC_SPI_RX_EN | SIRFSOC_SPI_TX_EN);
 	while (data_len) {
-		wr_regl(sirf_slave,
-			SIRFSOC_SPI_INT_STATUS, SIRFSOC_SPI_INT_MASK_ALL);
-		set_timer(data_len);
-		if (ptx)
-			data = *ptx++;
+		/* step 1 initial setting include fifo reset, intr_stat clear */
+		wr_regl(sirf_slave, SIRFSOC_SPI_TX_RX_EN, 0);
+		wr_regl(sirf_slave, SIRFSOC_SPI_TXFIFO_OP,
+			SIRFSOC_SPI_FIFO_RESET);
+		wr_regl(sirf_slave, SIRFSOC_SPI_TXFIFO_OP,
+			SIRFSOC_SPI_FIFO_START);
+		wr_regl(sirf_slave, SIRFSOC_SPI_RXFIFO_OP,
+			SIRFSOC_SPI_FIFO_RESET);
+		wr_regl(sirf_slave, SIRFSOC_SPI_RXFIFO_OP,
+			SIRFSOC_SPI_FIFO_START);
+		wr_regl(sirf_slave, SIRFSOC_SPI_INT_STATUS,
+			SIRFSOC_SPI_INT_MASK_ALL);
+		wr_regl(sirf_slave, SIRFSOC_SPI_CTRL,
+			rd_regl(sirf_slave, SIRFSOC_SPI_CTRL) |
+			SIRFSOC_SPI_ENA_AUTO_CLR);
+		/*
+		 * step 2 frame len and mode setting:1 byte sigle frame;
+		 * >1 byte multi frame.
+		 */
+		if (data_len == 1)
+			wr_regl(sirf_slave, SIRFSOC_SPI_CTRL,
+				rd_regl(sirf_slave, SIRFSOC_SPI_CTRL) &
+				~SIRFSOC_SPI_MUL_DAT_MODE);
 		else
-			data = 0xff;
-		wr_regl(sirf_slave,
-			SIRFSOC_SPI_TXFIFO_DATA, data);
-		while ((rd_regl(sirf_slave,
-			SIRFSOC_SPI_RXFIFO_STATUS) &
-			SIRFSOC_SPI_FIFO_EMPTY))
-			udelay(1);
-		data = rd_regl(sirf_slave, SIRFSOC_SPI_RXFIFO_DATA);
-		if (prx)
-			*prx++ = data;
-		data_len--;
+			wr_regl(sirf_slave, SIRFSOC_SPI_CTRL,
+				rd_regl(sirf_slave, SIRFSOC_SPI_CTRL) |
+				SIRFSOC_SPI_MUL_DAT_MODE);
+		min_val = min(256, data_len);
+		wr_regl(sirf_slave, SIRFSOC_SPI_TX_DMA_IO_LEN, min_val - 1);
+		wr_regl(sirf_slave, SIRFSOC_SPI_RX_DMA_IO_LEN, min_val - 1);
+		/* step 3 fill data into TX fifo */
+		while (min_val--) {
+			if (ptx)
+				data = *ptx++;
+			else
+				data = 0xff;
+			wr_regl(sirf_slave, SIRFSOC_SPI_TXFIFO_DATA, data);
+		}
+		set_timer(data_len);
+		/* step 4 enable transfer and check if RX completed */
+		wr_regl(sirf_slave, SIRFSOC_SPI_TX_RX_EN, SIRFSOC_SPI_RX_EN |
+			SIRFSOC_SPI_TX_EN);
+		min_val = min(256, data_len);
+		if (min_val == 1)
+			while ((rd_regl(sirf_slave, SIRFSOC_SPI_RXFIFO_STATUS) &
+				SIRFSOC_SPI_FIFO_EMPTY) && !is_timeout())
+				;
+		else
+			while (!(rd_regl(sirf_slave, SIRFSOC_SPI_INT_STATUS) &
+				SIRFSOC_SPI_RX_IO_DMA) && !is_timeout())
+				;
 		if (is_timeout()) {
-			spi_dbg("spi xfer timeout occur\n");
-			return -1;
+			spi_dbg("timeout because no frame end\n");
+			break;
+		}
+		/* step 5 fetch data from RX fifo */
+		while (min_val--) {
+			data = rd_regl(sirf_slave, SIRFSOC_SPI_RXFIFO_DATA);
+			if (prx)
+				*prx++ = data;
+			data_len--;
 		}
 	}
 out:
