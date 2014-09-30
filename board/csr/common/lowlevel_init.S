@@ -138,7 +138,11 @@ ENTRY(wakeup_m3)
 	ldr     r1, =M3_WAKEUP_FLAG_VALID   /* wakeup flag */
 	str     r1, [r0]
 	ldr     r0, =M3_WAKEUP_JUMP_ADDR
-	ldr     r1, =0x00004000 	/* M3 code jump to here */
+#ifdef A7DA_M3_SRAM
+	ldr r1, =0x17e00000 /* M3 code jump to here */
+#else
+	ldr r1, =0x00004000 /* M3 code jump to here */
+#endif
 	str     r1, [r0]
 	ldr     r0, =IPC_TRGT2_INIT0_1
 	ldr     r1, =0xFFFFFFFF

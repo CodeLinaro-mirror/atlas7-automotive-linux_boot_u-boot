@@ -50,6 +50,7 @@
 /* for FPGA, some components have different address with PXP */
 
 #define ATLAG7_FPGA		1
+/*#define A7DA_M3_SRAM	1*/
 #ifdef CONFIG_CSRVISOR_SUPPORT
 #define SMP_PEN_ADDR		0x186202bc
 #define SMP_WAKEMAGIC_ADDR	0x186202b8
