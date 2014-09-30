@@ -901,9 +901,11 @@ void check_pmic_id(void)
 void ft_board_setup(void *blob, bd_t *bd)
 {
 	ft_board_sd_setup(blob);
+#ifndef CONFIG_ARCH_ATLAS7
 	if (!ft_board_fixup_lcd(blob))
 		printf("To fix the lcd fdt wrong\n");
 	check_pmic_id();
+#endif
 }
 
 #if defined (CONFIG_HAVE_OWN_RESET)
