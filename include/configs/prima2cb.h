@@ -204,6 +204,7 @@
 		"lpj=7995392 " \
 		"real_root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
 		"root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
+		"rootwait " \
 		"block.events_dfl_poll_msecs=2000 " \
 		"scert_start=${scert_start} " \
 		"scert_size=${scert_size} " \

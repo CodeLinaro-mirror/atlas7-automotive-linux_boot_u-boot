@@ -206,6 +206,7 @@
 		"lpj=7995392 " \
 		"real_root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
 		"root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
+		"rootwait " \
 		"scert_start=${scert_start} " \
 		"scert_size=${scert_size} " \
 		"kernel_index=${kernel_index} " \
