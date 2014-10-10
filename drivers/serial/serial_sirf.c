@@ -20,6 +20,7 @@
 #include <common.h>
 #include <asm/io.h>
 #include <asm/arch/uart.h>
+#include <asm/arch/clkc.h>
 #include <serial.h>
 
 DECLARE_GLOBAL_DATA_PTR;
@@ -110,6 +111,8 @@ void uart0_ini(int baudrate, int stop_bit_num,
 	u32 uart_baud_rate;
 	u32 val;
 
+	writel(CLKC_ROOT_CLK_EN0_SET_GNSSM_IO, CLKC_ROOT_CLK_EN0_SET);
+	writel(CLKC_LEAF_CLK_EN3_SET_UART0_IO_CLKEN, CLKC_LEAF_CLK_EN3_SET);
 	uart_baud_rate = (io_clk * 2 + baudrate * sample_div)
 			/ (baudrate * sample_div * 2) - 1;
 
@@ -151,7 +154,7 @@ int sirfsoc_serial_init(void)
 
 	  int baud_rate = 115200;
 	  int sample_div = 15;
-	  int clock_speed = 20000000; /*FPGA 20MHz clock*/
+	  int clock_speed = 26000000;
 	  uart0_ini(baud_rate,
 			   UART_1_STOP_BIT,
 			   UART_8_DATA_BIT,
