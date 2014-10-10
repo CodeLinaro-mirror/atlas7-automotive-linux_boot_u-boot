@@ -105,7 +105,7 @@
 #define CONFIG_SIRF_MMC_MAX_CLK			20000000
 #define CONFIG_MMC_SDMA				1
 #define CONFIG_MMC2_ENABLE
-
+#define CONFIG_MMC0_ENABLE
 /* NAND */
 /*#define CONFIG_SIRF_NANDDISK */
 
@@ -224,17 +224,16 @@
 #define CONFIG_KERNEL_INDEX			"kernel_index"
 #define CONFIG_RECOVERY_INDEX			"recovery_index"
 #ifdef CONFIG_CSRVISOR_SUPPORT
-#define CONFIG_BOOTDELAY			0
+#define CONFIG_BOOTDELAY			3
 #else
-#define CONFIG_BOOTDELAY			1
+#define CONFIG_BOOTDELAY			3
 #endif
 #define CONFIG_BOOT_TIMEOUT			30
 
 #ifndef CONFIG_CSRVISOR_SUPPORT
-#define CONFIG_BOOTCOMMAND    "ext4load mmc 0:1 ${imgaddr} zImage 0;"\
-	"ext4load mmc 0:1 ${fdtaddr} dtb 0;"\
-	"run devboot"
-
+#define CONFIG_BOOTCOMMAND    "ext4load mmc 1:2 40008000 zImage-v1 0;"\
+	"ext4load mmc 1:2 40900000 dtb-v1 0;"\
+	"bootz 40008000 - 40900000"
 #else
 #define CONFIG_BOOTCOMMAND			"go cfc00000"
 #define CONFIG_BOOTCOMMAND2			"go 40008000"
