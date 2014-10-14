@@ -54,6 +54,7 @@ DECLARE_GLOBAL_DATA_PTR;
 #define ATLAS6_BOOTMODE_SD2		2
 #define ATLAS6_REALBOOTMODE		0xa8008034
 #define ATLAS6_BM_SERIAL		8
+#define ATLAS7_BOOTMODE_REG		0x1023001c
 
 enum mmcbootmode {
 	BM_SD0,
@@ -80,13 +81,20 @@ static int getmmcbootmode(void)
 		return BM_SPI;
 	else
 		return BM_OTHER;
-#elif defined(CONFIG_ARCH_ATLASVI)
+#endif
+#if defined(CONFIG_ARCH_ATLASVI)
 	bootmedia = readl(ATLAS6_REALBOOTMODE) & 0xf;
 	if (bootmedia == ATLAS6_BM_SERIAL)
 		/* boot from launcher through uart, check board bootmode */
 		bootmedia =
 		readl(NAND_BASE + NAND_BOOTMODE) & ATLAS6_BOOTMODE_NAND_MASK;
+#endif
 
+#if defined(CONFIG_ARCH_ATLAS7)
+	bootmedia = readl(ATLAS7_BOOTMODE_REG) & 0xf;
+#endif
+
+#if defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_ATLAS7)
 	if ((bootmedia & 0x7) == 0x2)
 		return BM_SD1;
 	else if ((bootmedia & 0x7) == 0x3)
@@ -97,8 +105,6 @@ static int getmmcbootmode(void)
 		return BM_SPI;
 	else
 		return BM_OTHER;
-#else
-	return -1;
 #endif
 }
 
@@ -371,7 +377,7 @@ int board_init(void)
 	 */
 	boot_media &= 0xf;
 	nand_boot = (boot_media != 0xd && boot_media != 0xe);
-#elif defined(CONFIG_ARCH_ATLASVI)
+#elif defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_ATLAS7)
 	/*
 	 * nand and sd0 share the same slot
 	 * 0x3: sd0
@@ -415,9 +421,6 @@ int board_late_init(void)
 
 	sect_size = 512;
 
-#if defined(CONFIG_ARCH_ATLAS7)
-	boot_media = 0; /* FIXME: should be implemented when EVB ready */
-#endif
 #if defined(CONFIG_ARCH_PRIMAII)
 	boot_mode = readl(NAND_BASE + NAND_BOOTMODE) & 0x3f;
 	boot_media = getmmcbootmode();
@@ -441,7 +444,12 @@ int board_late_init(void)
 		readl(NAND_BASE + NAND_BOOTMODE) & ATLAS6_BOOTMODE_NAND_MASK;
 	else
 		boot_media = boot_media & ATLAS6_BOOTMODE_NAND_MASK;
+#endif
+#if defined(CONFIG_ARCH_ATLAS7)
+	boot_media = readl(ATLAS7_BOOTMODE_REG) & 0xf;
+#endif
 
+#if defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_ATLAS7)
 	switch (boot_media) {
 	case 0x0:
 	case 0x6:
@@ -639,40 +647,12 @@ static void board_sdhci_init(int sdx_boot, int quirks, int index)
 
 int board_mmc_init(bd_t *bis)
 {
-	int quirks, sdx_boot;
+	int quirks, sdx_boot, sd1_index;
 	bool nanddev, sd1_init;
 #ifdef CONFIG_ARCH_MARCO
 	writel(0x00000fff, PADCTRL_PAD_CD_0_SET);
 #endif
 
-#ifdef CONFIG_ARCH_ATLAS7
-	/* FIXME: boot_media should be implemented when EVB ready */
-	printf("%s: setting ioc for sd ...", __func__);
-	sirfsoc_ioc_set_sd();
-	printf("done\n");
-	printf("%s: add sd card...", __func__);
-#ifdef CONFIG_MMC0_ENABLE
-	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC0_IDX),
-			CONFIG_SIRF_MMC_MAX_CLK, 400000,
-			(SDHCI_QUIRK_REG32_RW |
-			SDHCI_QUIRK_BROKEN_VOLTAGE |
-			SDHCI_QUIRK_WAIT_SEND_CMD |
-			SDHCI_QUIRK_AUTO_STOP_CMD12));
-#endif
-
-#ifdef CONFIG_MMC2_ENABLE
-	sirf_sdhci_init(SD_REG_BASE(CONFIG_SIRF_MMC2_IDX),
-			CONFIG_SIRF_MMC_MAX_CLK, 400000,
-			(SDHCI_QUIRK_REG32_RW |
-			SDHCI_QUIRK_BROKEN_VOLTAGE |
-			SDHCI_QUIRK_WAIT_SEND_CMD |
-			SDHCI_QUIRK_AUTO_STOP_CMD12));
-
-#endif
-
-	printf("done\n");
-	return 0;
-#endif
 	sdx_boot = getmmcbootmode();
 	/*
 	 * nand and sd0 share the same slot, so only enable sd0 pinumx
@@ -680,11 +660,7 @@ int board_mmc_init(bd_t *bis)
 	 */
 	nanddev = get_dev("nand", 0) && get_dev("nand", 0)->blksz;
 
-#if defined(CONFIG_ARCH_PRIMAII) || defined(CONFIG_ARCH_ATLASVI)
 	sd1_init = (sdx_boot == BM_SD1 || sdx_boot == BM_OTHER);
-#else
-	sd1_init = (sdx_boot != -1);
-#endif
 	/*
 	 * in spi1 boot mode if can't init nand flash, think sd card
 	 * insert in slot 0, otherwise nand is inserted.
@@ -707,7 +683,7 @@ int board_mmc_init(bd_t *bis)
 		}
 		/* enable sd1 */
 		clrbits_le32(GPIO_PAD_EN(0), (1 << 27) | (1 << 28) | (1 << 29));
-
+		sd1_index = CONFIG_SIRF_MMC1_IDX;
 #elif defined(CONFIG_ARCH_ATLASVI)
 		/* enable sd0 */
 		if (!nanddev) {
@@ -719,10 +695,16 @@ int board_mmc_init(bd_t *bis)
 		clrbits_le32(RSC_PIN_MUX, 1 << 11);
 		clrbits_le32(GPIO_PAD_EN(0), (1 << 27) | (1 << 28) | (1 << 29));
 		setbits_le32(CLKC_CLK_EN1, CLK_SDIO23_EN);
+		sd1_index = CONFIG_SIRF_MMC1_IDX;
+#elif defined(CONFIG_ARCH_ATLAS7)
+		printf("%s: setting ioc for sd ...", __func__);
+		sirfsoc_ioc_set_sd();
+		printf("done\n");
+		printf("%s: add sd card...", __func__);
+		sd1_index = CONFIG_SIRF_MMC2_IDX;
 #endif
-		board_sdhci_init(sdx_boot, quirks, CONFIG_SIRF_MMC1_IDX);
+		board_sdhci_init(sdx_boot, quirks, sd1_index);
 	}
-
 	return 0;
 }
 

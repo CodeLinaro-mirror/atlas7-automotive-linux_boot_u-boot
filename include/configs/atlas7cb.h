@@ -180,16 +180,15 @@
 	"bootinf=nand\0" \
 	"bootdev=0\0" \
 	"bootpart=2\0" \
-	"resumepart=3\0" \
-	"rootpart=5\0" \
-	"fdtaddr=0x42008000\0" \
+	"rootpart=3\0" \
+	"fdtaddr=0x40900000\0" \
 	"imgaddr=0x40008000\0" \
 	"bootcfgaddr=0x02007000\0" \
 	"meminfo=0\0" \
 	"bootcfgfile=/boot.cfg\0"\
-	"fdtfile=/dtb\0" \
+	"fdtfile=/dtb-v1\0" \
 	"rcvfdtfile=/rcv_dtb\0" \
-	"imgfile=/uImage\0" \
+	"imgfile=/zImage-v1\0" \
 	"rcvfile=/recovery.img\0" \
 	"kernel_index=0\0" \
 	"recovery_index=0\0" \
@@ -198,7 +197,9 @@
 		"earlyprintk resumewait " \
 		"mem=${meminfo} " \
 		"console=ttySiRF1 " \
-		"lpj=7995392\0" \
+		"lpj=7995392 " \
+		"root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
+		"rootwait\0" \
 	"loadbootcfg=" \
 		"load ${bootinf} ${bootdev}:${bootpart} " \
 		"${bootcfgaddr} ${bootcfgfile}\0" \
@@ -218,7 +219,9 @@
 		"fdt addr ${fdtaddr};" \
 		"fdt resize\0" \
 	"devboot=" \
-		"print;" \
+		"run devargs;" \
+		"run loadfdt;" \
+		"run loadimage;" \
 		"bootz ${imgaddr} - ${fdtaddr}\0"
 
 #define CONFIG_KERNEL_INDEX			"kernel_index"
@@ -231,9 +234,7 @@
 #define CONFIG_BOOT_TIMEOUT			30
 
 #ifndef CONFIG_CSRVISOR_SUPPORT
-#define CONFIG_BOOTCOMMAND    "ext4load mmc 1:2 40008000 zImage-v1 0;"\
-	"ext4load mmc 1:2 40900000 dtb-v1 0;"\
-	"bootz 40008000 - 40900000"
+#define CONFIG_BOOTCOMMAND    "run devboot"
 #else
 #define CONFIG_BOOTCOMMAND			"go cfc00000"
 #define CONFIG_BOOTCOMMAND2			"go 40008000"
