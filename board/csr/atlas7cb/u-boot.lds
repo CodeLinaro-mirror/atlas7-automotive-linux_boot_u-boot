@@ -1,8 +1,5 @@
 /*
  * Copyright (C) 2014 Cambridge Silicon Radio Limited
- * Xianglong Du<Xianglong.Du@csr.com>
- *
- * SPDX-License-Identifier:    GPL-2.0+
  */
 
 OUTPUT_FORMAT("elf32-littlearm", "elf32-littlearm", "elf32-littlearm")
@@ -17,7 +14,10 @@ SECTIONS
 	{
 		*(.__image_copy_start)
 		CPUDIR/start.o (.text*)
-		board/csr/common/built-in.o (.text*)
+		* (.text.s_init)
+        * (.text.__udelay)
+		board/csr/atlas7cb/built-in.o (.text*)
+        board/csr/common/built-in.o (.text*)
 		*(.text*)
 	}
 

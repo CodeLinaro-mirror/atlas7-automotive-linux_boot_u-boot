@@ -52,6 +52,8 @@ lowlevel_init:
 	cmp     r1, r2
 	blt     _exit
 
+	bl      s_init
+
 	/* check boot mode  */
 	ldr     r0, =CPU_BOOT_CFG
 	ldr     r1, [r0]
