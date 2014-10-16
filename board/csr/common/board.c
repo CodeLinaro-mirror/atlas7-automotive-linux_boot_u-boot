@@ -601,6 +601,13 @@ void sirfsoc_ioc_set_sd(void)
 	val = REG_16_SD_CD_B_2_MASK | REG_16_SD_WP_B_2_MASK;
 	writel(val, SW_TOP_FUNC_SEL_REG_CLR(16));
 
+	/* make the sd2 clock drive strength lower */
+	val = SD_CLK_2_DRIVESTRENGTH_MASK;
+	writel(val, SW_TOP_FUNC_SEL_REG_CLR(82));
+
+	val = 0x2;
+	writel(val, SW_TOP_FUNC_SEL_REG_SET(82));
+
 	val = (2 << REG_16_SD_CD_B_2_SHIFT) | (2 << REG_16_SD_WP_B_2_SHIFT);
 	writel(val, SW_TOP_FUNC_SEL_REG_SET(16));
 
