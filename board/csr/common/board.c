@@ -353,6 +353,7 @@ static void wakeup_secondary_core(void)
 
 extern void spi_init(void);
 extern void sirf_dm9000_hw_init(void);
+extern void video_hw_init(void);
 int board_init(void)
 {
 	unsigned int boot_media, nand_boot;
@@ -405,6 +406,10 @@ int board_init(void)
 	 */
 	writel(readl(CLKC_CLK_EN1) | CLK_PWM_EN, CLKC_CLK_EN1);
 	writel(readl(CLKC_CLK_EN0) | CLK_LCD_EN, CLKC_CLK_EN0);
+
+#if defined(CONFIG_ARCH_ATLASVI) && defined(CONFIG_SIRF_LCD)
+	video_hw_init();
+#endif
 
 	return 0;
 }
