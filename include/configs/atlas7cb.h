@@ -199,6 +199,7 @@
 		"console=ttySiRF1 " \
 		"lpj=7995392 " \
 		"root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
+		"clk_ignore_unused " \
 		"rootwait\0" \
 	"loadbootcfg=" \
 		"load ${bootinf} ${bootdev}:${bootpart} " \
