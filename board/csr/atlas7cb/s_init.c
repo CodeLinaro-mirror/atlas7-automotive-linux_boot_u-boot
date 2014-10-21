@@ -139,6 +139,47 @@ static int ddr_freq_set(unsigned int target_ddr_freq, unsigned int xtal_freq)
 	return final_ddr_freq_x16;
 }
 
+
+static int ddr_freq_set_600_26(void)
+{
+	unsigned int Fout;
+	int divq;
+	unsigned int Fvco;
+	unsigned int divr;
+	int divf;
+	unsigned int final_ddr_freq_x16;
+	unsigned int target_ddr_freq;
+	unsigned int xtal_freq;
+
+	target_ddr_freq = 600;
+	xtal_freq = 26;
+	Fout = 300; /* fout=target_ddr_freq >> 1 */;
+	divq = 4; /*  log_2_n_round_up(12);  4*/
+	if ((divq < 1) || (divq > 5))
+		return 0xee100000;
+
+	Fvco = Fout << divq; /* 300*16=4800 */
+	divr = 0;
+	divf = 91; /* (Fvco  / (26) / 2 - 1) */
+	if (divf > 511)
+		divf = 511;
+	if (divf < 0)
+		divf = 0;
+	writel(divf | (divr << 16), CLKC_MEMPLL_AB_FREQ);
+	writel((1 << 12) | (divq << 0) | 0x110, CLKC_MEMPLL_AB_CTRL1);
+
+	modify_reg(CLKC_MEMPLL_AB_CTRL0, ~0x00000010, 0);
+	modify_reg(CLKC_MEMPLL_AB_CTRL0, 0xffffffff, 1);
+	/* xtal_freq * (divf + 1) * 2 / (divr + 1); */
+	Fvco = xtal_freq * (divf + 1) * 2;
+	final_ddr_freq_x16 = Fvco << (5 - divq);
+
+	poll_reg(CLKC_MEMPLL_AB_STATUS, 1, 1, 100000, -1);
+
+	return final_ddr_freq_x16;
+}
+
+
 /*
  * TODO: figure out the ddr controller setting sequence
  * and split into sub functions.
@@ -458,5 +499,5 @@ static void s_clock_init(void)
 void s_init(void)
 {
 	s_clock_init();
-	ddr_init(ddr_freq_set(600, 26), 200);
+	ddr_init(ddr_freq_set_600_26(), 200);
 }
