@@ -260,6 +260,8 @@
 #define CONFIG_CMD_EXT4_WRITE
 #define CONFIG_CMDLINE_EDITING
 #define CONFIG_AUTO_COMPLETE
+#define CONFIG_CMD_IOBG	1
+
 /* undef to save memory */
 #define CONFIG_SYS_LONGHELP
 

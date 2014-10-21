@@ -37,6 +37,8 @@
 
 #ifdef CONFIG_ARCH_MARCO
 #define CPU_IO_BRIDGE			0xC1000000
+#elif defined(CONFIG_ARCH_ATLAS7)
+#define CPU_IO_BRIDGE			0x18840000
 #else
 #define CPU_IO_BRIDGE			0x80030000
 #endif
@@ -48,7 +50,12 @@
 #define SYS_PWRC_BASE			0x3000
 #define PWRC_BASE_PHYS			(CPU_IO_BRIDGE + SYS_PWRC_BASE)
 #define PWRC_PDN_CTRL			0x0
+#ifdef CONFIG_ARCH_ATLAS7
+#define PWRC_PON_STATUS			0x8
+#define PWRC_PDN_CTRL_CLR			0x4
+#else
 #define PWRC_PON_STATUS			0x4
+#endif
 #define PWRC_SCRATCH_PAD1		0x18
 #define PWRC_SCRATCH_PAD3		0x20
 #define PWRC_WARM_BOOT_BIT		0x1
@@ -74,6 +81,7 @@
 #define CPU_BOOT_CFG            CPU_REG(0x001C)
 #define M3_BOOT_TYPE_INDEP		0x10
 #define M3_SRAM_BASE			0x17E00000
+#define M3_ROM_BASE			0x17E20000
 
 #define PWRC_FAST_DOMAIN_BASE           0x188D0000
 
