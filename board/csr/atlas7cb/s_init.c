@@ -423,6 +423,22 @@ static int ddr_init(unsigned int ddr_freq_x16, unsigned int apb_freq)
 
 static void s_clock_init(void)
 {
+	u32 divr, divf;
+	u32 val;
+
+	/* set cpupll  divider value to support 800Mhz */
+	divr = 1;
+	divf = 122;
+	writel((divr << CLKC_CPUPLL_AB_FREQ_DIVR_SHIFT) |
+		 (divf << CLKC_CPUPLL_AB_FREQ_DIVF_SHIFT), CLKC_CPUPLL_AB_FREQ);
+	modify_reg(CLKC_CPUPLL_AB_CTRL0, ~(CLKC_CPUPLL_AB_CTRL0_SSE), 0);
+	modify_reg(CLKC_CPUPLL_AB_CTRL1, ~(CLKC_CPUPLL_AB_CTRL1_DIVQ1_MASK), 2);
+	modify_reg(CLKC_CPUPLL_AB_CTRL1, ~(0), CLKC_CPUPLL_AB_CTRL1_ENABLE1);
+	modify_reg(CLKC_CPUPLL_AB_CTRL0, ~(0), CLKC_CPUPLL_AB_CTRL0_RSB);
+
+	poll_reg(CLKC_CPUPLL_AB_STATUS, 0x1, 0x1, 1000, -1);
+	writel(4, CLKC_CPU_CLK_SEL);
+
 	writel(CLKC_ROOT_CLK_EN0_SET_SDPHY01 |
 		  CLKC_ROOT_CLK_EN0_SET_MEDIAM_IO |
 		  CLKC_ROOT_CLK_EN0_SET_VDIFM_IO, CLKC_ROOT_CLK_EN0_SET);
@@ -435,6 +451,8 @@ static void s_clock_init(void)
 		  CLKC_LEAF_CLK_EN4_SET_SYS2PCI2_IO_CLKEN |
 		  CLKC_LEAF_CLK_EN4_SET_SDIO01_SDPHY01_CLKEN,
 		 CLKC_LEAF_CLK_EN4_SET);
+
+
 }
 
 void s_init(void)

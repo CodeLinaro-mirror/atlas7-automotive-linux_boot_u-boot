@@ -1,6 +1,5 @@
 /*
  * Copyright (C) 2014 Cambridge Silicon Radio Limited
- * Xianglong Du<Xianglong.Du@csr.com>
  *
  * SPDX-License-Identifier:		GPL-2.0+
  */
@@ -326,5 +325,28 @@
 #define CLKC_LEAF_CLK_EN3_SET_THGNSSM_IO_CLKEN		BIT(14)
 #define CLKC_LEAF_CLK_EN3_SET_CCSEC_SEC_CLKEN		BIT(15)
 #define CLKC_LEAF_CLK_EN3_SET_CCPUB_SEC_CLKEN		BIT(16)
+
+/* fields for register CLKC_CPUPLL_AB_FREQ */
+#define CLKC_CPUPLL_AB_FREQ_DIVF_MASK				0x1ff
+#define CLKC_CPUPLL_AB_FREQ_DIVF_SHIFT				0
+#define CLKC_CPUPLL_AB_FREQ_DIVR_MASK				0x7
+#define CLKC_CPUPLL_AB_FREQ_DIVR_SHIFT				16
+
+/* fields for register CLKC_CPUPLL_AB_CTRL0 */
+#define CLKC_CPUPLL_AB_CTRL0_RSB					BIT(0)
+#define CLKC_CPUPLL_AB_CTRL0_BYPASS					BIT(4)
+#define CLKC_CPUPLL_AB_CTRL0_RANGE					BIT(8)
+#define CLKC_CPUPLL_AB_CTRL0_SSE					BIT(12)
+
+/* fields for register CLKC_CPUPLL_AB_CTRL1 */
+#define CLKC_CPUPLL_AB_CTRL1_DIVQ1_MASK             0x7
+#define CLKC_CPUPLL_AB_CTRL1_DIVQ1_SHIFT            0
+#define CLKC_CPUPLL_AB_CTRL1_DIVQ2_MASK             0x7
+#define CLKC_CPUPLL_AB_CTRL1_DIVQ2_SHIFT            4
+#define CLKC_CPUPLL_AB_CTRL1_DIVQ3_MASK             0x7
+#define CLKC_CPUPLL_AB_CTRL1_DIVQ3_SHIFT            8
+#define CLKC_CPUPLL_AB_CTRL1_ENABLE1                BIT(12)
+#define CLKC_CPUPLL_AB_CTRL1_ENABLE2                BIT(13)
+#define CLKC_CPUPLL_AB_CTRL1_ENABLE3                BIT(14)
 
 #endif
