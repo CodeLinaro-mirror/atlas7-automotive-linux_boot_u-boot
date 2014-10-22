@@ -94,7 +94,7 @@ static unsigned int cycles(unsigned int time_in_ps, unsigned int freq_in_16mhz)
 
 	c = (unsigned
 	     int)(((unsigned long int)time_in_ps *
-		   (unsigned long int)freq_in_16mhz + 15999999) / 16000000);
+		   (unsigned long int)freq_in_16mhz + 15999999) >> 24);
 
 	while (o) {
 		c *= 2;
@@ -339,8 +339,8 @@ static int ddr_init(unsigned int ddr_freq_x16, unsigned int apb_freq)
 	modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x40001);
 	WAIT_PGSR0_IDONE(0xee110000);
 
-	writel(cycles(1000000 / 2, ddr_freq_x16), ATLAS7_MEMC_TOGCNT1U);
-	writel(cycles(100000 / 2, ddr_freq_x16), ATLAS7_MEMC_TOGCNT100N);
+	writel(cycles(1000000 >> 1, ddr_freq_x16), ATLAS7_MEMC_TOGCNT1U);
+	writel(cycles(100000 >> 1, ddr_freq_x16), ATLAS7_MEMC_TOGCNT100N);
 	writel(200, ATLAS7_MEMC_TINIT);
 	writel(500, ATLAS7_MEMC_TRSTH);
 
@@ -367,7 +367,7 @@ static int ddr_init(unsigned int ddr_freq_x16, unsigned int apb_freq)
 	writel(0x1, ATLAS7_MEMC_POWCTL);
 	poll_reg(ATLAS7_MEMC_POWSTAT, 1, 1, 100000, -1);
 
-	writel((int)(tREFI / 100), ATLAS7_MEMC_TREFI);
+	writel((int)(tREFI >> 7), ATLAS7_MEMC_TREFI);
 	writel(tMRDn, ATLAS7_MEMC_TMRD);
 	writel(tRFC_cycles, ATLAS7_MEMC_TRFC);
 	writel(tRP_cycles, ATLAS7_MEMC_TRP);
