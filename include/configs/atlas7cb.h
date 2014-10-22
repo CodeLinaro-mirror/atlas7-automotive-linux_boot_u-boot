@@ -106,21 +106,21 @@
 #define CONFIG_MMC_SDMA				1
 #define CONFIG_MMC2_ENABLE
 #define CONFIG_MMC0_ENABLE
-/* NAND */
-/*#define CONFIG_SIRF_NANDDISK */
 
+/* NAND */
+/* #define CONFIG_SIRF_NANDDISK */
 #ifdef CONFIG_SIRF_NANDDISK
  /*
   * when use USB MSD to update uboot, we do not know what is the total size
   * of uboot. The update shell will write to this sector to indicate the
   * uboot has been finished to transfer
   */
-#define CONFIG_UBOOT_COMMIT_FLAG_ADDR	0x200000
+#define CONFIG_NANDDISK_BOOTZONE_SIZE	(0x200000)
 #define CONFIG_NANDDISK_CODE_SIZE	(0x200000)
 /*fix at 96M, so that need not rebuild nanddisk.bin for each ram size*/
-#define CONFIG_NANDDISK_ENTRY_PADDR	0x06000000
+#define CONFIG_NANDDISK_ENTRY_PADDR	0x46000000
 #define CONFIG_NANDDISK_ENTRY_VADDR	\
-	(KERNEL_MEM_BASE + CONFIG_NANDDISK_ENTRY_PADDR)
+	(CONFIG_NANDDISK_ENTRY_PADDR)
 #define CONFIG_CMD_NANDDISK
 #define CONFIG_NANDDISK_DEBUG		0
 #endif /*CONFIG_SIRF_NANDDISK*/

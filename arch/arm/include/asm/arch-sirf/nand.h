@@ -25,7 +25,13 @@
 
 #define NAND_TIMEOUT			0x000FFFFF
 
+
+#if defined(CONFIG_ARCH_PRIMAII) || defined(CONFIG_ARCH_ATLASVI)
 #define NAND_BASE			0xb0030000
+#elif defined(CONFIG_ARCH_ATLAS7)
+#define NAND_BASE			0x17050000
+#endif
+
 #define NAND_BOOTMODE			0x0000
 #define NAND_WAIT0			0x0004
 #define NAND_WAIT1			0x0008
@@ -74,7 +80,16 @@
 #define NAND_SRAM(n)			(0x4000 + (n) * 4)
 
 /* interrupt controller */
+#if defined(CONFIG_ARCH_PRIMAII)
 #define INT_BASE			0x80020000
+#define  CHIP_ID_PA			(INT_BASE + 0x44)
+#elif defined(CONFIG_ARCH_ATLASVI)
+#define INT_BASE			0x80020000
+#define  CHIP_ID_PA			(INT_BASE + 0x34)
+#elif defined(CONFIG_ARCH_ATLAS7)
+#define INT_BASE			0x10220000
+#define  CHIP_ID_PA			(INT_BASE + 0x48)
+#endif
 #define INT_DMACMASK			0x0054
 
 /*

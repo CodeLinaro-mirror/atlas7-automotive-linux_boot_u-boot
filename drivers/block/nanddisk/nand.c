@@ -16,6 +16,11 @@
 #include <asm/arch/timer.h>
 #include <asm/arch/uart.h>
 #include <asm/arch/efuse.h>
+
+#if defined(CONFIG_ARCH_ATLAS7)
+#include <asm/arch/ioctop.h>
+#endif
+
 #include "nanddisk.h"
 #include <part.h>
 #include <asm/io.h>
@@ -52,6 +57,16 @@ static int nanddisk_resouce[] = {
 	UART1_MODULE_BASE,
 	EFUSE_BASE
 };
+#elif defined(CONFIG_ARCH_ATLAS7)
+
+static int nanddisk_resouce[] = {
+	OST_MODULE_BASE,
+	CLK_CTRL_BASE,
+	IOC_TOP_BASE,
+	NAND_BASE,
+	INT_BASE,
+	UART1_MODULE_BASE
+};
 #endif
 
 static block_dev_desc_t nanddisk_dev_desc;
@@ -73,12 +88,6 @@ static block_dev_desc_t nanddisk_dev_desc;
  * linux can support max 4k sector size block device
 */
 #define LINUX_MAX_SECTOR_SIZE_SHIFT   12
-
-#if defined(CONFIG_ARCH_PRIMAII)
-#define  CHIP_ID_PA        0x80020044
-#elif defined(CONFIG_ARCH_ATLASVI)
-#define  CHIP_ID_PA        0x80020034
-#endif
 
 static unsigned CHIP_ID;
 
