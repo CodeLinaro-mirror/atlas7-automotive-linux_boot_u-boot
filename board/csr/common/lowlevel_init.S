@@ -141,7 +141,7 @@ ENTRY(wakeup_m3)
 	str     r1, [r0]
 	ldr     r0, =M3_WAKEUP_JUMP_ADDR
 #ifdef A7DA_M3_SRAM
-	ldr r1, =0x17e00000 /* M3 code jump to here */
+	ldr r1, =M3_SRAM_BASE /* M3 code jump to here */
 #else
 	ldr r1, =0x00004000 /* M3 code jump to here */
 #endif
@@ -152,8 +152,25 @@ ENTRY(wakeup_m3)
 	b       load_stage2
 ENDPROC(wakeup_m3)
 
+/*m3 romcode got false boot mode on first boot, retry xip boot as workaround*/
+ENTRY(xip_wakeup_m3)
+	 ldr r0, =CLKC_ROOT_CLK_EN1_SET
+	 ldr r1, =0x1000
+	 str r1, [r0] /* enable ipc clock */
+	 ldr r0, =M3_WAKEUP_FLAG_ADDR
+	 ldr r1, =M3_WAKEUP_FLAG_VALID /* wakeup flag */
+	 str r1, [r0]
+	 ldr r0, =M3_WAKEUP_JUMP_ADDR
+	 ldr r1, =M3_ROM_BASE /* M3 code jump to here */
+	 str r1, [r0]
+	 ldr r0, =IPC_TRGT2_INIT0_1
+	 ldr r1, =0xFFFFFFFF
+	 str r1, [r0]
+	 b load_stage2
+ENDPROC(xip_wakeup_m3)
+
 independent_mode:
-	b       load_stage2
+	b       xip_wakeup_m3
 	b       .
 
 	/** printch: print char to uart1 **/
