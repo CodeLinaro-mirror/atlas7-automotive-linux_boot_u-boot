@@ -33,17 +33,18 @@
 #define CONFIG_SYS_LDSCRIPT		"board/csr/atlas7cb/u-boot.lds"
 
 #define CONFIG_SYS_L2CACHE_OFF         1
+#define CONFIG_SYS_MEM_TOP_HIDE        (256 << 20)
 
 /*
  * enable the below two if we want Linux/Android running in non-security
  * mode with a security backend
  */
-/*#define CONFIG_CSRVISOR_SUPPORT		1*/
-/*#define CONFIG_ARMV7_NONSEC		1*/
+#define CONFIG_CSRVISOR_SUPPORT		1
+#define CONFIG_ARMV7_NONSEC		1
 
 #ifdef CONFIG_CSRVISOR_SUPPORT
 #define CONFIG_CSRVISOR_PADDR		0x5fc00000
-#define CONFIG_CSRVISOR_VADDR		0xcfc00000
+#define CONFIG_CSRVISOR_VADDR		0xdfc00000
 #define CONFIG_CSRVISOR_MEM_SIZE	0x400000
 #endif
 
@@ -181,10 +182,12 @@
 	"bootdev=0\0" \
 	"bootpart=2\0" \
 	"rootpart=3\0" \
+	"csrvisoraddr=0x5fc00000\0" \
 	"fdtaddr=0x40900000\0" \
 	"imgaddr=0x40008000\0" \
 	"bootcfgaddr=0x02007000\0" \
 	"meminfo=0\0" \
+	"csrvisorfile=/csrvisor.bin\0" \
 	"bootcfgfile=/boot.cfg\0"\
 	"fdtfile=/dtb-v1\0" \
 	"rcvfdtfile=/rcv_dtb\0" \
@@ -201,6 +204,9 @@
 		"root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
 		"clk_ignore_unused " \
 		"rootwait\0" \
+	"loadcsrvisor=" \
+		"load ${bootinf} ${bootdev}:${bootpart} " \
+		"${csrvisoraddr} ${csrvisorfile}\0" \
 	"loadbootcfg=" \
 		"load ${bootinf} ${bootdev}:${bootpart} " \
 		"${bootcfgaddr} ${bootcfgfile}\0" \
@@ -237,8 +243,8 @@
 #ifndef CONFIG_CSRVISOR_SUPPORT
 #define CONFIG_BOOTCOMMAND    "run devboot"
 #else
-#define CONFIG_BOOTCOMMAND			"go cfc00000"
-#define CONFIG_BOOTCOMMAND2			"go 40008000"
+#define CONFIG_BOOTCOMMAND			"run loadcsrvisor; go 0x5fc00000"
+#define CONFIG_BOOTCOMMAND2			"run devboot"
 #endif
 
 
