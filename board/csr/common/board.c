@@ -19,6 +19,7 @@
  */
 
 #include <common.h>
+#include <video_fb.h>
 #include <asm/io.h>
 #include <asm/processor.h>
 #include <asm/arch/mmc.h>
@@ -353,7 +354,6 @@ static void wakeup_secondary_core(void)
 
 extern void spi_init(void);
 extern void sirf_dm9000_hw_init(void);
-extern void video_hw_init(void);
 int board_init(void)
 {
 	unsigned int boot_media, nand_boot;

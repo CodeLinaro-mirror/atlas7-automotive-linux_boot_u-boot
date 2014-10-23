@@ -183,6 +183,4 @@ struct vidinfo {
 	unsigned int		vee;
 };
 
-void video_hw_init(void);
-
 #endif
