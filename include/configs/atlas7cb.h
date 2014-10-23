@@ -233,11 +233,7 @@
 
 #define CONFIG_KERNEL_INDEX			"kernel_index"
 #define CONFIG_RECOVERY_INDEX			"recovery_index"
-#ifdef CONFIG_CSRVISOR_SUPPORT
-#define CONFIG_BOOTDELAY			3
-#else
-#define CONFIG_BOOTDELAY			3
-#endif
+#define CONFIG_BOOTDELAY			1
 #define CONFIG_BOOT_TIMEOUT			30
 
 #ifndef CONFIG_CSRVISOR_SUPPORT
