@@ -16,6 +16,7 @@ SECTIONS
 		CPUDIR/start.o (.text*)
 		* (.text.s_init)
         * (.text.__udelay)
+        * (*.g_pll_tbl)
 		board/csr/atlas7cb/built-in.o (.text*)
         board/csr/common/built-in.o (.text*)
 		*(.text*)
