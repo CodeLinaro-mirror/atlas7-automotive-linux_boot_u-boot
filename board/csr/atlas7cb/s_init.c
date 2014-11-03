@@ -674,11 +674,22 @@ static void clk_src_init(void)
 	writel(SEL_SYS1, CLKC_GPU_CLK_SEL);
 	__udelay(1);
 
-	/* GNSS clock sel */
-	writel(8 << SYS1_SFT, CLKC_GNSS_CLK_CFG);
-	writel(SYS1_EN, CLKC_GNSS_CLK_DIVENA);
-	writel(SEL_SYS1, CLKC_GNSS_CLK_SEL);
+    /* GNSS clock sel: sys0 qa15 */
+	writel(7 << SYS0_SFT, CLKC_GNSS_CLK_CFG);
+	writel(SYS0_EN, CLKC_GNSS_CLK_DIVENA);
+	poll_reg(CLKC_GNSS_CLK_SEL_STATUS, 1, 1, 10000, -1);
+	writel(SEL_SYS0, CLKC_GNSS_CLK_SEL);
+	poll_reg(CLKC_GNSS_CLK_SEL_STATUS, 1, 1, 10000, -1);
+	writel(0x400, CLKC_LEAF_CLK_EN3_SET);
 	__udelay(1);
+
+	writel(0x400, CLKC_RSTC_UNIT_SW_RST3_SET);
+	__udelay(1);
+	writel(0x400, CLKC_LEAF_CLK_EN3_CLR);
+	__udelay(1);
+	writel(0x400, CLKC_RSTC_UNIT_SW_RST3_CLR);
+	__udelay(1);
+	writel(0x400,  CLKC_LEAF_CLK_EN3_SET);
 
 	/* Pre-sel clock source */
 	writel((15 << S2_20_SFT) | (7 << S1_20_SFT) | (5 << S1_19_SFT) |
