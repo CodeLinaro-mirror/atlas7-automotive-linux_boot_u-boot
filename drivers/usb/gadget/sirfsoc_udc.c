@@ -14,6 +14,7 @@
 #include <config.h>
 #include <asm/io.h>
 #include <asm/arch/clk.h>
+#include <asm/arch/clkc.h>
 #include <asm/arch/rsc.h>
 #include <asm/arch/rst.h>
 #include <usbdevice.h>
@@ -182,17 +183,30 @@ static void usbcd_hw_init(u32 addr)
 
 static void usbcd_clk_enable(int enable, u32 clkbit)
 {
-	if (enable)
+#ifndef CONFIG_ARCH_ATLAS7
+if (enable)
 		setbits_le32(CLKC_CLK_EN0, CLK_USB1_EN);
 	else
 		clrbits_le32(CLKC_CLK_EN0, CLK_USB1_EN);
+#else
+	if (enable)
+		setbits_le32(CLKC_LEAF_CLK_EN4_SET, (1 << 11) | (1 << 13));
+	else
+		setbits_le32(CLKC_LEAF_CLK_EN4_CLR, (1 << 11) | (1 << 13));
+#endif
 }
 
 static void sirfsoc_reset_block(unsigned num)
 {
+#ifndef CONFIG_ARCH_ATLAS7
 	setbits_le32(RESET_SR0, RESET_SR_USB1_RST);
 	udelay(500);
 	clrbits_le32(RESET_SR0, RESET_SR_USB1_RST);
+#else
+	setbits_le32(CLKC_RSTC_UNIT_SW_RST4_CLR, 1 << 9);
+	udelay(500);
+	setbits_le32(CLKC_RSTC_UNIT_SW_RST4_SET, 1 << 9);
+#endif
 }
 
 int udc_init(rx_callback pfrxdone)
@@ -203,20 +217,32 @@ int udc_init(rx_callback pfrxdone)
 	usbcd_init_flag = 1;
 	memset(usbcd_db, 0, sizeof(struct udc_global_var));
 
-	/* CONFIG_USB1 */
+#ifndef CONFIG_ARCH_ATLAS7
 	/* reset usb1 block */
 	sirfsoc_reset_block(1);
 	usbcd_db->addr = USB1_REG_BASE;
 	usbcd_db->clkbit = CLK_USB1_EN;
+#else
+	/* reset usb0 block */
+	sirfsoc_reset_block(1);
+	usbcd_db->addr = USB0_REG_BASE;
+	usbcd_db->clkbit = CLK_USB0_EN;
+#endif
 
 	/* switch to USB mode */
+#ifndef CONFIG_ARCH_ATLAS7
 	clrbits_le32(RSC_USB_UART_SHARE, USBUART_SHARE_EN);
 	WRITE_REG(usbcd_db->addr,
 		  READ_REG(usbcd_db->addr, USBOTG_PHY) | 0x8000000,
 		  USBOTG_PHY);
 	udelay(10);			/* here wait at least 10us */
 	setbits_le32(RSC_USB_UART_SHARE, USB1_MODE_SEL);/* select usb1 mode */
-	udelay(10);
+#else
+	WRITE_REG(usbcd_db->addr,
+		  READ_REG(usbcd_db->addr, USBOTG_PHY) | 0x8000000,
+		  USBOTG_PHY);
+#endif
+	udelay(10);			/* here wait at least 10us */
 	WRITE_REG(usbcd_db->addr,
 		  READ_REG(usbcd_db->addr, USBOTG_PHY) & 0xf7ffffff,
 		  USBOTG_PHY);
@@ -232,11 +258,12 @@ int udc_init(rx_callback pfrxdone)
 		memset(usbcd_db->td[i], 0, sizeof(struct dTD));
 	}
 
+#ifndef CONFIG_ARCH_ATLAS7
 	/* enable usb phy pll */
 	clrbits_le32(RSC_USBPHY_PLL_CTRL, USBPHY_PLL_POWERDOWN);
 	clrbits_le32(RSC_USBPHY_PLL_CTRL, USBPHY_PLL_LOCK);
 	udelay(500);
-
+#endif
 	/* enable the usb sys clock */
 	usbcd_clk_enable(1, usbcd_db->clkbit);
 

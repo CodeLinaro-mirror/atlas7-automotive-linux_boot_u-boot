@@ -593,6 +593,8 @@ static void clk_src_init(void)
 	writel(SYS1_EN, CLKC_USBPHY_CLK_DIVENA);
 	writel(SEL_SYS1, CLKC_USBPHY_CLK_SEL);
 	__udelay(1);
+	writel((1<<1) | (1<<18), CLKC_ROOT_CLK_EN1_SET);
+	writel((0xf << 11), CLKC_LEAF_CLK_EN4_SET);
 
 	/* bt clock sel */
 	writel(12 << SYS0_SFT, CLKC_BTSS_CLK_CFG);
@@ -689,12 +691,11 @@ static void clk_src_init(void)
 }
 
 /* clk_src_late_init() will be called in 2nd stage */
-
 static void clk_src_late_init(void)
 {
-    /* ioclk */
+	/* ioclk */
 	writel(3, CLKC_IO_CLK_SEL);
-    /* sdphy01 clock sel */
+	/* sdphy01 clock sel */
 	writel(9 << SYS0_SFT, CLKC_SDPHY01_CLK_CFG);
 	writel(SYS0_EN, CLKC_SDPHY01_CLK_DIVENA);
 	writel(SEL_SYS0, CLKC_SDPHY01_CLK_SEL);

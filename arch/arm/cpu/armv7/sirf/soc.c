@@ -30,7 +30,7 @@ static void sirfsoc_fw_mem_remap(u32 vaddr_base, u32 paddr_base,
 	end_idx = (vaddr_base + size) >> 20;
 
 	for (i = start_idx; i < end_idx; i++)
-		page_table[i] = (page_table[i] & 0xFFFFFUL) |
+		page_table[i] = (page_table[i] & 0xFFFF0UL) |
 			(paddr_base + ((i - start_idx) << 20)) | opt;
 }
 
@@ -64,10 +64,17 @@ void dram_bank_mmu_setup(int bank)
 			     DCACHE_OFF);
 #endif
 #ifdef CONFIG_SIRF_UMS
+#ifdef CONFIG_ARCH_ATLAS7
+	sirfsoc_fw_mem_remap(USB_RUNTIME_MEM_BASE,
+			     USB_RUNTIME_MEM_BASE,
+			     USB_RUNTIME_MEM_SIZE,
+			     DCACHE_OFF);
+#else
 	sirfsoc_fw_mem_remap(USB_RUNTIME_MEM_BASE,
 			     USB_RUNTIME_MEM_BASE - KERNEL_MEM_BASE,
 			     USB_RUNTIME_MEM_SIZE,
 			     DCACHE_OFF);
+#endif
 #endif
 #ifdef CONFIG_CSRVISOR_SUPPORT
 	sirfsoc_fw_mem_remap(CONFIG_CSRVISOR_VADDR,

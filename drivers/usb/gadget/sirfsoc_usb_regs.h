@@ -13,8 +13,13 @@
 /* #define CONFIG_FULL_SPEED_DEVICE */
 
 /* usb registers' base addresses */
+#ifdef CONFIG_ARCH_ATLAS7
+#define USB0_REG_BASE		0x17060000
+#define USB1_REG_BASE		0x17070000
+#else
 #define USB0_REG_BASE		0xb8000000
 #define USB1_REG_BASE		0xb8010000
+#endif
 
 /** USB controller registers **/
 

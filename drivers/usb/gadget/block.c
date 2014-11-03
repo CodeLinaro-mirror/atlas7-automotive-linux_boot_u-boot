@@ -82,6 +82,11 @@ static BOOT_DEVICE get_boot_dev(void)
 	}
 	return BOOT_DEV_INVALID;
 #endif
+
+#ifdef CONFIG_ARCH_ATLAS7
+	return BOOT_DEV_SD2_NORMAL;
+#endif
+
 }
 
 block_dev_desc_t *block_dev_init(void)
@@ -95,6 +100,9 @@ block_dev_desc_t *block_dev_init(void)
 
 		mmc_dev = (BOOT_DEV_SD0_NORMAL == boot_dev) ||
 			(BOOT_DEV_SD0_BOOTPART == boot_dev);
+#ifdef CONFIG_ARCH_ATLAS7
+		mmc_dev |= (BOOT_DEV_SD2_NORMAL == boot_dev);
+#endif
 
 		if (mmc_dev) {
 #ifdef CONFIG_MMC
