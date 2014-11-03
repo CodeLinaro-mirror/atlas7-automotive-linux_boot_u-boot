@@ -612,8 +612,6 @@ static void clk_src_init(void)
 	writel(SEL_SYS2, CLKC_RGMII_CLK_SEL);
 	__udelay(1);
 
-/* TODO: MMC driver should fix HS mode */
-#if FIXED_SD_CLK
 	/* sdphy01 clock sel */
 	writel(9 << SYS0_SFT, CLKC_SDPHY01_CLK_CFG);
 	writel(SYS0_EN, CLKC_SDPHY01_CLK_DIVENA);
@@ -637,7 +635,7 @@ static void clk_src_init(void)
 	writel(SYS0_EN, CLKC_SDPHY67_CLK_DIVENA);
 	writel(SEL_SYS0, CLKC_SDPHY67_CLK_SEL);
 	__udelay(1);
-#endif
+
 	/* CAN clock sel */
 	writel(24 << SYS1_SFT, CLKC_CAN_CLK_CFG);
 	writel(SYS1_EN, CLKC_CAN_CLK_DIVENA);
