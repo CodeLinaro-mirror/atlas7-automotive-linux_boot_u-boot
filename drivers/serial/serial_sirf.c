@@ -111,6 +111,11 @@ void uart0_ini(int baudrate, int stop_bit_num,
 	u32 uart_baud_rate;
 	u32 val;
 
+	writel(UART1_TXFIFO_RESET, UART1_TXFIFO_OP);
+	writel(UART1_RXFIFO_RESET, UART1_RXFIFO_OP);
+	__udelay(5000);
+	writel(UART1_TXFIFO_START, UART1_TXFIFO_OP);
+	writel(UART1_RXFIFO_START, UART1_RXFIFO_OP);
 	writel(CLKC_ROOT_CLK_EN0_SET_GNSSM_IO, CLKC_ROOT_CLK_EN0_SET);
 	writel(CLKC_LEAF_CLK_EN3_SET_UART0_IO_CLKEN, CLKC_LEAF_CLK_EN3_SET);
 	uart_baud_rate = (io_clk * 2 + baudrate * sample_div)
@@ -118,6 +123,7 @@ void uart0_ini(int baudrate, int stop_bit_num,
 
 	val = uart_baud_rate | ((sample_div - 1) << 16);
 	writel(val, UART0_DIVISOR);
+	writel(val, UART1_DIVISOR);
 
 	val = data_bit_num | (stop_bit_num << 2) | (parity_bit << 3);
 	writel(val, UART0_LINE_CTRL);
@@ -130,14 +136,15 @@ void uart0_ini(int baudrate, int stop_bit_num,
 
 	writel(0x06 | (0x04 << 10) | (0x02 << 20), UART0_TXFIFO_LEVEL_CHK);
 	writel(0x02 | (0x04 << 10) | (0x06 << 20), UART0_RXFIFO_LEVEL_CHK);
+
 	val = readl(UART0_TXRX_ENA_REG);
 	val |= UART0_RX_EN | UART0_TX_EN;
 	writel(val, UART0_TXRX_ENA_REG);
+	writel(val, UART1_TXRX_ENA_REG);
 	writel(UART0_TXFIFO_RESET, UART0_TXFIFO_OP);
 	writel(UART0_RXFIFO_RESET, UART0_RXFIFO_OP);
 	writel(UART0_TXFIFO_START, UART0_TXFIFO_OP);
 	writel(UART0_RXFIFO_START, UART0_RXFIFO_OP);
-
 	/*clear all pending uart interrupts*/
 	writel(UART_INT_MASK_ALL, UART0_INT_STATUS);
 	/*set set funcsel rxd_0 txd_0 of uart0*
@@ -154,7 +161,7 @@ int sirfsoc_serial_init(void)
 
 	  int baud_rate = 115200;
 	  int sample_div = 15;
-	  int clock_speed = 26000000;
+	  int clock_speed = 150000000;
 	  uart0_ini(baud_rate,
 			   UART_1_STOP_BIT,
 			   UART_8_DATA_BIT,

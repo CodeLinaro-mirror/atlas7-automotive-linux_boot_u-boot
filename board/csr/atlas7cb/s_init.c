@@ -591,7 +591,7 @@ static void clk_src_init(void)
 	/* usb phy clock sel */
 	writel(49 << SYS1_SFT, CLKC_USBPHY_CLK_CFG);
 	writel(SYS1_EN, CLKC_USBPHY_CLK_DIVENA);
-	writel(SEL_SYS3, CLKC_USBPHY_CLK_SEL);
+	writel(SEL_SYS1, CLKC_USBPHY_CLK_SEL);
 	__udelay(1);
 
 	/* bt clock sel */
@@ -612,29 +612,6 @@ static void clk_src_init(void)
 	writel(SEL_SYS2, CLKC_RGMII_CLK_SEL);
 	__udelay(1);
 
-	/* sdphy01 clock sel */
-	writel(9 << SYS0_SFT, CLKC_SDPHY01_CLK_CFG);
-	writel(SYS0_EN, CLKC_SDPHY01_CLK_DIVENA);
-	writel(SEL_SYS0, CLKC_SDPHY01_CLK_SEL);
-	__udelay(1);
-
-	/* sdphy23 clock sel */
-	writel(9 << SYS0_SFT, CLKC_SDPHY23_CLK_CFG);
-	writel(SYS0_EN, CLKC_SDPHY23_CLK_DIVENA);
-	writel(SEL_SYS0, CLKC_SDPHY23_CLK_SEL);
-	__udelay(1);
-
-	/* sdphy45 clock sel */
-	writel(9 << SYS0_SFT, CLKC_SDPHY45_CLK_CFG);
-	writel(SYS0_EN, CLKC_SDPHY45_CLK_DIVENA);
-	writel(SEL_SYS0, CLKC_SDPHY45_CLK_SEL);
-	__udelay(1);
-
-	/* sdphy67 clock sel */
-	writel(9 << SYS0_SFT, CLKC_SDPHY67_CLK_CFG);
-	writel(SYS0_EN, CLKC_SDPHY67_CLK_DIVENA);
-	writel(SEL_SYS0, CLKC_SDPHY67_CLK_SEL);
-	__udelay(1);
 
 	/* CAN clock sel */
 	writel(24 << SYS1_SFT, CLKC_CAN_CLK_CFG);
@@ -673,10 +650,10 @@ static void clk_src_init(void)
 	__udelay(1);
 
     /* GNSS clock sel: sys0 qa15 */
-	writel(7 << SYS0_SFT, CLKC_GNSS_CLK_CFG);
-	writel(SYS0_EN, CLKC_GNSS_CLK_DIVENA);
+	writel(8 << SYS1_SFT, CLKC_GNSS_CLK_CFG);
+	writel(SYS1_EN, CLKC_GNSS_CLK_DIVENA);
 	poll_reg(CLKC_GNSS_CLK_SEL_STATUS, 1, 1, 10000, -1);
-	writel(SEL_SYS0, CLKC_GNSS_CLK_SEL);
+	writel(SEL_SYS1, CLKC_GNSS_CLK_SEL);
 	poll_reg(CLKC_GNSS_CLK_SEL_STATUS, 1, 1, 10000, -1);
 	writel(0x400, CLKC_LEAF_CLK_EN3_SET);
 	__udelay(1);
@@ -693,9 +670,9 @@ static void clk_src_init(void)
 	writel((15 << S2_20_SFT) | (7 << S1_20_SFT) | (5 << S1_19_SFT) |
 		(4 << S1_18_SFT), CLKC_SHARED_DIVIDERS_CFG0);
 	writel((3 << S0_20_SFT) | (3 << S1_17_SFT), CLKC_SHARED_DIVIDERS_CFG1);
+	writel((1 << 0) | (1 << 4) | (1 << 8) | (1 << 12) |
+		(1 << 16) | (1 << 20), CLKC_SHARED_DIVIDERS_ENA);
 
-/* TODO: kernel paninc when set io 150Mhz */
-	/* writel(3, CLKC_IO_CLK_SEL); */
 	writel(4, CLKC_VDEC_CLK_SEL);
 	writel(4, CLKC_KAS_CLK_SEL);
 	writel(4, CLKC_SDR_CLK_SEL);
@@ -709,6 +686,38 @@ static void clk_src_init(void)
 	writel(7, CLKC_GMAC_CLK_SEL);
 	writel(7, CLKC_USB_CLK_SEL);
 	writel(7, CLKC_VIP_CLK_SEL);
+}
+
+/* clk_src_late_init() will be called in 2nd stage */
+
+static void clk_src_late_init(void)
+{
+    /* ioclk */
+	writel(3, CLKC_IO_CLK_SEL);
+    /* sdphy01 clock sel */
+	writel(9 << SYS0_SFT, CLKC_SDPHY01_CLK_CFG);
+	writel(SYS0_EN, CLKC_SDPHY01_CLK_DIVENA);
+	writel(SEL_SYS0, CLKC_SDPHY01_CLK_SEL);
+
+	/* sdphy23 clock sel */
+	writel(9 << SYS0_SFT, CLKC_SDPHY23_CLK_CFG);
+	writel(SYS0_EN, CLKC_SDPHY23_CLK_DIVENA);
+	writel(SEL_SYS0, CLKC_SDPHY23_CLK_SEL);
+
+	/* sdphy45 clock sel */
+	writel(9 << SYS0_SFT, CLKC_SDPHY45_CLK_CFG);
+	writel(SYS0_EN, CLKC_SDPHY45_CLK_DIVENA);
+	writel(SEL_SYS0, CLKC_SDPHY45_CLK_SEL);
+
+	/* sdphy67 clock sel */
+	writel(9 << SYS0_SFT, CLKC_SDPHY67_CLK_CFG);
+	writel(SYS0_EN, CLKC_SDPHY67_CLK_DIVENA);
+	writel(SEL_SYS0, CLKC_SDPHY67_CLK_SEL);
+}
+
+int board_postclk_init(void)
+{
+	clk_src_late_init();
 }
 
 static void s_clock_init(void)
