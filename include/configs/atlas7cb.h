@@ -29,7 +29,6 @@
 #define CONFIG_LZO				1
 
 /* linkage */
-#define CONFIG_SKIP_LOWLEVEL_INIT	1
 #define CONFIG_SYS_LDSCRIPT		"board/csr/atlas7cb/u-boot.lds"
 
 #define CONFIG_SYS_L2CACHE_OFF         1
