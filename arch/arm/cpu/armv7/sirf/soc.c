@@ -33,10 +33,24 @@ static void sirfsoc_fw_mem_remap(u32 vaddr_base, u32 paddr_base,
 		page_table[i] = (page_table[i] & 0xFFFFFUL) |
 			(paddr_base + ((i - start_idx) << 20)) | opt;
 }
+
 void dram_bank_mmu_setup(int bank)
 {
-	sirfsoc_fw_mem_remap
-	(PHYS_DRAM_BASE, PHYS_DRAM_BASE, PHYS_DRAM_SIZE, DCACHE_WRITEBACK);
+	unsigned long dram_map_size = PHYS_DRAM_SIZE;
+#ifdef CONFIG_SYS_MEM_TOP_HIDE
+	dram_map_size -= CONFIG_SYS_MEM_TOP_HIDE;
+#endif
+#ifdef CONFIG_CSRVISOR_SUPPORT
+	/*
+	 * the last 1MB includes security page table and SMP wakeup logic
+	 * it seems it causes some cache sync problem.
+	 * TODO: move all of them to SRAM and block SRAM from NS by NoC
+	 * firewall
+	 */
+	dram_map_size -= 1024 * 1024UL;
+#endif
+	sirfsoc_fw_mem_remap(PHYS_DRAM_BASE, PHYS_DRAM_BASE, dram_map_size,
+			     DCACHE_WRITEBACK);
 
 #ifdef CONFIG_SIRF_NANDDISK
 	sirfsoc_fw_mem_remap(CONFIG_NANDDISK_ENTRY_VADDR,
