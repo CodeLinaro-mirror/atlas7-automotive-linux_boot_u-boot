@@ -35,16 +35,16 @@
 #define CONFIG_SYS_MEM_TOP_HIDE        (256 << 20)
 
 /*
- * enable the below two if we want Linux/Android running in non-security
+ * enable this if we want Linux/Android running in non-security
  * mode with a security backend
  */
 #define CONFIG_CSRVISOR_SUPPORT		1
-#define CONFIG_ARMV7_NONSEC		1
 
 #ifdef CONFIG_CSRVISOR_SUPPORT
 #define CONFIG_CSRVISOR_PADDR		0x5fc00000
 #define CONFIG_CSRVISOR_VADDR		0xdfc00000
 #define CONFIG_CSRVISOR_MEM_SIZE	0x400000
+#define CONFIG_ARMV7_NONSEC		1
 #endif
 
 /* for FPGA, some components have different address with PXP */
