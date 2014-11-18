@@ -691,7 +691,7 @@ static void clk_src_init(void)
 }
 
 /* clk_src_late_init() will be called in 2nd stage */
-static void clk_src_late_init(void)
+void clk_src_late_init(void)
 {
 	/* ioclk */
 	writel(3, CLKC_IO_CLK_SEL);
@@ -716,10 +716,6 @@ static void clk_src_late_init(void)
 	writel(SEL_SYS0, CLKC_SDPHY67_CLK_SEL);
 }
 
-int board_postclk_init(void)
-{
-	clk_src_late_init();
-}
 
 static void s_clock_init(void)
 {

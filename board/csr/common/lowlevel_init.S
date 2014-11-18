@@ -108,6 +108,7 @@ pr:
 	bl      printch
 	subs    r4, r4, #1
 	bne     pr
+	bl		clk_src_late_init
 	b       _start  /* return to start.s */
 	.ltorg
 ENDPROC(launch_stage2)
