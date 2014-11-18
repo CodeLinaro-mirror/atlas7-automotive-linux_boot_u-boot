@@ -451,7 +451,7 @@ int board_late_init(void)
 		boot_media = boot_media & ATLAS6_BOOTMODE_NAND_MASK;
 #endif
 #if defined(CONFIG_ARCH_ATLAS7)
-	boot_media = readl(ATLAS7_BOOTMODE_REG) & 0xf;
+	boot_media = readl(ATLAS7_BOOTMODE_REG) & 0x7;
 #endif
 
 #if defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_ATLAS7)
