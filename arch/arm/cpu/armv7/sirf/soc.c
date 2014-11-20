@@ -36,7 +36,10 @@ static void sirfsoc_fw_mem_remap(u32 vaddr_base, u32 paddr_base,
 
 void dram_bank_mmu_setup(int bank)
 {
+#define ARM_SECTION_BIT_NS              (1 << 19)
 	unsigned long dram_map_size = PHYS_DRAM_SIZE;
+	unsigned long dram_map_attr = DCACHE_WRITEBACK;
+
 #ifdef CONFIG_SYS_MEM_TOP_HIDE
 	dram_map_size -= CONFIG_SYS_MEM_TOP_HIDE;
 #endif
@@ -48,9 +51,10 @@ void dram_bank_mmu_setup(int bank)
 	 * firewall
 	 */
 	dram_map_size -= 1024 * 1024UL;
+	dram_map_attr |= ARM_SECTION_BIT_NS;
 #endif
 	sirfsoc_fw_mem_remap(PHYS_DRAM_BASE, PHYS_DRAM_BASE, dram_map_size,
-			     DCACHE_WRITEBACK);
+			     dram_map_attr);
 
 #ifdef CONFIG_SIRF_NANDDISK
 	sirfsoc_fw_mem_remap(CONFIG_NANDDISK_ENTRY_VADDR,
