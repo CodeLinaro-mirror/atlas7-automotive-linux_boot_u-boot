@@ -32,7 +32,6 @@
 #define CONFIG_SYS_LDSCRIPT		"board/csr/atlas7cb/u-boot.lds"
 
 #define CONFIG_SYS_L2CACHE_OFF         1
-#define CONFIG_SYS_MEM_TOP_HIDE        (256 << 20)
 
 /*
  * enable this if we want Linux/Android running in non-security
