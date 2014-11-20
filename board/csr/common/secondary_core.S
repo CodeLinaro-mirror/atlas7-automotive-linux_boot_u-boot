@@ -47,13 +47,6 @@ ENTRY(sirf_smp_pen)
 	ldr	r1, =SMP_WAKEMAGIC_ADDR
 	str	r0, [r1]
 
-	/* print AB */
-	ldr	r1,=UART1_TXFIFO_DATA
-	mov	r0,#0x41
-	str	r0,[r1]
-	mov	r0,#0x42
-	str	r0,[r1]
-
 	/* Set NSACR: all copros to non-sec */
 	movw    r1, #0x3fff
 	movt    r1, #0x0006

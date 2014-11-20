@@ -344,11 +344,22 @@ static int get_recovery_flag(block_dev_desc_t *bdev, int devn)
 #ifdef CONFIG_CSRVISOR_SUPPORT
 static void wakeup_secondary_core(void)
 {
-	printf("Wakeup CPU1 and set to non-secure mode\n");
+	int i;
+	printf("Wakeup CPU1 and set to non-secure mode...");
 	writel((unsigned long)sirf_smp_pen, SMP_PEN_ADDR);
 	writel(SMP_WAKEMAGIC_VALUE, SMP_WAKEMAGIC_ADDR);
 	asm volatile("dsb " : : : "memory");
 	asm volatile("sev" : : : "memory");
+
+	for (i = 0; i < 50; i++) {
+		udelay(1);
+		if (readl(SMP_WAKEMAGIC_ADDR) == 0) {
+			printf("done.\n");
+			return;
+		}
+	}
+
+	printf("failed.\n");
 }
 #endif
 
