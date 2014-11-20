@@ -80,7 +80,7 @@ void dram_bank_mmu_setup(int bank)
 	sirfsoc_fw_mem_remap(CONFIG_CSRVISOR_VADDR,
 			     CONFIG_CSRVISOR_PADDR,
 			     CONFIG_CSRVISOR_MEM_SIZE,
-			     DCACHE_OFF);
+			     DCACHE_WRITEBACK);
 #endif
 }
 #endif

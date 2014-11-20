@@ -41,9 +41,9 @@
 #define CONFIG_CSRVISOR_SUPPORT		1
 
 #ifdef CONFIG_CSRVISOR_SUPPORT
-#define CONFIG_CSRVISOR_PADDR		0x5fc00000
-#define CONFIG_CSRVISOR_VADDR		0xdfc00000
-#define CONFIG_CSRVISOR_MEM_SIZE	0x400000
+#define CONFIG_CSRVISOR_PADDR		0x04000000
+#define CONFIG_CSRVISOR_VADDR		0x04000000
+#define CONFIG_CSRVISOR_MEM_SIZE	(64 * 1024)
 #define CONFIG_ARMV7_NONSEC		1
 #endif
 
@@ -188,7 +188,7 @@
 	"bootdev=0\0" \
 	"bootpart=2\0" \
 	"rootpart=3\0" \
-	"csrvisoraddr=0x5fc00000\0" \
+	"csrvisoraddr=0x04000000\0" \
 	"fdtaddr=0x40900000\0" \
 	"imgaddr=0x40008000\0" \
 	"bootcfgaddr=0x02007000\0" \
@@ -245,7 +245,7 @@
 #ifndef CONFIG_CSRVISOR_SUPPORT
 #define CONFIG_BOOTCOMMAND    "run devboot"
 #else
-#define CONFIG_BOOTCOMMAND			"run loadcsrvisor; go 0x5fc00000"
+#define CONFIG_BOOTCOMMAND			"run loadcsrvisor; go 0x04000000"
 #define CONFIG_BOOTCOMMAND2			"run devboot"
 #endif
 
