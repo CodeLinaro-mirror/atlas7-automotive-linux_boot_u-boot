@@ -283,8 +283,6 @@ static int nand_format(void)
 	return 0;
 }
 
-#define RES_DMA_BUF_MAGIC 0x554e4341
-
 int nanddisk_init(void)
 {
 	unsigned  enable;
@@ -323,7 +321,6 @@ int nanddisk_init(void)
 	invalidate_icache_all();
 
 	NANDDISK_PRINTF("copy nanddisk binary finish!\n");
-
 
 	space_size = CONFIG_NANDDISK_CODE_SIZE;
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_RUNTIME_INIT, &space_size,
@@ -373,7 +370,7 @@ int nanddisk_init(void)
 		i++;
 	}
 
-	addr_map_nanddisk->flag = 0;
+	addr_map_nanddisk->flag = ADDR_MAP_FLAG_CACHE;
 	addr_map_nanddisk->pa = CONFIG_NANDDISK_ENTRY_PADDR;
 	addr_map_nanddisk->va = (void *)CONFIG_NANDDISK_ENTRY_VADDR;
 	addr_map_nanddisk->size = CONFIG_NANDDISK_CODE_SIZE;
@@ -384,7 +381,7 @@ int nanddisk_init(void)
 
 	addr_map_nanddisk++;
 
-	addr_map_nanddisk->flag = RES_DMA_BUF_MAGIC;
+	addr_map_nanddisk->flag = ADDR_MAP_FLAG_DMABUF;
 	addr_map_nanddisk->pa = CONFIG_NANDDISK_DMA_BUF_PADDR;
 	addr_map_nanddisk->va = (void *)CONFIG_NANDDISK_DMA_BUF_VADDR;
 	addr_map_nanddisk->size = CONFIG_NANDDISK_DMA_BUF_SIZE;
