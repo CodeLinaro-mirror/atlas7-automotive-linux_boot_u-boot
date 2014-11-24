@@ -52,9 +52,5 @@ int sirf_sdhci_init(u32 regbase, u32 max_clk, u32 min_clk, u32 quirks)
 	host->host_caps = MMC_MODE_HC | MMC_MODE_8BIT | MMC_MODE_HS_52MHz;
 
 	add_sdhci(host, max_clk, min_clk);
-
-	if (quirks & SDHCI_QUIRK_NO_HISPD_BIT)
-		host->cfg.host_caps &= ~MMC_MODE_HS_52MHz;
-
 	return 0;
 }

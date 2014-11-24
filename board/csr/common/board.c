@@ -718,7 +718,6 @@ int board_mmc_init(bd_t *bis)
 		printf("done\n");
 		printf("%s: add sd card...", __func__);
 		sd1_index = CONFIG_SIRF_MMC2_IDX;
-		quirks |= SDHCI_QUIRK_NO_HISPD_BIT;
 #endif
 		board_sdhci_init(sdx_boot, quirks, sd1_index);
 	}
