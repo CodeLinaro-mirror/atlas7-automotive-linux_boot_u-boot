@@ -447,7 +447,6 @@ int sdhci_init(struct mmc *mmc)
 		     SDHCI_INT_ENABLE);
 	/* Mask all sdhci interrupt sources */
 	sdhci_writel(host, 0x0, SDHCI_SIGNAL_ENABLE);
-	sdhci_writel(host, 0x60, SDHCI_CLOCK_DELAY);
 
 	return 0;
 }

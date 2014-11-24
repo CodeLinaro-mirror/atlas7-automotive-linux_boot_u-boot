@@ -23,6 +23,7 @@
 #include <asm/arch/mmc.h>
 
 #define CONTROLLER_NAME "SiRF SDHCI"
+#define SIRF_CLK_DELAY_SETTING_OFFSET 0x4c
 
 int sirf_sdhci_init(u32 regbase, u32 max_clk, u32 min_clk, u32 quirks)
 {
@@ -36,6 +37,10 @@ int sirf_sdhci_init(u32 regbase, u32 max_clk, u32 min_clk, u32 quirks)
 	host->name = CONTROLLER_NAME;
 	host->ioaddr = (void *)regbase;
 	host->quirks = quirks;
+
+#ifndef CONFIG_ARCH_ATLAS7
+	sdhci_writel(host, 0x60, SIRF_CLK_DELAY_SETTING_OFFSET);
+#endif
 
 	host->voltages = MMC_VDD_32_33 | MMC_VDD_33_34 | MMC_VDD_165_195;
 
