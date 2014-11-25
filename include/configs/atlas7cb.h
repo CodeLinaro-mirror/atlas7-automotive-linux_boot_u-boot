@@ -288,6 +288,7 @@
 #define CONFIG_CMDLINE_EDITING
 #define CONFIG_AUTO_COMPLETE
 #define CONFIG_CMD_IOBG	1
+#define CONFIG_CMD_VALIDATION
 
 /* undef to save memory */
 #define CONFIG_SYS_LONGHELP

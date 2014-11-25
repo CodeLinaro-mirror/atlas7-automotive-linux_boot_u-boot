@@ -26,3 +26,4 @@ endif
 obj-y += lowlevel_init.o
 obj-y += secondary_core.o
 obj-y += cmd_sirf.o
+obj-$(CONFIG_CMD_VALIDATION) += cmd_validation.o
