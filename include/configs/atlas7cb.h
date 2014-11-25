@@ -136,13 +136,13 @@
 #define CONFIG_DOS_PARTITION			1
 
 /* USB Host */
-/*
+
 #define CONFIG_EHCI_HCD_INIT_AFTER_RESET	1
 #define CONFIG_USB_EHCI				1
 #define CONFIG_USB_EHCI_SIRF			1
 #define CONFIG_USB_STORAGE			1
 #define CONFIG_CMD_USB				1
-*/
+
 
 /* USB Device */
 #define CONFIG_UBOOT_COMMIT_FLAG_ADDR	0x200000
@@ -153,6 +153,18 @@
 #define USB_RUNTIME_MEM_BASE			(0x42000000)
 #define USB_RUNTIME_MEM_SIZE			0x00200000
 #endif
+
+
+/* #define CONFIG_SIRF_USB_NETWORK */
+/* if usb network feature is configured, the UMS will not be available */
+#ifdef CONFIG_SIRF_USB_NETWORK
+#define CONFIG_CI_UDC
+#define CONFIG_USB_GADGET_DUALSPEED
+#define CONFIG_USB_ETHER
+#define CONFIG_USB_ETH_CDC
+#define CONFIG_USB_ETH_RNDIS
+#endif
+
 
 /* Size of malloc() pool */
 #define CONFIG_ENV_SIZE				(16 << 10)
@@ -200,6 +212,14 @@
 	"rcvfile=/recovery.img\0" \
 	"kernel_index=0\0" \
 	"recovery_index=0\0" \
+	"usbnet_devaddr=00:11:22:33:44:55\0" \
+	"usbnet_hostaddr=00:aa:bb:cc:dd:ee\0" \
+	"ipaddr=192.168.2.100\0" \
+	"serverip=192.168.2.1\0" \
+	"netmask=255.255.255.0\0" \
+	"tu=tftp 40000000 u-boot.csr; mmc write 40000000 1 400\0" \
+	"tk=tftp 40000000 zImage;" \
+		"ext4write mmc 0:2 40000000 /zImage-v1 500000\0" \
 	"devargs=" \
 		"setenv bootargs no_console_suspend retain_initrd " \
 		"earlyprintk resumewait " \
@@ -286,4 +306,11 @@
 #define CONFIG_SF_DEFAULT_BUS			1
 #define CONFIG_SF_DEFAULT_MODE			SPI_MODE_0
 #endif
+
+/* Disable network support */
+#ifdef CONFIG_SIRF_USB_NETWORK
+#define CONFIG_CMD_NET
+#define CONFIG_CMD_PING
+#endif
+
 #endif	/* __ATLAS7CB_CONFIG_H */
