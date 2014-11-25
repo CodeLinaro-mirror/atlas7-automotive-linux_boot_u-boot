@@ -593,7 +593,7 @@ static void clk_src_init(void)
 	writel(SYS1_EN, CLKC_USBPHY_CLK_DIVENA);
 	writel(SEL_SYS1, CLKC_USBPHY_CLK_SEL);
 	__udelay(1);
-	writel((1<<1) | (1<<18), CLKC_ROOT_CLK_EN1_SET);
+	writel((1<<1) | (1<<28), CLKC_ROOT_CLK_EN1_SET);
 	writel((0xf << 11), CLKC_LEAF_CLK_EN4_SET);
 
 	/* bt clock sel */

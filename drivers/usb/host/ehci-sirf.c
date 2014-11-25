@@ -144,6 +144,14 @@ static void usbcd_hw_init(void)
 
 static void sirf_usbcd_init(void)
 {
+#ifdef CONFIG_ARCH_ATLAS7
+	usbcd_db.regbase	= (void *)USB_REG_BASE(0);
+	usbcd_db.phy		= USB_PHY_UTMI;
+	usbcd_db.hccr		= (u32)usbcd_db.regbase + HCCR_OFFSET;
+	usbcd_db.hcor		= (u32)usbcd_db.regbase + HCOR_OFFSET;
+	clrbits_le32(USB_REG(USBPHY_PROGRAM), USBPHY_POR);
+
+#else
 	usbcd_db.regbase	= (void *)USB_REG_BASE(1);
 	usbcd_db.phy		= USB_PHY_UTMI;
 	usbcd_db.hccr		= (u32)usbcd_db.regbase + HCCR_OFFSET;
@@ -182,6 +190,7 @@ static void sirf_usbcd_init(void)
 #ifdef CONFIG_ARCH_PRIMAII
 	clrbits_le32(GPIO_PAD_EN(1), (1 << 27));
 	setbits_le32(RSC_PIN_MUX, PAD_UTMI_DRVVBUS1_EN);
+#endif
 #endif
 	udelay(100);
 	usbcd_hw_init();

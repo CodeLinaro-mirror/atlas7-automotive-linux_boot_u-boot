@@ -23,7 +23,11 @@
 #ifdef CONFIG_ARCH_MARCO
 #define USB_REG_BASE(idx)		(0xCE000000 + (idx) * 0x10000)
 #else
+#ifdef CONFIG_ARCH_ATLAS7
+#define USB_REG_BASE(idx)		(0x17060000 + (idx) * 0x10000)
+#else
 #define USB_REG_BASE(idx)		(0xb8000000 + (idx) * 0x10000)
+#endif
 #endif
 
 #define HCCR_OFFSET			0x0100
