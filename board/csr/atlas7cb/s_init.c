@@ -478,7 +478,7 @@ struct PLLVAL {
 	u32 sse;
 	u32 ssdiv;
 	u32 ssmod;
-	u32 ssdeipth;
+	u32 ssdepth;
 	u32 divq1;
 	u32 divq2;
 	u32 divq3;
@@ -556,6 +556,10 @@ void pll_init(void)
 		/* set freq reg */
 		writel((p_plltbl[i].divf & 0x1ff) |
 		       ((p_plltbl[i].divr & 0x7) << 16), &reg->r_freq);
+		/* set SS mode */
+		if (p_plltbl[i].sse != 0)
+			writel(p_plltbl[i].ssdepth << 20 |
+		  p_plltbl[i].ssdiv << 8 | p_plltbl[i].ssmod, &reg->r_ssc);
 		modify_reg(&reg->r_ctrl0,
 			   ~(PLL_AB_CTRL0_SSE), p_plltbl[i].sse << 12);
 		/* set DIVQ for pll out 1/2/3 */
