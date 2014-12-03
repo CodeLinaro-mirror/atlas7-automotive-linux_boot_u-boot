@@ -363,6 +363,32 @@ static void wakeup_secondary_core(void)
 }
 #endif
 
+#define ATLAS7_UPDATE_FLAG	0x424F4F54
+#define ATLAS7_UART_BOOT	0x8
+static void uart_boot_ack(void)
+{
+	int i;
+	u32 mode;
+	u32 flag;
+	u8 cmd_buf[] = {0xa1, 0xb2, 0xc3, 0x22,
+				 0x0, 0x0, 0x0, 0x0,
+				 0x0, 0x0, 0x0, 0x0,
+				 0xa1, 0xb2, 0xc3, 0x44,
+				 0xa5, 0xa5, 0xa5, 0xa5};
+
+	/* check whether booted from UART,
+	 * if true, need to send ACK to uart launcher.
+	 * Otherwise, it's normal boot, do nothing.
+	 */
+	flag = readl(ROM_RETURN_ADRS + 0x0c);
+	mode = readl(ROM_RETURN_ADRS + 0x14);
+	if (!((flag == ATLAS7_UPDATE_FLAG) && (mode == ATLAS7_UART_BOOT)))
+		return;
+
+	for (i = 0; i < sizeof(cmd_buf); i++)
+		printch(cmd_buf[i]);
+}
+
 extern void spi_init(void);
 extern void sirf_dm9000_hw_init(void);
 int board_init(void)
@@ -375,7 +401,9 @@ int board_init(void)
 
 #if defined(CONFIG_ARCH_ATLAS7)
 	/* FIXME */
+
 	printf("%s returned without doing anything\n", __func__);
+	uart_boot_ack();
 	return 0;
 #endif
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE);
