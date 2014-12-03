@@ -190,9 +190,9 @@ if (enable)
 		clrbits_le32(CLKC_CLK_EN0, CLK_USB1_EN);
 #else
 	if (enable)
-		setbits_le32(CLKC_LEAF_CLK_EN4_SET, (1 << 11) | (1 << 13));
+		out_le32((1 << 11) | (1 << 13), CLKC_LEAF_CLK_EN4_SET);
 	else
-		setbits_le32(CLKC_LEAF_CLK_EN4_CLR, (1 << 11) | (1 << 13));
+		out_le32((1 << 11) | (1 << 13), CLKC_LEAF_CLK_EN4_CLR);
 #endif
 }
 
@@ -203,9 +203,17 @@ static void sirfsoc_reset_block(unsigned num)
 	udelay(500);
 	clrbits_le32(RESET_SR0, RESET_SR_USB1_RST);
 #else
-	setbits_le32(CLKC_RSTC_UNIT_SW_RST4_CLR, 1 << 9);
+	out_le32(1 << 9, CLKC_RSTC_UNIT_SW_RST4_CLR);
 	udelay(500);
-	setbits_le32(CLKC_RSTC_UNIT_SW_RST4_SET, 1 << 9);
+
+	out_le32((1 << 11) | (1 << 13), CLKC_LEAF_CLK_EN4_CLR);
+	udelay(500);
+
+	out_le32(1 << 9, CLKC_RSTC_UNIT_SW_RST4_SET);
+	udelay(500);
+
+	out_le32((1 << 11) | (1 << 13), CLKC_LEAF_CLK_EN4_SET);
+	udelay(500);
 #endif
 }
 
