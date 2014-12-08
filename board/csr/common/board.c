@@ -400,13 +400,11 @@ int board_init(void)
 #endif
 
 #if defined(CONFIG_ARCH_ATLAS7)
-	/* FIXME */
-
-	printf("%s returned without doing anything\n", __func__);
 	uart_boot_ack();
-	return 0;
-#endif
+	boot_media = readl(ATLAS7_BOOTMODE_REG);
+#else
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE);
+#endif
 	printf("boot media is 0x%x!\n", boot_media);
 
 #if defined(CONFIG_ARCH_PRIMAII)
@@ -490,7 +488,7 @@ int board_late_init(void)
 		boot_media = boot_media & ATLAS6_BOOTMODE_NAND_MASK;
 #endif
 #if defined(CONFIG_ARCH_ATLAS7)
-	boot_media = readl(ATLAS7_BOOTMODE_REG) & 0x7;
+	boot_media = readl(ROM_RETURN_ADRS + 0x14) & 0xf;
 #endif
 
 #if defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_ATLAS7)

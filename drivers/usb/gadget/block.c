@@ -29,7 +29,7 @@ static block_dev_desc_t *block_dev;
 
 #define BOOT_DEV_SEL	0xB0030000
 #define BOOT_DEV_RAM	(0xA8008000 + 0x34)
-
+#define ATLAS7_BOOTMODE_REG	0x1023001c
 typedef enum _BOOT_DEVICE {
 	BOOT_DEV_SD0_NORMAL,
 	BOOT_DEV_SD0_BOOTPART,
@@ -58,35 +58,33 @@ static BOOT_DEVICE get_boot_dev(void)
 	return BOOT_DEV_INVALID;
 #endif
 
+#if defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_ATLAS7)
 #ifdef CONFIG_ARCH_ATLASVI
-	unsigned bootMode_jmp = readl(BOOT_DEV_SEL) & 0x7;
-	unsigned bootMode = readl(BOOT_DEV_RAM) & 0x7;
+	unsigned boot_mode_jmp = readl(BOOT_DEV_SEL) & 0x7;
+	unsigned boot_mode = readl(BOOT_DEV_RAM) & 0x7;
 
-	if (bootMode_jmp != 0x00)
-		bootMode = bootMode_jmp;
-
-	if (0x01 == bootMode) {
+	if (boot_mode_jmp != 0x00)
+		boot_mode = boot_mode_jmp;
+#else
+	unsigned boot_mode = readl(ATLAS7_BOOTMODE_REG) & 0x7;
+#endif
+	if (0x01 == boot_mode)
 		return BOOT_DEV_USB1;
-	} else if (0x02 == bootMode) {
+	else if (0x02 == boot_mode)
 		return BOOT_DEV_SD2_NORMAL;
-	} else if (0x03 == bootMode) {
+	else if (0x03 == boot_mode)
 		return BOOT_DEV_SD0_NORMAL;
-	} else if (0x05 == bootMode) {
+	else if (0x05 == boot_mode)
 		return BOOT_DEV_SPI1;
-	} else if (0x07 == bootMode) {
+	else if (0x07 == boot_mode)
 		return BOOT_DEV_SD0_BOOTPART;
-	} else if (0x00 == bootMode || (0x06 == bootMode)) {
+	else if (0x00 == boot_mode || (0x06 == boot_mode))
 		return BOOT_DEV_NAND;
-	} else if (0x04 == bootMode) {
+	else if (0x04 == boot_mode)
 		return BOOT_DEV_EFUSE;
-	}
+
 	return BOOT_DEV_INVALID;
 #endif
-
-#ifdef CONFIG_ARCH_ATLAS7
-	return BOOT_DEV_SD2_NORMAL;
-#endif
-
 }
 
 block_dev_desc_t *block_dev_init(void)
