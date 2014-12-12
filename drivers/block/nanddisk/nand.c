@@ -175,14 +175,25 @@ static int nand_reset(void)
 	return 0;
 }
 
+/* check the chip is burned by programmer */
+#define PROG_BLK_MAX 100
 static int nand_format(void)
 {
 	unsigned flag;
+	unsigned prog_blk_max, prog_mode;
 	struct CREATE_ZONE create_zone;
 
 	/* delete all existed zones */
 	if (nand_reset()) {
 		printf("nand_reset() failed.\n");
+		return -EIO;
+	}
+
+	prog_blk_max = PROG_BLK_MAX;
+	if (!nanddisk_ioctrl(0, NAND_IOCTRL_CHIP_IS_PROG,
+			     &prog_blk_max, sizeof(unsigned),
+			     &prog_mode, sizeof(unsigned), NULL)) {
+		printf("check prog mode failed.\n");
 		return -EIO;
 	}
 
@@ -236,6 +247,8 @@ static int nand_format(void)
 	create_zone.block_flag |= nand_chip_info.chip_feature.randmizer ?
 					BLOCK_FLAG_RANDMIZER : 0;
 	create_zone.zone_flag = ZONE_FLAG_GUARANTEE_USABLE_SIZE;
+	if (prog_mode)
+		create_zone.zone_flag |= ZONE_FLAG_SKIP_FORMAT;
 	create_zone.type = BOOT_ZONE_TYPE;
 	create_zone.magic = ZONE_MAGIC_BASE;
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_CREATE_ZONE, &create_zone,
@@ -264,6 +277,8 @@ static int nand_format(void)
 			nand_chip_info.chip_feature.randmizer ?
 			BLOCK_FLAG_RANDMIZER : 0;
 	create_zone.zone_flag = 0;
+	if (prog_mode)
+		create_zone.zone_flag |= ZONE_FLAG_SKIP_FORMAT;
 	create_zone.type = FTL_ZONE_TYPE;
 	create_zone.magic = ZONE_MAGIC_BASE+1;
 	if (!nanddisk_ioctrl(0, NAND_IOCTRL_CREATE_ZONE, &create_zone,

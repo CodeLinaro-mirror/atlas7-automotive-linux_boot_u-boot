@@ -162,6 +162,7 @@ struct NAND_CHIP_INFO {
  * permanent zone atrribute
  */
 #define ZONE_FLAG_GUARANTEE_USABLE_SIZE   0x1
+#define ZONE_FLAG_SKIP_FORMAT             0x2
 
 /*
  * updatable zone attribute
@@ -318,6 +319,8 @@ enum NAND_IOCTRL_CATEGORY {
 #define NAND_IOCTRL_GET_CHIPINFO            NAND_IOCTRL_CODE(CHIP, 1)
 #define NAND_IOCTRL_SET_CHIPMODE            NAND_IOCTRL_CODE(CHIP, 2)
 #define NAND_IOCTRL_RESET_CHIP              NAND_IOCTRL_CODE(CHIP, 3)
+#define NAND_IOCTRL_GET_CHIP_UUID           NAND_IOCTRL_CODE(CHIP, 4)
+#define NAND_IOCTRL_CHIP_IS_PROG            NAND_IOCTRL_CODE(CHIP, 5)
 
 /*
  * zone level IOCTRL
