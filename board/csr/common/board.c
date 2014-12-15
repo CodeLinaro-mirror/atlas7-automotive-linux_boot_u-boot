@@ -426,6 +426,10 @@ int board_init(void)
 #endif
 
 	if (nand_boot) {
+#ifdef CONFIG_ARCH_ATLAS7
+		sirfsoc_ioc_set_nand();
+#endif
+
 #ifdef CONFIG_SIRF_NANDDISK
 		nanddisk_init_result = nanddisk_init();
 #endif
@@ -665,6 +669,18 @@ void sirfsoc_ioc_set_sd(void)
 	writel(val, SW_RTC_IN_DISABLE_1_REG_CLR);
 
 }
+
+void sirfsoc_ioc_set_nand(void)
+{
+	writel(0x77777777, SW_TOP_FUNC_SEL_REG_CLR(4));
+	writel(0x11111111, SW_TOP_FUNC_SEL_REG_SET(4));
+	writel(0x77777777, SW_TOP_FUNC_SEL_REG_CLR(5));
+	writel(0x11111111, SW_TOP_FUNC_SEL_REG_SET(5));
+
+	writel(0x7 << 20, SW_TOP_FUNC_SEL_REG_CLR(16));
+	setbits_le32(SW_TOP_FUNC_SEL_REG_SET(16), 0x4 << 20);
+}
+
 #endif
 
 static void board_sdhci_init(int sdx_boot, int quirks, int index)
