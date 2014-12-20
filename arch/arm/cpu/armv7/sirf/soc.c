@@ -16,6 +16,14 @@ DECLARE_GLOBAL_DATA_PTR;
 #ifndef CONFIG_SYS_DCACHE_OFF
 void enable_caches(void)
 {
+#ifdef CONFIG_CSRVISOR_SUPPORT
+	/*
+	 * if CSRVISOR is enabled, we put security mode page table to SRAM
+	 * and avoid monitor codes hold DDR memory
+	 * this makes the whole DDR available to Linux in NS mode
+	 */
+	gd->arch.tlb_addr = CONFIG_SECURITY_TLB_ADDR;
+#endif
 	/* Enable D-cache. I-cache is already enabled in start.S */
 	dcache_enable();
 }
