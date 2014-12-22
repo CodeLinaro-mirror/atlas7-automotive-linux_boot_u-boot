@@ -242,9 +242,7 @@ static void boot_prep_linux(bootm_headers_t *images)
 		printf("FDT and ATAGS support not compiled in - hanging\n");
 		hang();
 	}
-#ifndef CONFIG_CSRVISOR_SUPPORT
 	do_nonsec_virt_switch();
-#endif
 }
 
 /* Subcommand: GO */
