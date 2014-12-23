@@ -105,44 +105,10 @@ ENTRY(save_context)
 	stmfd   sp!, {r4-r12}
 	cmode   #MONITOR_MODE, r1
 
-	MRC p15, 0,r0, c1, c0, 0 // Read SCTLR
-	MRC p15, 0, r1, c2, c0, 0 // Read 32-bit TTBR0
-	MRC p15, 0, r2, c2, c0, 1 // Read 32-bit TTBR1
-	MRC p15, 0, r3, c2, c0, 2 // Read 32-bit TTBR1
-	MRC p15, 0, r4, c3, c0, 0 // Read DACR
-	MRC p15, 0, r5, c12, c0, 0 // Read VBAR
-	mrc p15, 0, r6, c1, c0, 1 //auxiliary Control register
-	mrc p15, 0, r7, c1, c0, 2 //coprocessor access control register
-	mrc p15, 0, r8, c10, c2, 0     // Read PRRR register
-	mrc p15, 0, r9, c10, c2, 1     // Read NMRR register
-
-	ldr     r0, =restore_context
-	mcr     p15, 0, r0, c13, c0, 2   //save restore_context addr to TPIDRURW
-#if 0
-	mov  r10, #1                //NS=1
-	MCR p15, 0, r10, c1, c1, 0
-
-	MCR p15, 0,r0, c1, c0, 0 // Write SCTLR
-	MCR p15, 0, r1, c2, c0, 0 // Write 32-bit TTBR0
-	MCR p15, 0, r2, c2, c0, 1 // Write 32-bit TTBR1
-	MCR p15, 0, r3, c2, c0, 2 // Write 32-bit TTBR1
-	MCR p15, 0, r4, c3, c0, 0 // Write DACR
-	MCR p15, 0, r5, c12, c0, 0 // Write VBAR
-	MCR p15, 0, r6, c1, c0, 1 //auxiliary Control register
-	MCR p15, 0, r7, c1, c0, 2 //coprocessor access control register
-	MCR p15, 0, r8, c10, c2, 0     // Write PRRR register
-	MCR p15, 0, r9, c10, c2, 1     // Write NMRR register
-
 	ldr     r0, =restore_context
 	mcr     p15, 0, r0, c13, c0, 2   //save restore_context addr to TPIDRURW
 
-	//hypervisor will get this address go back uboot
-
-	mov  r10, #0                //NS=0
-	MCR p15, 0, r10, c1, c1, 0
-#endif
 	cmode   #SVC_MODE, r1
-
 	ldmfd   sp!, {r4-r12}
 
 	mov     r0, #0
