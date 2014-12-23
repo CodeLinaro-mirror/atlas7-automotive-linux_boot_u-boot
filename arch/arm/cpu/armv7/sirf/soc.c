@@ -52,13 +52,6 @@ void dram_bank_mmu_setup(int bank)
 	dram_map_size -= CONFIG_SYS_MEM_TOP_HIDE;
 #endif
 #ifdef CONFIG_CSRVISOR_SUPPORT
-	/*
-	 * the last 1MB includes security page table and SMP wakeup logic
-	 * it seems it causes some cache sync problem.
-	 * TODO: move all of them to SRAM and block SRAM from NS by NoC
-	 * firewall
-	 */
-	dram_map_size -= 1024 * 1024UL;
 	dram_map_attr |= ARM_SECTION_BIT_NS;
 #endif
 	sirfsoc_fw_mem_remap(PHYS_DRAM_BASE, PHYS_DRAM_BASE, dram_map_size,
