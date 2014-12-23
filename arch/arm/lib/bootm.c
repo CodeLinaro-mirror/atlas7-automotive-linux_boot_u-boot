@@ -184,6 +184,7 @@ static void setup_end_tag(bd_t *bd)
 
 __weak void setup_board_tags(struct tag **in_params) {}
 
+#if 0
 static void do_nonsec_virt_switch(void)
 {
 #if defined(CONFIG_ARMV7_NONSEC) || defined(CONFIG_ARMV7_VIRT)
@@ -205,6 +206,7 @@ static void do_nonsec_virt_switch(void)
 #endif
 #endif
 }
+#endif
 
 /* Subcommand: PREP */
 static void boot_prep_linux(bootm_headers_t *images)
@@ -242,7 +244,13 @@ static void boot_prep_linux(bootm_headers_t *images)
 		printf("FDT and ATAGS support not compiled in - hanging\n");
 		hang();
 	}
+#if 0
+	/*
+	 * this could not done here as non-secure mode has not set MMU
+	 * defer this to be later then cache OFF
+	 */
 	do_nonsec_virt_switch();
+#endif
 }
 
 /* Subcommand: GO */

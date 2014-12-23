@@ -24,6 +24,28 @@
 
 void __weak cpu_cache_initialization(void){}
 
+static void do_nonsec_virt_switch(void)
+{
+#if defined(CONFIG_ARMV7_NONSEC) || defined(CONFIG_ARMV7_VIRT)
+	if (armv7_switch_nonsec() == 0)
+#ifdef CONFIG_ARMV7_VIRT
+		if (armv7_switch_hyp() == 0)
+			debug("entered HYP mode\n");
+#else
+	debug("entered non-secure state\n");
+#endif
+#endif
+
+#ifdef CONFIG_ARM64
+	smp_kick_all_cpus();
+	flush_dcache_all();     /* flush cache before swtiching to EL2 */
+	armv8_switch_to_el2();
+#ifdef CONFIG_ARMV8_SWITCH_TO_EL1
+	armv8_switch_to_el1();
+#endif
+#endif
+}
+
 int cleanup_before_linux(void)
 {
 	/*
@@ -61,6 +83,14 @@ int cleanup_before_linux(void)
 	 */
 	invalidate_dcache_all();
 
+#if defined(CONFIG_ARMV7_NONSEC) || defined(CONFIG_ARMV7_VIRT)
+	/*
+	 * this should be done after cache OFF, so that we don't need to
+	 * care about non-secure MMU
+	 * TODO: this is an uboot bug, figure out a normal patch for uboot
+	 */
+	do_nonsec_virt_switch();
+#endif
 	/*
 	 * Some CPU need more cache attention before starting the kernel.
 	 */
