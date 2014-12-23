@@ -45,6 +45,11 @@ _secure_monitor:
 	orreq	r1, r1, #0x100			@ allow HVC instruction
 #endif
 
+#ifdef CONFIG_CSRVISOR_SUPPORT
+	ldr	r0, =CONFIG_CSRVISOR_PADDR
+	mcr	p15, 0, r0, c12, c0, 1		@ set MVBAR to CSRVisor
+#endif
+
 	mcr	p15, 0, r1, c1, c1, 0		@ write SCR (with NS bit set)
 
 #ifdef CONFIG_ARMV7_VIRT
@@ -154,9 +159,7 @@ ENTRY(_nonsec_init)
 
 	isb
 
-#ifndef CONFIG_CSRVISOR_SUPPORT
 	smc	#0				@ call into MONITOR mode
-#endif
 
 	mcr	p15, 0, ip, c12, c0, 0		@ write non-secure copy of VBAR
 
