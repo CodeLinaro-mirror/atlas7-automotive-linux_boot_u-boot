@@ -212,6 +212,7 @@
 		"real_root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
 		"root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
 		"rootwait " \
+		"androidboot.hardware=sirfsocv7\0" \
 		"block.events_dfl_poll_msecs=2000 " \
 		"scert_start=${scert_start} " \
 		"scert_size=${scert_size} " \
