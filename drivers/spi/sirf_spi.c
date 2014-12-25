@@ -30,7 +30,7 @@
 #define SIRF_SPI_CLK	(1*MHZ)
 #define CLKSPERBYTE     (8*200)
 #define SPI_TIMEOUT(bytes)   ((((u64)(bytes+5))*CLKSPERBYTE)/(MHZ/1000000))
-#define min(x, y)	((x) > (y) ? (y) : (x))
+
 enum sirf_cs_mode {
 	HARD_CTL_MODE,
 	RISC_IO_MODE,
