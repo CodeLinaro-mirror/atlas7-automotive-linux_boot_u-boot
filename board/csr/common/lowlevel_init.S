@@ -144,7 +144,7 @@ ENTRY(wakeup_m3)
 #ifdef A7DA_M3_SRAM
 	ldr r1, =M3_SRAM_BASE /* M3 code jump to here */
 #else
-	ldr r1, =0x00004000 /* M3 code jump to here */
+	ldr r1, =0x0fe00000 /* M3 code jump to here */
 #endif
 	str     r1, [r0]
 	ldr     r0, =IPC_TRGT2_INIT0_1
