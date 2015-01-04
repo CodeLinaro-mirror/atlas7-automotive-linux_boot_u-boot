@@ -220,6 +220,8 @@
 		"recovery_index=${recovery_index} " \
 		"vmalloc=496M " \
 		"os_type=${os_type}\0" \
+	"devargsse=" \
+		"setenv bootargs ${bootargs} module.sig_enforce " \
 	"loadbootcfg=" \
 		"load ${bootinf} ${bootdev}:${bootpart} " \
 		"${bootcfgaddr} ${bootcfgfile}\0" \
@@ -248,6 +250,7 @@
 	"devseboot=" \
 		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
 		"run devargs;" \
+		"run devargsse;" \
 		"run loadimage;" \
 		"bootm ${imgaddr}\0" \
 	"devbootrcv=" \
@@ -261,6 +264,7 @@
 		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
 		"usb start; " \
 		"run devargs;" \
+		"run devargsse;" \
 		"set bootinf usb; " \
 		"set bootpart 1; " \
 		"set imgfile /mpImage; " \
@@ -284,6 +288,7 @@
 		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
 		"swsusp ${bootinf} ${bootdev}:${resumepart};" \
 		"run devargs;" \
+		"run devargsse;" \
 		"set imgfile /mpImage; " \
 		"run loadimage;" \
 		"bootm ${imgaddr}\0"
