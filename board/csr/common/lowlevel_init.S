@@ -109,6 +109,11 @@ pr:
 	subs    r4, r4, #1
 	bne     pr
 	bl		clk_src_late_init
+	#tell M3, A7 ready
+#define M3_SYNC_FLAG	0x44cc77dd
+	ldr		r4, =CLKC_CLKC_SW_REG5
+	ldr		r5, =M3_SYNC_FLAG
+	str		r5, [r4]
 	b       _start  /* return to start.s */
 	.ltorg
 ENDPROC(launch_stage2)
