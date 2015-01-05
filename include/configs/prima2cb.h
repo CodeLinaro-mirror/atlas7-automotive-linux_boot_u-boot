@@ -221,7 +221,7 @@
 		"vmalloc=496M " \
 		"os_type=${os_type}\0" \
 	"devargsse=" \
-		"setenv bootargs ${bootargs} module.sig_enforce " \
+		"setenv bootargs ${bootargs} module.sig_enforce=1\0" \
 	"loadbootcfg=" \
 		"load ${bootinf} ${bootdev}:${bootpart} " \
 		"${bootcfgaddr} ${bootcfgfile}\0" \
