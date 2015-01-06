@@ -6,10 +6,13 @@
 
 /* PWRC */
 /* ==================================================================== */
-
+#define PWRC_REG(x)                      (x - 0x18840000)
 /*  */
 #define PWRC_PDN_CTRL_SET         0x18843000
-
+#define PWRC_PDN_FORCE_SHUTDOWN_TIME                     7
+#define PWRC_PDN_WATCHDOG_STOP                           (1 << 9)
+#define PWRC_PDN_ONKEY_WATCHDOG_EN                       (1 << 10)
+#define PWRC_PDN_EXTON_WATCHDOG_EN                       (0 << 11)
 /* PWRC_PDN_CTRL_SET.PWRC_PDN_CTRL_SET -  */
 #define PWRC_PDN_CTRL_SET__PWRC_PDN_CTRL_SET__SHIFT       0
 #define PWRC_PDN_CTRL_SET__PWRC_PDN_CTRL_SET__WIDTH       32
@@ -398,7 +401,7 @@
 #define PWRC_RTC_DCOG__PWRC_RTC_DCOG__MASK        0x000FFFFF
 #define PWRC_RTC_DCOG__PWRC_RTC_DCOG__INV_MASK    0xFFF00000
 #define PWRC_RTC_DCOG__PWRC_RTC_DCOG__HW_DEFAULT  0x0
-
+#define PWRC_RTC_SHUTDOWN_EN                           (1 << 10)
 /*  */
 #define PWRC_M3_MEMORIES          0x18843080
 

@@ -35,6 +35,7 @@
 
 #ifdef CONFIG_ARCH_ATLAS7
 #include <asm/arch/ioctop.h>
+#include <asm/arch/pwrc.h>
 #endif
 
 #include <sdhci.h>
@@ -367,6 +368,24 @@ static void wakeup_secondary_core(void)
 }
 #endif
 
+/*
+ * enable the long press of ON_KEY to force shutdown
+ * this is pwrc hardware behavior, default key press
+ * duration is 5 seconds.
+ */
+#if defined(CONFIG_ARCH_ATLAS7)
+#define SHTDN_5S	0x0 /* 0: Force shutdown in 5 secs */
+static void a7_onkey_shutdown_en(void)
+{
+	sirfsoc_rtc_iobrg_writel(PWRC_PDN_WATCHDOG_STOP |
+				 PWRC_PDN_ONKEY_WATCHDOG_EN |
+				 PWRC_PDN_EXTON_WATCHDOG_EN |
+				 SHTDN_5S << PWRC_PDN_FORCE_SHUTDOWN_TIME,
+				 PWRC_REG(PWRC_PDN_CTRL_SET));
+	sirfsoc_rtc_iobrg_writel(PWRC_RTC_SHUTDOWN_EN,
+				 PWRC_REG(PWRC_RTC_DCOG));
+}
+#endif
 #define ATLAS7_UPDATE_FLAG	0x424F4F54
 #define ATLAS7_UART_BOOT	0x8
 static void uart_boot_ack(void)
@@ -408,6 +427,7 @@ int board_init(void)
 #endif
 
 #if defined(CONFIG_ARCH_ATLAS7)
+	a7_onkey_shutdown_en();
 	uart_boot_ack();
 	boot_media = readl(ATLAS7_BOOTMODE_REG);
 #else
