@@ -230,6 +230,7 @@
 		"root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
 		"clk_ignore_unused " \
 		"rootwait\0" \
+		"androidboot.hardware=sirfsocv7\0" \
 	"loadcsrvisor=" \
 		"load ${bootinf} ${bootdev}:${bootpart} " \
 		"${csrvisoraddr} ${csrvisorfile}\0" \
