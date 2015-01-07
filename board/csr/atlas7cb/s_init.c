@@ -17,7 +17,7 @@
 #define                        STAT_ACESS          (0x3)
 #define                        STAT_LOW_POWER      (0x5)
 
-#define DDR_2T_EN    0
+#define DDR_2T_EN    1
 
 #define CL          11
 #define AL           0
