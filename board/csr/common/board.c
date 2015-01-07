@@ -930,10 +930,30 @@ void ft_board_sd_setup(void *blob)
 	}
 }
 
+void fdt_fixup_nand(void *blob)
+{
+	int offset, ret;
+#ifndef CONFIG_ARCH_ATLAS7
+	char *compatible = "sirf,prima2-nand";
+#else
+	char *compatible = "sirf,atlas7-nand";
+#endif
+	offset = fdt_node_offset_by_compatible(blob, -1, compatible);
+	if (offset < 0)
+		return;
+
+	if (!get_dev("nand", 0) || nanddisk_init_result < 0 ||
+	    !get_dev("nand", 0)->blksz) {
+		ret = fdt_setprop_string(blob, offset, "status", "disabled");
+		if (ret)
+			printf("unable to set status for %s\n", compatible);
+	}
+}
 
 void ft_board_setup(void *blob, bd_t *bd)
 {
 	ft_board_sd_setup(blob);
+	fdt_fixup_nand(blob);
 #ifndef CONFIG_ARCH_ATLAS7
 	if (!ft_board_fixup_lcd(blob))
 		printf("To fix the lcd fdt wrong\n");
