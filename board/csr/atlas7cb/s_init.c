@@ -56,7 +56,19 @@
 #define tCKEn        3
 #define tMOD     15000
 #define tMODn       12
+#define tWLMRDn             40
+#define tWLO              7500
+#define tCCDn                4
+#define tDLLKn             512
+#define tXS       (tRFC+10000)
+#define tXSn                 5
+#define tXSDLLn         tDLLKn
+#define tZQCL   (max(tZQINIT, tZQOPER))
+#define tZQCLn  (max(tZQINITn, tZQOPERn))
+#define SPARE	0
+#define tRTWn   (SPARE ? 1 : 0)
 
+#define PWRC_SCRATCH_PAD8  0x188D001C
 #define modify_reg(a, and_value, or_value) { \
 	writel((readl(a) & and_value) | or_value, a); \
 }
@@ -76,10 +88,6 @@
 	poll_reg(ATLAS7_MEMC_PHY_PGSR0, 0x0ff00000, 0, 1, (0xeeee0000 | \
 		((readl(ATLAS7_MEMC_PHY_PGSR0)>>20)&0xff))); \
 }
-
-#define tZQCL   (max(tZQINIT, tZQOPER))
-#define tZQCLn  (max(tZQINITn, tZQOPERn))
-
 
 static unsigned int cycles(unsigned int time_in_ps, unsigned int freq_in_16mhz)
 {
@@ -188,7 +196,7 @@ static int ddr_freq_set_600_26(void)
 static int ddr_init(unsigned int ddr_freq_x16, unsigned int apb_freq)
 {
 	int ddr_retention;
-
+	unsigned int zdata;
 	int cas_write_latency;
 	int cas_latency;
 
@@ -210,8 +218,9 @@ static int ddr_init(unsigned int ddr_freq_x16, unsigned int apb_freq)
 	int tCKSRX_cycles;
 	int tCKE_cycles;
 	int tMOD_cycles;
-
+	int tXS_cycles;
 	int tRC_cycles;
+	int tWLO_cycles;
 
 	int tfaw_cfg;
 	int tfaw_cfg_offset;
@@ -253,6 +262,7 @@ static int ddr_init(unsigned int ddr_freq_x16, unsigned int apb_freq)
 	tWTR_cycles = max(cycles(tWTR, ddr_freq_x16), tWTRn);
 	tRTP_cycles = max(cycles(tRTP, ddr_freq_x16), tRTPn);
 	tXP_cycles = max(cycles(tXP, ddr_freq_x16), tXPn);
+	tXS_cycles = max(cycles(tXS, ddr_freq_x16), tXSn);
 	tXPDLL_cycles = max(cycles(tXPDLL, ddr_freq_x16), tXPDLLn);
 	tZQCS_cycles = max(cycles(tZQCS, ddr_freq_x16), tZQCSn);
 	tZQCL_cycles = max(cycles(tZQCL, ddr_freq_x16), tZQCLn);
@@ -260,6 +270,7 @@ static int ddr_init(unsigned int ddr_freq_x16, unsigned int apb_freq)
 	tCKSRX_cycles = max(cycles(tCKSRX, ddr_freq_x16), tCKSRXn);
 	tCKE_cycles = max(cycles(tCKE, ddr_freq_x16), tCKEn);
 	tMOD_cycles = max(cycles(tMOD, ddr_freq_x16), tMODn);
+	tWLO_cycles = cycles(tWLO, ddr_freq_x16);
 
 	tRC_cycles = tRP_cycles + tRAS_cycles;
 
@@ -320,11 +331,11 @@ static int ddr_init(unsigned int ddr_freq_x16, unsigned int apb_freq)
 			 (16 << 0), ATLAS7_MEMC_PHY_PTR0);
 	writel(((100 * apb_freq + 1) << 16) |
 		 ((3 * apb_freq + 1) << 0), ATLAS7_MEMC_PHY_PTR1);
-	modify_reg(ATLAS7_MEMC_PHY_DCR, 0xffffffff, (DDR_2T_EN << 28));
+
 	writel(mode_register_0, ATLAS7_MEMC_PHY_MR0);
 	writel(mode_register_1, ATLAS7_MEMC_PHY_MR1);
 	writel(mode_register_2, ATLAS7_MEMC_PHY_MR2);
-	writel(mode_register_1, ATLAS7_MEMC_PHY_MR3);
+	writel(mode_register_3, ATLAS7_MEMC_PHY_MR3);
 	writel((tRC_cycles << 26) | (tRRD_cycles << 22) |
 		  (tRAS_cycles << 16) | (tRCD_cycles << 12) |
 		  (tRP_cycles << 8) | (tWTR_cycles << 4) |
@@ -333,7 +344,7 @@ static int ddr_init(unsigned int ddr_freq_x16, unsigned int apb_freq)
 	writel(0x71234008, ATLAS7_MEMC_PHY_DTAR1);
 	writel(0x71234010, ATLAS7_MEMC_PHY_DTAR2);
 	writel(0x71234018, ATLAS7_MEMC_PHY_DTAR3);
-	modify_reg(ATLAS7_MEMC_PHY_DTCR, 0xf0ffffff, 0x01000000);
+	modify_reg(ATLAS7_MEMC_PHY_DTCR, 0xf0ffffff, 0x0100004f);
 
 	WAIT_PGSR0_IDONE(0xee100000);
 	modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x40001);
@@ -349,7 +360,7 @@ static int ddr_init(unsigned int ddr_freq_x16, unsigned int apb_freq)
 	writel(val, ATLAS7_MEMC_MCFG);
 	modify_reg(ATLAS7_MEMC_MCFG1, 0xffffffff, (tfaw_cfg_offset << 8));
 
-	writel(2, ATLAS7_MEMC_DFITCTRLDELAY);
+	writel(3, ATLAS7_MEMC_DFITCTRLDELAY);
 	writel(1, ATLAS7_MEMC_DFITPHYWRDATA);
 	writel((write_latency & 1) ? ((write_latency - 3) >> 1)
 		  : ((write_latency - 4) >> 1), ATLAS7_MEMC_DFITPHYWRLAT);
@@ -358,16 +369,18 @@ static int ddr_init(unsigned int ddr_freq_x16, unsigned int apb_freq)
 	writel(15, ATLAS7_MEMC_DFITPHYRDLAT);
 	writel(2, ATLAS7_MEMC_DFITDRAMCLKDIS);
 	writel(2, ATLAS7_MEMC_DFITDRAMCLKEN);
-
+	writel((unsigned int)((ddr_freq_x16 + 4 * apb_freq - 1) /
+				 (4 * apb_freq)), ATLAS7_MEMC_DFITPHYUPDTYPE0);
+	writel((unsigned int)((25 * ddr_freq_x16 + apb_freq - 1) /
+				 (apb_freq)), ATLAS7_MEMC_DFITPHYUPDTYPE1);
 	writel(1, ATLAS7_MEMC_DFISTCFG1);
 	val = (3 << 28) | (1 << 24) | (7 << 16);
 	val |= (3 << 12) | (1 << 8) | (3<<4) | (1 << 0);
 	writel(val, ATLAS7_MEMC_DFILPCFG0);
-
 	writel(0x1, ATLAS7_MEMC_POWCTL);
 	poll_reg(ATLAS7_MEMC_POWSTAT, 1, 1, 100000, -1);
-
-	writel((int)(tREFI >> 7), ATLAS7_MEMC_TREFI);
+	writel(0x8, ATLAS7_MEMC_DFIODTCFG);
+	writel((int)(tREFI / 100) | (1 << 31), ATLAS7_MEMC_TREFI);
 	writel(tMRDn, ATLAS7_MEMC_TMRD);
 	writel(tRFC_cycles, ATLAS7_MEMC_TRFC);
 	writel(tRP_cycles, ATLAS7_MEMC_TRP);
@@ -400,7 +413,18 @@ static int ddr_init(unsigned int ddr_freq_x16, unsigned int apb_freq)
 	val =  cycles(tREFI * 1000, ddr_freq_x16) - 32;
 	writel(val, ATLAS7_MEMC_TREFI_MEM_DDR3);
 
+	val = cycles(8 * tREFI * 1000, ddr_freq_x16) - 800;
+	modify_reg(ATLAS7_MEMC_PHY_PGCR2, 0xfffc0000, val);
 	modify_reg(ATLAS7_MEMC_SCFG, 0xffffffff, 0x1);
+	writel(((tWLO_cycles + 5) << 26) | ((tWLMRDn) << 20) |
+		  ((tRFC_cycles) << 11) | ((tFAW_cycles) << 5) |
+		((tMOD_cycles - 12) << 2) | ((tMRDn - 4) << 0),
+		ATLAS7_MEMC_PHY_DTPR1);
+
+	writel(((tCCDn - 4) << 31) | ((tRTWn) << 30) |
+		((0) << 29) | ((tDLLKn) << 19) | ((tCKE_cycles + 1) << 15) |
+		((max(tXPDLL_cycles, tXP_cycles)) << 10) |
+		((max(tXS_cycles, tXSDLLn)) << 0), ATLAS7_MEMC_PHY_DTPR2);
 
 	if (ddr_retention) {
 		writel(0x5006314A, ATLAS7_MEMC_PHY_ZQ0CR0);
@@ -421,8 +445,7 @@ static int ddr_init(unsigned int ddr_freq_x16, unsigned int apb_freq)
 		writel(1, CPURTCIOBG_CTRL);
 		poll_reg(CPURTCIOBG_CTRL, 1, 0, 1000, -1);
 
-		writel(0x4006314A, ATLAS7_MEMC_PHY_ZQ0CR0);
-
+		modify_reg(ATLAS7_MEMC_PHY_PIR, ~(1 << 27), (1 << 27));
 		writel(0x40001, ATLAS7_MEMC_PHY_PIR);
 		WAIT_PGSR0_IDONE(0xee130000);
 
@@ -456,9 +479,57 @@ static int ddr_init(unsigned int ddr_freq_x16, unsigned int apb_freq)
 		writel(SCTL_GO, ATLAS7_MEMC_SCTL);
 		poll_reg(ATLAS7_MEMC_STAT, 0xf, STAT_ACESS, 100, -1);
 	}
+	if (!ddr_retention) {
+		/* update zprog and do zq calibration */
+		val = (ddr_freq_x16 > 710 * 16) ? 0x5d : 0x1b;
+		modify_reg(ATLAS7_MEMC_PHY_ZQ0CR1, 0xffffff00, val);
+		modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x0003);
+		/* Impedance calibration */
+		WAIT_PGSR0_IDONE(0xee1e0000);
+	}
+	writel((0x0) | (0x0 << 6) | (0x0 << 12) |
+		(0x0 << 18) | (0x0 << 24), ATLAS7_MEMC_PHY_DX0BDLR0);
+	writel((0x0) | (0x0 << 6) | (0x0 << 12) |
+		(0x0 << 18) | (0xa << 24), ATLAS7_MEMC_PHY_DX0BDLR1);
+	writel((0x0) | (0x0 << 6) | (0x0 << 12), ATLAS7_MEMC_PHY_DX0BDLR2);
+	writel((0x0) | (0x0 << 6) | (0x0 << 12) |
+		(0x0 << 18) | (0x0 << 24), ATLAS7_MEMC_PHY_DX1BDLR0);
+	writel((0x0) | (0x0 << 6) | (0x0 << 12) |
+		(0x0 << 18) | (0xa << 24), ATLAS7_MEMC_PHY_DX1BDLR1);
+	writel((0x0) | (0x0 << 6) | (0x0 << 12), ATLAS7_MEMC_PHY_DX1BDLR2);
 
+	modify_reg(ATLAS7_MEMC_PHY_DX0GCR, 0xC7ffffff, 0);
+	modify_reg(ATLAS7_MEMC_PHY_DX1GCR, 0xC7ffffff, 0);
+	modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x0201);
+	WAIT_PGSR0_IDONE(0xee140000);
+	/* read_dqs_gate_training */
 	modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x0401);
 	WAIT_PGSR0_IDONE(0xee150000);
+	/* write_leveling2 */
+	modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x0801);
+	WAIT_PGSR0_IDONE(0xee160000);
+	/* read_data_bit_deskew */
+	modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x1001);
+	WAIT_PGSR0_IDONE(0xee170000);
+	/* write_data_bit_deskew */
+	modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x2001);
+	WAIT_PGSR0_IDONE(0xee180000);
+	/* read_data_eye_training */
+	modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x4001);
+	WAIT_PGSR0_IDONE(0xee190000);
+	/* write_data_eye_training */
+	modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x8001);
+	WAIT_PGSR0_IDONE(0xee1a0000);
+	/* DTMPR=0 (Read Data Training not to use MPR) */
+	modify_reg(ATLAS7_MEMC_PHY_DTCR, ~0x40, 0x0);
+	modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x0401);
+	/* read_dqs_gate_training */
+	WAIT_PGSR0_IDONE(0xee1b0000);
+
+	/* keep zdata in always-on domain memory */
+	zdata = readl(ATLAS7_MEMC_PHY_ZQ0SR0) & 0x0fffffff;
+	writel(zdata, PWRC_SCRATCH_PAD8);
+
 	return 0;
 }
 
