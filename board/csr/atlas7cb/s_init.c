@@ -148,7 +148,7 @@ static int ddr_freq_set(unsigned int target_ddr_freq, unsigned int xtal_freq)
 }
 
 
-static int ddr_freq_set_600_26(void)
+static int ddr_freq_set_26(void)
 {
 	unsigned int Fout;
 	int divq;
@@ -159,16 +159,23 @@ static int ddr_freq_set_600_26(void)
 	unsigned int target_ddr_freq;
 	unsigned int xtal_freq;
 
-	target_ddr_freq = 600;
 	xtal_freq = 26;
-	Fout = 300; /* fout=target_ddr_freq >> 1 */;
+#ifdef ATLAS7_DDR_800MHZ
+	Fout = 400;
+#else
+	Fout = 300; /* fout=target_ddr_freq >> 1 */
+#endif
 	divq = 3; /*  log_2_n_round_up(12);  4*/
 	if ((divq < 1) || (divq > 5))
 		return 0xee100000;
 
 	Fvco = Fout << divq; /* 300*16=4800 */
 	divr = 0;
+#ifdef ATLAS7_DDR_800MHZ
+	divf = 60;
+#else
 	divf = 45; /* (Fvco  / (26) / 2 - 1) */
+#endif
 	if (divf > 511)
 		divf = 511;
 	if (divf < 0)
@@ -815,5 +822,5 @@ static void s_clock_init(void)
 void s_init(void)
 {
 	s_clock_init();
-	ddr_init(ddr_freq_set_600_26(), 200);
+	ddr_init(ddr_freq_set_26(), 200);
 }
