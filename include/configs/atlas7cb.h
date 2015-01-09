@@ -80,7 +80,7 @@
 #define KERNEL_MEM_BASE		0xC0000000
 #define PHYS_DRAM_BASE		CONFIG_SYS_SDRAM_BASE
 #define PHYS_DRAM_SIZE		(SDRAM_SIZE * 0x100000)
-
+#define ATLAS7_DDR_800MHZ 1
 /* Mach Type */
 #include <asm/mach-types.h>
 
