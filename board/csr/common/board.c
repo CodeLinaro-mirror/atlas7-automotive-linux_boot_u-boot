@@ -92,7 +92,7 @@ static int getmmcbootmode(void)
 #endif
 
 #if defined(CONFIG_ARCH_ATLAS7)
-	bootmedia = readl(ATLAS7_BOOTMODE_REG) & 0xf;
+	bootmedia = readl(ROM_RETURN_ADRS + 0x14) & 0xf;
 #endif
 
 #if defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_ATLAS7)
