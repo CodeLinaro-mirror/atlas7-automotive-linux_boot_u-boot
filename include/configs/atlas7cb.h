@@ -231,7 +231,7 @@
 		"clk_ignore_unused " \
 		"g_ffs.idVendor=0x18d1 g_ffs.idProduct=0x4e26 " \
 		"g_ffs.iSerialNumber=0123456789ABCDEF " \
-		"rootwait" \
+		"rootwait " \
 		"androidboot.hardware=sirfsocv7\0" \
 	"loadcsrvisor=" \
 		"load ${bootinf} ${bootdev}:${bootpart} " \
