@@ -641,6 +641,7 @@ void reset_cpu(unsigned long ignored)
 void sirfsoc_ioc_set_sd(void)
 {
 	u32 val;
+	u32 boot_media;
 
 	val = REG_3_SD_CLK_2_MASK | REG_3_SD_CMD_2_MASK;
 	val |= REG_3_SD_DAT_2_0_MASK | REG_3_SD_DAT_2_1_MASK;
@@ -668,6 +669,14 @@ void sirfsoc_ioc_set_sd(void)
 	val = SW_RTC_IN_DISABLE_1_REG_CLR_SD2__SD_CD_B_2;
 	writel(val, SW_RTC_IN_DISABLE_1_REG_CLR);
 
+	boot_media = readl(ATLAS7_BOOTMODE_REG) & 7;
+
+	if (boot_media == 3 || boot_media == 7) {
+		writel(0x77777777, SW_TOP_FUNC_SEL_REG_CLR(4));
+		writel(0x22222222, SW_TOP_FUNC_SEL_REG_SET(4));
+		writel(0x00000770, SW_TOP_FUNC_SEL_REG_CLR(5));
+		writel(0x00000220, SW_TOP_FUNC_SEL_REG_SET(5));
+	}
 }
 
 void sirfsoc_ioc_set_nand(void)
