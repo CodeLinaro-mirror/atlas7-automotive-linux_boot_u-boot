@@ -93,6 +93,8 @@ static int getmmcbootmode(void)
 
 #if defined(CONFIG_ARCH_ATLAS7)
 	bootmedia = readl(ROM_RETURN_ADRS + 0x14) & 0xf;
+	if (bootmedia == ATLAS6_BM_SERIAL)
+		bootmedia = readl(ATLAS7_BOOTMODE_REG) & 0x7;
 #endif
 
 #if defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_ATLAS7)
