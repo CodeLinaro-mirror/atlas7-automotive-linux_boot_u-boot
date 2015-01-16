@@ -36,8 +36,9 @@ int timer_init(void)
 #if defined(CONFIG_ARCH_ATLAS7)
 	timer_div = CONFIG_IO_CLK_FREQ / CONFIG_CLOCK_TICK_RATE - 1;
 #endif
-	writel((timer_div << 16) | readl(TIMER_64COUNTER_CTRL)
-			, TIMER_64COUNTER_CTRL);
+	/* restore to default state */
+	writel(0, TIMER_64COUNTER_CTRL);
+	writel((timer_div << 16), TIMER_64COUNTER_CTRL);
 	writel(0, TIMER_64COUNTER_LOAD_LO);
 	writel(0, TIMER_64COUNTER_LOAD_HI);
 	writel(readl(TIMER_64COUNTER_CTRL) | 0x2, TIMER_64COUNTER_CTRL);
