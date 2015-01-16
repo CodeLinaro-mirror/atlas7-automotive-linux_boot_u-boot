@@ -65,10 +65,11 @@ enum mmcbootmode {
 	BM_OTHER
 };
 static int nanddisk_init_result;
+
+#if defined(CONFIG_ARCH_PRIMAII)
 static int getmmcbootmode(void)
 {
 	int bootmedia;
-#if defined(CONFIG_ARCH_PRIMAII)
 	bootmedia =
 		readl(NAND_BASE + NAND_BOOTMODE) & PRIMA2_BOOTMODE_NAND_MASK;
 
@@ -82,22 +83,23 @@ static int getmmcbootmode(void)
 		return BM_SPI;
 	else
 		return BM_OTHER;
-#endif
+}
+#elif defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_ATLAS7)
+static int getmmcbootmode(void)
+{
+	int bootmedia;
 #if defined(CONFIG_ARCH_ATLASVI)
 	bootmedia = readl(ATLAS6_REALBOOTMODE) & 0xf;
 	if (bootmedia == ATLAS6_BM_SERIAL)
 		/* boot from launcher through uart, check board bootmode */
 		bootmedia =
-		readl(NAND_BASE + NAND_BOOTMODE) & ATLAS6_BOOTMODE_NAND_MASK;
-#endif
-
-#if defined(CONFIG_ARCH_ATLAS7)
+			readl(NAND_BASE + NAND_BOOTMODE) & ATLAS6_BOOTMODE_NAND_MASK;
+#elif defined(CONFIG_ARCH_ATLAS7)
 	bootmedia = readl(ROM_RETURN_ADRS + 0x14) & 0xf;
 	if (bootmedia == ATLAS6_BM_SERIAL)
 		bootmedia = readl(ATLAS7_BOOTMODE_REG) & 0x7;
 #endif
 
-#if defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_ATLAS7)
 	if ((bootmedia & 0x7) == 0x2)
 		return BM_SD1;
 	else if ((bootmedia & 0x7) == 0x3)
@@ -108,8 +110,8 @@ static int getmmcbootmode(void)
 		return BM_SPI;
 	else
 		return BM_OTHER;
-#endif
 }
+#endif
 
 static u32 sirfsoc_cpu_iobrg_readl(u32 addr)
 {
