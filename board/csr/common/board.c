@@ -395,6 +395,10 @@ static void uart_boot_ack(void)
 
 extern void spi_init(void);
 extern void sirf_dm9000_hw_init(void);
+#if defined(CONFIG_ARCH_ATLAS7)
+static void sirfsoc_ioc_set_nand(void);
+static void sirfsoc_ioc_set_sd(int);
+#endif
 int board_init(void)
 {
 	unsigned int boot_media, nand_boot;
@@ -460,6 +464,23 @@ int board_init(void)
 }
 
 #ifdef CONFIG_BOARD_LATE_INIT
+#if defined(CONFIG_ARCH_ATLAS7)
+static int check_mmc_exist(int dev)
+{
+	int ret;
+	struct mmc *mmc;
+	sirfsoc_ioc_set_sd(1);
+	mmc = find_mmc_device(dev);
+	if (mmc == NULL)
+		return -1;
+	ret = mmc_init(mmc);
+	if (ret != 0)
+		sirfsoc_ioc_set_nand();
+
+	return ret;
+}
+#endif
+
 int board_late_init(void)
 {
 	unsigned int boot_media;
@@ -513,6 +534,14 @@ int board_late_init(void)
 		bdev = get_dev("usb", 1);
 		break;
 	case ATLAS6_BOOTMODE_SD2:
+#if defined(CONFIG_ARCH_ATLAS7)
+		/*
+		 * in case sd2 boot with sd0 has card plugged in,
+		 * should pass bootargs to kernle with rootdev as mmcblk1.
+		 */
+		if (check_mmc_exist(1) == 0)
+			setenv("rootdev", "1");
+#endif
 	case ATLAS6_BOOTMODE_SD0BOOT:
 	case ATLAS6_BOOTMODE_SD0:
 		setenv("bootinf", "mmc");
@@ -642,7 +671,7 @@ void reset_cpu(unsigned long ignored)
 }
 
 #ifdef CONFIG_ARCH_ATLAS7
-void sirfsoc_ioc_set_sd(void)
+static void sirfsoc_ioc_set_sd(int force_sd0)
 {
 	u32 val;
 	u32 boot_media;
@@ -675,7 +704,7 @@ void sirfsoc_ioc_set_sd(void)
 
 	boot_media = readl(ATLAS7_BOOTMODE_REG) & 7;
 
-	if (boot_media == 3 || boot_media == 7) {
+	if (boot_media == 3 || boot_media == 7 || force_sd0) {
 		writel(0x77777777, SW_TOP_FUNC_SEL_REG_CLR(4));
 		writel(0x22222222, SW_TOP_FUNC_SEL_REG_SET(4));
 		writel(0x00000770, SW_TOP_FUNC_SEL_REG_CLR(5));
@@ -683,7 +712,7 @@ void sirfsoc_ioc_set_sd(void)
 	}
 }
 
-void sirfsoc_ioc_set_nand(void)
+static void sirfsoc_ioc_set_nand(void)
 {
 	writel(0x77777777, SW_TOP_FUNC_SEL_REG_CLR(4));
 	writel(0x11111111, SW_TOP_FUNC_SEL_REG_SET(4));
@@ -769,7 +798,7 @@ int board_mmc_init(bd_t *bis)
 		sd1_index = CONFIG_SIRF_MMC1_IDX;
 #elif defined(CONFIG_ARCH_ATLAS7)
 		printf("%s: setting ioc for sd ...", __func__);
-		sirfsoc_ioc_set_sd();
+		sirfsoc_ioc_set_sd(0);
 		printf("done\n");
 		printf("%s: add sd card...", __func__);
 		sd1_index = CONFIG_SIRF_MMC2_IDX;

@@ -198,6 +198,7 @@
 #define CONFIG_EXTRA_ENV_SETTINGS \
 	"bootinf=nand\0" \
 	"bootdev=0\0" \
+	"rootdev=0\0" \
 	"bootpart=2\0" \
 	"rootpart=3\0" \
 	"csrvisoraddr=0x04000000\0" \
@@ -227,7 +228,7 @@
 		"mem=${meminfo} " \
 		"console=ttySiRF1 " \
 		"lpj=7995392 " \
-		"root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
+		"root=/dev/${bootinf}blk${rootdev}p${rootpart} " \
 		"clk_ignore_unused " \
 		"g_ffs.idVendor=0x18d1 g_ffs.idProduct=0x4e26 " \
 		"g_ffs.iSerialNumber=0123456789ABCDEF " \
