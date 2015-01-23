@@ -202,7 +202,8 @@
 	"bootpart=2\0" \
 	"rootpart=3\0" \
 	"csrvisoraddr=0x04000000\0" \
-	"fdtaddr=0x40900000\0" \
+	"fdtaddr=0x42000000\0" \
+	"fdt_high=0xffffffff\0" \
 	"imgaddr=0x40008000\0" \
 	"bootcfgaddr=0x02007000\0" \
 	"meminfo=0\0" \
