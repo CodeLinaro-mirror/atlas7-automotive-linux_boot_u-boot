@@ -14,8 +14,11 @@ SECTIONS
 	{
 		*(.__image_copy_start)
 		CPUDIR/start.o (.text*)
-		* (.text.s_init)
+		* (.text.ddr_init)
         * (.text.__udelay)
+		* (.text.s_clock_init)
+		* (.text.sirfsoc_rtc_iobrg_readl)
+		* (.text.sirfsoc_rtc_iobrg_writel)
         * (*.g_pll_tbl)
 		board/csr/atlas7cb/built-in.o (.text*)
         board/csr/common/built-in.o (.text*)
