@@ -12,18 +12,21 @@ SECTIONS
 	. = ALIGN(4);
 	.text :
 	{
+		__s1_base = .;
 		*(.__image_copy_start)
 		CPUDIR/start.o (.text*)
 		* (.text.ddr_init)
-        * (.text.__udelay)
+		* (.text.__udelay)
 		* (.text.s_clock_init)
 		* (.text.sirfsoc_rtc_iobrg_readl)
 		* (.text.sirfsoc_rtc_iobrg_writel)
-        * (*.g_pll_tbl)
+		* (*.g_pll_tbl)
 		board/csr/atlas7cb/built-in.o (.text*)
-        board/csr/common/built-in.o (.text*)
+		__s1_end = .;
+		board/csr/common/built-in.o (.text*)
 		*(.text*)
 	}
+	ASSERT((__s1_end - __s1_base < 8192), "early codes overflow SRAM")
 
 	. = ALIGN(4);
 	.rodata : { *(SORT_BY_ALIGNMENT(SORT_BY_NAME(.rodata*))) }
