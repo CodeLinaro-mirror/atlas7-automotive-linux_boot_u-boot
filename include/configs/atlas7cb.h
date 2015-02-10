@@ -64,6 +64,9 @@
 #define CONFIG_BAUDRATE			650000
 #define CONFIG_SIRF_SERIAL		1
 
+/* io bridge */
+#define CONFIG_SIRF_IOBRG            1
+
 /* Memory */
 #define CONFIG_NR_DRAM_BANKS		1
 #define CONFIG_SYS_TEXT_BASE		0x40800000
