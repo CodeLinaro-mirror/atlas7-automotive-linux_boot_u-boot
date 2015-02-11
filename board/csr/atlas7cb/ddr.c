@@ -7,6 +7,10 @@
 #include <asm/arch/cpurtc_io.h>
 #include <asm/arch/pwrc.h>
 
+#define UPCTL_DATA_T_MAIN_SCHEDULER_DDR_CONF 0x10820008
+#define DDRM_SB_MAIN_SIDEBAND_MANAGER_FLAG_OUT_SET0 0x10820850
+
+
 #define                        SCTL_INIT           (0x0)
 #define                        SCTL_CFG            (0x1)
 #define                        SCTL_GO             (0x2)
@@ -16,7 +20,9 @@
 #define                        STAT_CONFIG         (0x1)
 #define                        STAT_ACCESS          (0x3)
 #define                        STAT_LOW_POWER      (0x5)
-
+#ifdef ATLAS7_ENTRY
+#define DDR_8BITS   1
+#endif
 #define DDR_2T_EN    1
 
 #define CL          11
@@ -313,7 +319,11 @@ int ddr_init(void)
 	mode_register_0 =
 	    0x100 | (write_recovery_code << 9) | ((cas_latency_code & 8) >> 1) |
 	    ((cas_latency_code & 7) << 4);
+	#ifdef DDR_8BITS
+	mode_register_1 = 0x04;
+	#else
 	mode_register_1 = 0x06;
+	#endif
 	write_latency = cas_write_latency + AL;
 	read_latency = cas_latency + AL;
 	cas_write_latency_code = cas_write_latency - 5;
@@ -330,11 +340,12 @@ int ddr_init(void)
 	__udelay(1);
 	writel(0x7, CLKC_LEAF_CLK_EN5_SET);
 
-#if DDR_8BITS
+#ifdef DDR_8BITS
 	writel(0x0, ATLAS7_MEMC_PHY_DX1GCR);
-	writel((1 << 2), DDRM_SB_MAIN_SIDEBANDMANAGER_FLAGOUTSET0);
-	writel(2, UPCTL_DATA_T_MAIN_SCHEDULER_DDRCONF);
+	writel((1 << 2), DDRM_SB_MAIN_SIDEBAND_MANAGER_FLAG_OUT_SET0);
+	writel(2, UPCTL_DATA_T_MAIN_SCHEDULER_DDR_CONF);
 	writel(1, ATLAS7_MEMC_PPCFG);
+	writel(1 << 2, ATLAS7_MEMC_DFISTCFG0);
 #endif
 
 	modify_reg(ATLAS7_MEMC_PHY_DSGCR, 0xffffffff, (1 << 18));
@@ -442,6 +453,9 @@ int ddr_init(void)
 		((0) << 29) | ((tdllkn) << 19) | ((tcke_cycles + 1) << 15) |
 		((max(txpdll_cycles, txp_cycles)) << 10) |
 		((max(txs_cycles, txsdlln)) << 0), ATLAS7_MEMC_PHY_DTPR2);
+	/* Updated FRQSEL range of the PLL */
+	modify_reg(ATLAS7_MEMC_PHY_PLLCR, ~(3 << 18), ((ddr_freq_x16
+		<= (250 << 5)) ? (1 << 18) : (0 << 18)));
 
 	if (ddr_retention) {
 
@@ -498,24 +512,38 @@ int ddr_init(void)
 		poll_reg(ATLAS7_MEMC_STAT, 0xf, STAT_ACCESS, 100, -1);
 	}
 	if (!ddr_retention) {
+		#ifdef DDR_8BITS
+		val = 0x57;
+		modify_reg(ATLAS7_MEMC_PHY_ZQ0CR1, 0xffffff00, val);
+		modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x3);
+		#else
 		/* update zprog and do zq calibration */
 		val = (ddr_freq_x16 > 710 * 16) ? 0x5d : 0x1b;
 		modify_reg(ATLAS7_MEMC_PHY_ZQ0CR1, 0xffffff00, val);
 		modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x0003);
 		/* Impedance calibration */
+		#endif
 		WAIT_PGSR0_IDONE(0xee1e0000);
 	}
-	writel((0x0) | (0x0 << 6) | (0x0 << 12) |
-		(0x0 << 18) | (0x0 << 24), ATLAS7_MEMC_PHY_DX0BDLR0);
-	writel((0x0) | (0x0 << 6) | (0x0 << 12) |
-		(0x0 << 18) | (0xa << 24), ATLAS7_MEMC_PHY_DX0BDLR1);
-	writel((0x0) | (0x0 << 6) | (0x0 << 12), ATLAS7_MEMC_PHY_DX0BDLR2);
-	writel((0x0) | (0x0 << 6) | (0x0 << 12) |
-		(0x0 << 18) | (0x0 << 24), ATLAS7_MEMC_PHY_DX1BDLR0);
-	writel((0x0) | (0x0 << 6) | (0x0 << 12) |
-		(0x0 << 18) | (0xa << 24), ATLAS7_MEMC_PHY_DX1BDLR1);
-	writel((0x0) | (0x0 << 6) | (0x0 << 12), ATLAS7_MEMC_PHY_DX1BDLR2);
 
+	#ifdef DDR_8BITS
+	writel((0x1C) | (0x1C << 6) | (0x1C << 12) |
+		(0x1C << 18) | (0x1C << 24), ATLAS7_MEMC_PHY_DX0BDLR0);
+	writel((0x1C) | (0x1C << 6) | (0x1C << 12) |
+		(0x1C << 18) | (0x1C << 24), ATLAS7_MEMC_PHY_DX0BDLR1);
+	writel((0x1C) | (0x1C << 6) | (0x00 << 12), ATLAS7_MEMC_PHY_DX0BDLR2);
+	#else
+	writel((0x14) | (0x14 << 6) | (0x14 << 12) |
+		(0x14 << 18) | (0x14 << 24), ATLAS7_MEMC_PHY_DX0BDLR0);
+	writel((0x14) | (0x14 << 6) | (0x14 << 12) |
+		(0x14 << 18) | (0x14 << 24), ATLAS7_MEMC_PHY_DX0BDLR1);
+	writel((0x14) | (0x14 << 6) | (0x0 << 12), ATLAS7_MEMC_PHY_DX0BDLR2);
+	writel((0x14) | (0x14 << 6) | (0x14 << 12) |
+		(0x14 << 18) | (0x14 << 24), ATLAS7_MEMC_PHY_DX1BDLR0);
+	writel((0x14) | (0x14 << 6) | (0x14 << 12) |
+		(0x14 << 18) | (0x14 << 24), ATLAS7_MEMC_PHY_DX1BDLR1);
+	writel((0x14) | (0x14 << 6) | (0x0 << 12), ATLAS7_MEMC_PHY_DX1BDLR2);
+	#endif
 	modify_reg(ATLAS7_MEMC_PHY_DX0GCR, 0xC7ffffff, 0);
 	modify_reg(ATLAS7_MEMC_PHY_DX1GCR, 0xC7ffffff, 0);
 	modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x0201);
