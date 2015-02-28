@@ -248,7 +248,7 @@ static void clk_src_init(void)
 	writel(6, CLKC_JPENC_CLK_SEL);
 	writel(7, CLKC_SYS_CLK_SEL);
 	writel(7, CLKC_G2D_CLK_SEL);
-	writel(7, CLKC_GMAC_CLK_SEL);
+	writel(6, CLKC_GMAC_CLK_SEL);
 	writel(7, CLKC_USB_CLK_SEL);
 	writel(7, CLKC_VIP_CLK_SEL);
 }
