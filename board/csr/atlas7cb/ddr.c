@@ -68,7 +68,8 @@
 #define SPARE	0
 #define trtwn   (SPARE ? 1 : 0)
 
-#define PWRC_SCRATCH_PAD8  0x188D001C
+#define PWRC_SCRATCH_PAD9  0x188D0020
+#define PWRC_PDN_CTRL_CLR_OFF  0x3004
 #define modify_reg(a, and_value, or_value) { \
 	writel((readl(a) & and_value) | or_value, a); \
 }
@@ -320,6 +321,8 @@ int ddr_init(void)
 	mode_register_2 = cas_write_latency_code << 3;
 	mode_register_3 = 0x0;
 
+	ddr_retention = sirfsoc_rtc_iobrg_readl(PWRC_PDN_CTRL_CLR_OFF) >> 3;
+	ddr_retention &= 1;
 	writel(0xb, CLKC_RSTC_UNIT_SW_RST5_CLR);
 	__udelay(1);
 	writel(0x7, CLKC_LEAF_CLK_EN5_CLR);
@@ -356,10 +359,15 @@ int ddr_init(void)
 	writel(0x71234018, ATLAS7_MEMC_PHY_DTAR3);
 	modify_reg(ATLAS7_MEMC_PHY_DTCR, 0xf0ffffff, 0x0100004f);
 
+	if (ddr_retention) {
+		poll_reg(ATLAS7_MEMC_PHY_PGSR0, 1, 1, 100000, -1);
+		modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x40001);
+		poll_reg(ATLAS7_MEMC_PHY_PGSR0, 1, 1, 100000, -1);
+	} else {
 	WAIT_PGSR0_IDONE(0xee100000);
 	modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x40001);
 	WAIT_PGSR0_IDONE(0xee110000);
-
+	}
 	writel(cycles(1000000 >> 1, ddr_freq_x16), ATLAS7_MEMC_TOGCNT1U);
 	writel(cycles(100000 >> 1, ddr_freq_x16), ATLAS7_MEMC_TOGCNT100N);
 	writel(200, ATLAS7_MEMC_TINIT);
@@ -437,8 +445,9 @@ int ddr_init(void)
 		((max(txs_cycles, txsdlln)) << 0), ATLAS7_MEMC_PHY_DTPR2);
 
 	if (ddr_retention) {
-		writel(0x5006314A, ATLAS7_MEMC_PHY_ZQ0CR0);
 
+		zdata = readl(PWRC_SCRATCH_PAD9);
+		writel((0x50000000 | zdata), ATLAS7_MEMC_PHY_ZQ0CR0);
 		writel(SCTL_CFG, ATLAS7_MEMC_SCTL);
 		poll_reg(ATLAS7_MEMC_STAT, 0x07, STAT_CONFIG,
 			 10000, 0xee500000);
@@ -538,7 +547,7 @@ int ddr_init(void)
 
 	/* keep zdata in always-on domain memory */
 	zdata = readl(ATLAS7_MEMC_PHY_ZQ0SR0) & 0x0fffffff;
-	writel(zdata, PWRC_SCRATCH_PAD8);
+	writel(zdata, PWRC_SCRATCH_PAD9);
 
 	return 0;
 }
