@@ -418,6 +418,21 @@ extern void sirf_dm9000_hw_init(void);
 static void sirfsoc_ioc_set_nand(void);
 static void sirfsoc_ioc_set_sd(int);
 #endif
+#ifdef CONFIG_ARCH_ATLAS7
+/*
+ * A7DA's chip FSA3357K8X have a mux to control i2s_dout1/2 or uart4_rts/cts
+ * signal to pin 39/41 at Slot3. the mux with two inputs: I2S_SW3_SEL_B and
+ * 5V_I2S_MX where 5V_I2S_MX is high always and I2S_SW3_SEL_B is the revert
+ * value of I2S_SW3_SEL. when the pair is (0,1) the output is i2s_dout1/2,
+ * when the pair is (1,1) the output is uart4_rts/cts.
+ * CSR amber bt chip use UART4 with hardware flow control, so enable it here.
+ */
+static int sirfsoc_set_sw3_sel_low(void)
+{
+	i2c_dev_reg_bit_clear(0, 0x40, 0, 0x40);
+	i2c_dev_reg_bit_clear(0, 0x40, 2, 0x40);
+}
+#endif
 int board_init(void)
 {
 	unsigned int boot_media, nand_boot;
@@ -478,6 +493,9 @@ int board_init(void)
 
 #if defined(CONFIG_ARCH_ATLASVI) && defined(CONFIG_SIRF_LCD)
 	video_hw_init();
+#endif
+#ifdef CONFIG_ARCH_ATLAS7
+	sirfsoc_set_sw3_sel_low();
 #endif
 
 	return 0;
