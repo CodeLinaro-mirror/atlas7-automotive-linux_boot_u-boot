@@ -4,6 +4,7 @@
 #include <asm/arch/rst.h>
 #include <asm/arch/clk.h>
 #include <asm/arch/gpio.h>
+#include <asm/arch/ioctop.h>
 
 struct sirf_i2c_reg {
 	u32 clk_ctrl;
@@ -40,11 +41,10 @@ bool i2c_init(int port_index, u32 clock_rate)
 	u32 temp;
 
 	if (0 == port_index) {
-#ifdef CONFIG_ARCH_MARCO
-		writel(0x0c000000, GPIO_PAD_EN_CLR(2));
-		writel(RESET_SR_I2C0_RST, RESET_SR0_SET);
-		writel(readl(CLKC_CLK_EN1) | CLK_I2C0_EN, CLKC_CLK_EN1);
-		writel(RESET_SR_I2C0_RST, RESET_SR0_CLR);
+#ifdef CONFIG_ARCH_ATLAS7
+		writel(IOC_TOP_FUNC_I2C0, SW_TOP_FUNC_SEL_REG_SET(17));
+		writel(readl(CLKC_LEAF_CLK_EN4_SET) |
+			CLKC_LEAF_CLK_I2C0_EN, CLKC_LEAF_CLK_EN4_SET);
 #else
 		writel(readl(GPIO_PAD_EN(2)) & ~0x0c000000, GPIO_PAD_EN(2));
 		writel(readl(RESET_SR0) | RESET_SR_I2C0_RST, RESET_SR0);
@@ -52,11 +52,11 @@ bool i2c_init(int port_index, u32 clock_rate)
 		writel(readl(RESET_SR0) & ~RESET_SR_I2C0_RST, RESET_SR0);
 #endif
 	} else {
-#ifdef CONFIG_ARCH_MARCO
-		writel(0x0000a000, GPIO_PAD_EN_CLR(0));
-		writel(RESET_SR_I2C1_RST, RESET_SR0_SET);
-		writel(readl(CLKC_CLK_EN1) | CLK_I2C1_EN, CLKC_CLK_EN1);
-		writel(RESET_SR_I2C1_RST, RESET_SR0_CLR);
+#ifdef CONFIG_ARCH_ATLAS7
+		writel(readl(SW_TOP_FUNC_SEL_REG_SET(16)) |
+			IOC_TOP_FUNC_I2C1, SW_TOP_FUNC_SEL_REG_SET(16));
+		writel(readl(CLKC_LEAF_CLK_EN4_SET) |
+			CLKC_LEAF_CLK_I2C1_EN, CLKC_LEAF_CLK_EN4_SET);
 #else
 		writel(readl(GPIO_PAD_EN(0)) & ~0x0000a000, GPIO_PAD_EN(0));
 		writel(readl(RESET_SR0) | RESET_SR_I2C1_RST, RESET_SR0);

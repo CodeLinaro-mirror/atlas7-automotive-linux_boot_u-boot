@@ -57,4 +57,9 @@
 #define CLK_PWM_EN				0x00010000
 #define CLK_LCD_EN				0x00000400
 
+#if defined(CONFIG_ARCH_ATLAS7)
+#define CLKC_LEAF_CLK_EN4_SET			0x186204E8
+#define CLKC_LEAF_CLK_I2C0_EN			0x00000008
+#define CLKC_LEAF_CLK_I2C1_EN			0x00000010
+#endif
 #endif
