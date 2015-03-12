@@ -265,9 +265,9 @@ void clk_src_late_init(void)
 	writel(SEL_SYS0, CLKC_SDPHY01_CLK_SEL);
 
 	/* sdphy23 clock sel */
-	writel(19 << SYS0_SFT, CLKC_SDPHY23_CLK_CFG);
-	writel(SYS0_EN, CLKC_SDPHY23_CLK_DIVENA);
-	writel(SEL_SYS0, CLKC_SDPHY23_CLK_SEL);
+	writel(11 << SYS1_SFT, CLKC_SDPHY23_CLK_CFG);
+	writel(SYS1_EN, CLKC_SDPHY23_CLK_DIVENA);
+	writel(SEL_SYS1, CLKC_SDPHY23_CLK_SEL);
 
 	/* sdphy45 clock sel */
 	writel(9 << SYS0_SFT, CLKC_SDPHY45_CLK_CFG);
