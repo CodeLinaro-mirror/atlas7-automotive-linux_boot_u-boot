@@ -178,6 +178,8 @@
 #define CONFIG_USB_ETH_RNDIS
 #endif
 
+/* ATLAS7 watchdog */
+#define CONFIG_ATLAS7_WATCHDOG      1
 
 /* Size of malloc() pool */
 #define CONFIG_ENV_SIZE				(16 << 10)

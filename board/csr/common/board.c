@@ -710,6 +710,7 @@ int board_late_init(void)
 }
 #endif
 
+#ifndef CONFIG_ARCH_ATLAS7
 void reset_cpu(unsigned long ignored)
 {
 #ifdef CONFIG_ARCH_MARCO
@@ -719,6 +720,7 @@ void reset_cpu(unsigned long ignored)
 #endif
 	while(1);
 }
+#endif
 
 #ifdef CONFIG_ARCH_ATLAS7
 static void sirfsoc_ioc_set_sd(int force_sd0)
