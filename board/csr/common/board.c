@@ -529,7 +529,10 @@ int board_late_init(void)
 	block_dev_desc_t *bdev = NULL;
 
 	sect_size = 512;
-
+#if defined(CONFIG_ARCH_ATLAS7)
+	if (is_resume_required())
+		setenv("bootcmd2", "resume");
+#endif
 #if defined(CONFIG_ARCH_PRIMAII)
 	boot_mode = readl(NAND_BASE + NAND_BOOTMODE) & 0x3f;
 	boot_media = getmmcbootmode();

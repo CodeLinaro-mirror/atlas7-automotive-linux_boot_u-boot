@@ -13,7 +13,6 @@
 "Copyright (C) 2012 Cambridge Silicon Radio Limited"
 #define CONFIG_IDENT_STRING	"\n"COPYRIGHT_COMPANY"\n"
 #define CONFIG_SYS_PROMPT	"SiRF Atlas7DA # "
-
 #define CONFIG_ARCH_ATLAS7
 #define CONFIG_HAVE_OWN_RESET
 /*
@@ -69,12 +68,22 @@
 
 /* Memory */
 #define CONFIG_NR_DRAM_BANKS		1
-#define CONFIG_SYS_TEXT_BASE		0x40800000
+/*
+ * we constrain uboot running within the memory range which is reserved
+ * for multimedia by kernel, thus uboot will not corrupt kernel's saving
+ * data when do a resume flow. Currentlly in kernel dts, the range is
+ * 0x58800000 - 0x5e800000
+ */
+#define MULTIMEDIA_RSV_SIZE			0x6000000
+#define CONFIG_SYS_TEXT_BASE		0x58800000
 #define CONFIG_SYS_INIT_SP_ADDR		(CONFIG_SYS_TEXT_BASE - 0x5000)
-
 #define CONFIG_SYS_SDRAM_BASE		0x40000000
 #define CONFIG_SYS_SDRAM_SIZE		(SDRAM_SIZE * 0x100000)
 #define CONFIG_SYS_SDRAM_SIZE_M		SDRAM_SIZE
+#define CONFIG_SYS_MEM_TOP_HIDE		(CONFIG_SYS_SDRAM_BASE +\
+		CONFIG_SYS_SDRAM_SIZE -\
+		CONFIG_SYS_TEXT_BASE -\
+		MULTIMEDIA_RSV_SIZE)
 
 #define CONFIG_SYS_LOAD_ADDR		0x02008000
 #define CONFIG_SYS_MEMTEST_START	CONFIG_SYS_SDRAM_BASE
@@ -206,7 +215,7 @@
 	"rootpart=3\0" \
 	"csrvisoraddr=0x04000000\0" \
 	"fdtaddr=0x40900000\0" \
-	"fdt_high=0x60000000\0" \
+	"fdt_high=0x57000000\0" \
 	"imgaddr=0x40008000\0" \
 	"bootcfgaddr=0x02007000\0" \
 	"meminfo=0\0" \

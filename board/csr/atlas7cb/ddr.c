@@ -68,7 +68,6 @@
 #define SPARE	0
 #define trtwn   (SPARE ? 1 : 0)
 
-#define PWRC_SCRATCH_PAD9  0x188D0020
 #define PWRC_PDN_CTRL_CLR_OFF  0x3004
 #define modify_reg(a, and_value, or_value) { \
 	writel((readl(a) & and_value) | or_value, a); \
@@ -446,7 +445,7 @@ int ddr_init(void)
 
 	if (ddr_retention) {
 
-		zdata = readl(PWRC_SCRATCH_PAD9);
+		zdata = readl(ATLAS7_PWRC_SCRATCH_PAD9);
 		writel((0x50000000 | zdata), ATLAS7_MEMC_PHY_ZQ0CR0);
 		writel(SCTL_CFG, ATLAS7_MEMC_SCTL);
 		poll_reg(ATLAS7_MEMC_STAT, 0x07, STAT_CONFIG,
@@ -547,7 +546,8 @@ int ddr_init(void)
 
 	/* keep zdata in always-on domain memory */
 	zdata = readl(ATLAS7_MEMC_PHY_ZQ0SR0) & 0x0fffffff;
-	writel(zdata, PWRC_SCRATCH_PAD9);
+	writel(zdata, ATLAS7_PWRC_SCRATCH_PAD9);
+	writel(ddr_retention, ATLAS7_PWRC_SCRATCH_PAD10);
 
 	return 0;
 }
