@@ -103,7 +103,7 @@ static unsigned int cycles(unsigned int time_in_ps, unsigned int freq_in_16mhz)
 
 	c = (unsigned
 	     int)(((unsigned long int)time_in_ps *
-		   (unsigned long int)freq_in_16mhz + 15999999) >> 24);
+		   (unsigned long int)freq_in_16mhz + 15999999) / 16000000);
 
 	while (o) {
 		c *= 2;
