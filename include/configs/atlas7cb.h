@@ -222,9 +222,9 @@
 	"csrvisorfile=/csrvisor.bin\0" \
 	"bootcfgfile=/boot.cfg\0"\
 	"fdtfile=/dtb-v1\0" \
-	"rcvfdtfile=/rcv_dtb\0" \
+	"rcvfdtfile=/rcv_dtb-v1\0" \
 	"imgfile=/zImage-v1\0" \
-	"rcvfile=/recovery.img\0" \
+	"rcvfile=/recovery.img-v1\0" \
 	"kernel_index=0\0" \
 	"recovery_index=0\0" \
 	"usbnet_devaddr=00:11:22:33:44:55\0" \
@@ -274,6 +274,11 @@
 		"run devargs;" \
 		"run loadfdt;" \
 		"run loadimage;" \
+		"bootz ${imgaddr} - ${fdtaddr}\0" \
+	"devbootrcv=" \
+		"run devargs;" \
+		"run loadrcvfdt;" \
+		"run loadrcvimage;" \
 		"bootz ${imgaddr} - ${fdtaddr}\0"
 
 #define CONFIG_KERNEL_INDEX			"kernel_index"
