@@ -75,6 +75,12 @@ lowlevel_init:
 	cmp     r1, r2
 	blt     m3load
 
+	#check ddr retention flag, zero: DDR not retained, should reload m3
+	ldr     r0, =PWRC_SCRATCH_PAD10_F
+	ldr     r1, [r0]
+	cmp     r1, #0x0
+	beq     m3load
+
 	b       load_stage2
 _exit:
 	mov     pc, lr
