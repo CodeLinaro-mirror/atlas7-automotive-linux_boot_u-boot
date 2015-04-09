@@ -81,6 +81,8 @@ lowlevel_init:
 	cmp     r1, #0x0
 	beq     m3load
 
+	#a7 tells m3 to go ahead because DDR is accessible now
+	b       wakeup_m3
 	b       load_stage2
 _exit:
 	mov     pc, lr
