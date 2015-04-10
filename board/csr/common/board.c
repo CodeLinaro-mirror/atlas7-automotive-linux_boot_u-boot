@@ -67,6 +67,14 @@ enum mmcbootmode {
 };
 static int nanddisk_init_result;
 
+#ifdef CONFIG_ARCH_ATLAS7
+#define sirf_read_boot_status	readl
+#define sirf_write_boot_status	writel
+#else
+#define sirf_read_boot_status	sirfsoc_cpu_iobrg_readl
+#define sirf_write_boot_status	sirfsoc_cpu_iobrg_writel
+#endif
+
 #if defined(CONFIG_ARCH_PRIMAII)
 static int getmmcbootmode(void)
 {
@@ -191,7 +199,7 @@ extern void sirfsoc_set_watchdog(u32 timeout, int enable);
 void sirfsoc_clean_kernel_backup_info(void)
 {
 	sirfsoc_set_watchdog(0, 0);
-	sirfsoc_cpu_iobrg_writel(0, SIRFSOC_BOOT_STATUS);
+	sirf_write_boot_status(0, SIRFSOC_BOOT_STATUS);
 }
 
 static char* sirfsoc_get_boot_config(char *opt)
@@ -262,11 +270,12 @@ static void sirfsoc_change_image_index(char *idx_name)
 
 static void sirfsoc_check_boot_status(void)
 {
-	u32 boot_status = sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS);
+	u32 boot_status = sirf_read_boot_status(SIRFSOC_BOOT_STATUS);
+
 	if (!(boot_status & RECOVERY_MODE)) {
 		if (!(boot_status & KERNEL_BOOTING)) {
-			sirfsoc_cpu_iobrg_writel(
-				sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS) |
+			sirf_write_boot_status(
+				sirf_read_boot_status(SIRFSOC_BOOT_STATUS) |
 				KERNEL_BOOTING,
 				SIRFSOC_BOOT_STATUS);
 		}
@@ -278,8 +287,8 @@ static void sirfsoc_check_boot_status(void)
 					sirfsoc_board_shutdown();
 				} else {
 					printf("normal boot failed, try mp boot mode\n");
-					sirfsoc_cpu_iobrg_writel(
-						sirfsoc_cpu_iobrg_readl(
+					sirf_write_boot_status(
+						sirf_read_boot_status(
 							SIRFSOC_BOOT_STATUS) |
 							MP_MODE_BOOT,
 							SIRFSOC_BOOT_STATUS);
@@ -291,8 +300,8 @@ static void sirfsoc_check_boot_status(void)
 				}
 			} else {
 				printf("last kernel booting failed, change kernel index and try again\n");
-				sirfsoc_cpu_iobrg_writel(
-					sirfsoc_cpu_iobrg_readl(
+				sirf_write_boot_status(
+					sirf_read_boot_status(
 						SIRFSOC_BOOT_STATUS) |
 						KERNEL_BOOTING_FAIL,
 						SIRFSOC_BOOT_STATUS);
@@ -302,8 +311,8 @@ static void sirfsoc_check_boot_status(void)
 	} else {
 		setenv("bootcmd", "run devbootrcv");
 		if (!(boot_status & RECOVERY_BOOTING)) {
-			sirfsoc_cpu_iobrg_writel(
-				sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS) |
+			sirf_write_boot_status(
+				sirf_read_boot_status(SIRFSOC_BOOT_STATUS) |
 				RECOVERY_BOOTING,
 				SIRFSOC_BOOT_STATUS);
 		}
@@ -314,8 +323,8 @@ static void sirfsoc_check_boot_status(void)
 				sirfsoc_board_shutdown();
 			} else {
 				printf("last recovery booting failed, change recovery index and try again\n");
-				sirfsoc_cpu_iobrg_writel(
-					sirfsoc_cpu_iobrg_readl(
+				sirf_write_boot_status(
+					sirf_read_boot_status(
 						SIRFSOC_BOOT_STATUS) |
 						RECOVERY_BOOTING_FAIL,
 						SIRFSOC_BOOT_STATUS);
@@ -616,14 +625,14 @@ int board_late_init(void)
 #if defined(CONFIG_SECURE_RECOVERY)
 	printf("SRCV:boot_mode=%x, boot_media=%x\n", boot_mode, boot_media);
 	printf("SRCV:SIRFSOC_BOOT_STATUS=%x!\n"
-			, sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS));
+			, sirf_read_boot_status(SIRFSOC_BOOT_STATUS));
 	int devn = 0;
 	int rcvflag = 0;
 	u32 boot_status = 0;
 #if defined(CONFIG_ARCH_PRIMAII)
 	rcvflag = get_recovery_flag(bdev, devn);
 	if ((rcvflag & 0xff) == RFLAG_START) {
-		boot_status = sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS);
+		boot_status = sirf_read_boot_status(SIRFSOC_BOOT_STATUS);
 		/*
 		 * WORST: recovery.img-v1 and recovery.img-v2 both boot
 		 * failed. Try recovery from production UDISK if uboot is
@@ -636,12 +645,12 @@ int board_late_init(void)
 		}
 
 		printf("SRCV:pre-recovery broke, try secure recovery!\n");
-		sirfsoc_cpu_iobrg_writel(
-				sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS) |
+		sirf_write_boot_status(
+				sirf_read_boot_status(SIRFSOC_BOOT_STATUS) |
 				RECOVERY_MODE | RECOVERY_SECURE,
 				SIRFSOC_BOOT_STATUS);
 		printf("SRCV:SIRFSOC_BOOT_STATUS=%x!\n"
-				, sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS));
+				, sirf_read_boot_status(SIRFSOC_BOOT_STATUS));
 	}
 #endif
 #if defined(CONFIG_ARCH_ATLASVI)
@@ -662,7 +671,7 @@ int board_late_init(void)
 	}
 	rcvflag = get_recovery_flag(bdev, devn);
 	if ((rcvflag & 0xff) == RFLAG_START) {
-		boot_status = sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS);
+		boot_status = sirf_read_boot_status(SIRFSOC_BOOT_STATUS);
 		/*
 		 * WORST: recovery.img-v1 and recovery.img-v2 both boot
 		 * failed. Try recovery from production UDISK if uboot is
@@ -682,12 +691,12 @@ int board_late_init(void)
 		}
 
 		printf("SRCV:pre-recovery broke, try secure recovery!\n");
-		sirfsoc_cpu_iobrg_writel(
-				sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS) |
+		sirf_write_boot_status(
+				sirf_read_boot_status(SIRFSOC_BOOT_STATUS) |
 				RECOVERY_MODE | RECOVERY_SECURE,
 				SIRFSOC_BOOT_STATUS);
 		printf("SRCV:SIRFSOC_BOOT_STATUS=%x!\n"
-				, sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS));
+				, sirf_read_boot_status(SIRFSOC_BOOT_STATUS));
 	}
 #endif
 #endif
@@ -1046,8 +1055,8 @@ void ft_board_setup(void *blob, bd_t *bd)
 #if defined (CONFIG_HAVE_OWN_RESET)
 int do_reset(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 {
-	sirfsoc_cpu_iobrg_writel(
-		sirfsoc_cpu_iobrg_readl(SIRFSOC_BOOT_STATUS) & ~0xf,
+	sirf_write_boot_status(
+		sirf_read_boot_status(SIRFSOC_BOOT_STATUS) & ~0xf,
 		SIRFSOC_BOOT_STATUS);
 
 	sirfsoc_board_reset();

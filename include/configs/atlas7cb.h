@@ -31,7 +31,8 @@
 #define CONFIG_SYS_LDSCRIPT		"board/csr/atlas7cb/u-boot.lds"
 
 #define CONFIG_SYS_L2CACHE_OFF         1
-
+/* #define CONFIG_KERNEL_BACKUP		1 */
+#define CONFIG_LINUX_ROOT_PARTITION    3
 /*
  * enable this if we want Linux/Android running in non-security
  * mode with a security backend
@@ -217,7 +218,7 @@
 	"fdtaddr=0x40900000\0" \
 	"fdt_high=0x57000000\0" \
 	"imgaddr=0x40008000\0" \
-	"bootcfgaddr=0x02007000\0" \
+	"bootcfgaddr=0x40007000\0" \
 	"meminfo=0\0" \
 	"csrvisorfile=/csrvisor.bin\0" \
 	"bootcfgfile=/boot.cfg\0"\
