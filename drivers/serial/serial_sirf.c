@@ -157,17 +157,20 @@ void uart0_ini(int baudrate, int stop_bit_num,
 #endif
 int sirfsoc_serial_init(void)
 {
-#ifdef CONFIG_ARCH_ATLAS7
-
-	  int baud_rate = 115200;
-	  int sample_div = 15;
-	  int clock_speed = 150000000;
-	  uart0_ini(baud_rate,
-			   UART_1_STOP_BIT,
-			   UART_8_DATA_BIT,
-			   UART_NO_PARITY,
-			   sample_div,
-			   clock_speed);
+#ifdef ATLAS7_PXP
+	uart0_ini(115200*4,
+		  UART_1_STOP_BIT,
+		  UART_8_DATA_BIT,
+		  UART_NO_PARITY,
+		  15,
+		  120000000);
+#elif defined(CONFIG_ARCH_ATLAS7)
+	uart0_ini(115200,
+		  UART_1_STOP_BIT,
+		  UART_8_DATA_BIT,
+		  UART_NO_PARITY,
+		  15,
+		  150000000);
 #endif
 	return 0;
 }

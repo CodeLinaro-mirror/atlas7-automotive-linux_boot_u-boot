@@ -47,9 +47,9 @@
 #define CONFIG_ARMV7_NONSEC		1
 #endif
 
-/* for FPGA, some components have different address with PXP */
+/* for EVB, some components have different address with PXP */
 
-#define ATLAG7_FPGA		1
+/*#define ATLAS7_PXP		1*/
 /*#define A7DA_M3_SRAM	1*/
 #ifdef CONFIG_CSRVISOR_SUPPORT
 #define SMP_PEN_ADDR		0x186202bc
@@ -284,13 +284,22 @@
 
 #define CONFIG_KERNEL_INDEX			"kernel_index"
 #define CONFIG_RECOVERY_INDEX			"recovery_index"
+#ifdef ATLAS7_PXP
+#define CONFIG_BOOTDELAY			0
+#else
 #define CONFIG_BOOTDELAY			1
+#endif
 #define CONFIG_BOOT_TIMEOUT			30
 
 #ifndef CONFIG_CSRVISOR_SUPPORT
 #define CONFIG_BOOTCOMMAND    "run devboot"
 #else
-#define CONFIG_BOOTCOMMAND			"run loadcsrvisor; go 0x04000000"
+#ifdef ATLAS7_PXP
+#define CONFIG_BOOTCOMMAND	"set bootinf mmc;set bootpart 1; "\
+						"run loadcsrvisor;go 0x04000000"
+#else
+#define CONFIG_BOOTCOMMAND    "run loadcsrvisor; go 0x04000000"
+#endif
 #define CONFIG_BOOTCOMMAND2			"run devboot"
 #endif
 

@@ -40,6 +40,11 @@ bool i2c_init(int port_index, u32 clock_rate)
 		(struct sirf_i2c_reg *)i2c_port_base_addr[port_index];
 	u32 temp;
 
+	/*save up sometime for pxp*/
+#ifdef ATLAS7_PXP
+	return false;
+#endif
+
 	if (0 == port_index) {
 #ifdef CONFIG_ARCH_ATLAS7
 		writel(IOC_TOP_FUNC_I2C0, SW_TOP_FUNC_SEL_REG_SET(17));
