@@ -295,8 +295,8 @@
 #define CONFIG_BOOTCOMMAND    "run devboot"
 #else
 #ifdef ATLAS7_PXP
-#define CONFIG_BOOTCOMMAND	"set bootinf mmc;set bootpart 1; "\
-						"run loadcsrvisor;go 0x04000000"
+#define CONFIG_BOOTCOMMAND	"set bootinf mmc;set bootpart 1;"\
+						"set rootpart 1;run loadcsrvisor;go 0x04000000"
 #else
 #define CONFIG_BOOTCOMMAND    "run loadcsrvisor; go 0x04000000"
 #endif
