@@ -82,7 +82,7 @@ struct PLLVAL {
 
 const  struct PLLVAL g_pll_tbl[] = {
 	/* base,divf,divr,sse,ssdiv,ssmod,ssdepth,divq1,divq2,divq3,en */
-	{CLKC_CPUPLL_AB_FREQ, 60, 0, 0, 0, 0, 0, 2, 0, 0, 0x7},
+	{CLKC_CPUPLL_AB_FREQ, 61, 0, 0, 0, 0, 0, 2, 0, 0, 0x7},
 	{CLKC_SYS0_BTPLL_AB_FREQ, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0x3},
 	{CLKC_SYS1_USBPLL_AB_FREQ, 45, 0, 1, 709, 249, 0, 0, 0, 0, 0x3},
 	{CLKC_SYS2_ETHPLL_AB_FREQ, 124, 1, 0, 0, 0, 0, 0, 0, 0, 0x0},
