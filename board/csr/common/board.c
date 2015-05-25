@@ -1044,11 +1044,34 @@ void fdt_fixup_nand(void *blob)
 
 void ft_board_setup(void *blob, bd_t *bd)
 {
+	int root_node, err;
+	int hwver;
+
 	ft_board_sd_setup(blob);
 	fdt_fixup_nand(blob);
 #ifndef CONFIG_ARCH_ATLAS7
 	if (!ft_board_fixup_lcd(blob))
 		printf("To fix the lcd fdt wrong\n");
+#else
+#define INTC_BASE		0x10220000
+#define INTC_DEVID_OFS		0x48
+#define INTC_DEV_ID_A0	0xa0
+#define INTC_DEV_ID_A1	0xa1
+#define INTC_DEV_ID_B0	0xb0
+
+	hwver = readl(INTC_BASE + INTC_DEVID_OFS) & 0xff;
+	if (hwver == INTC_DEV_ID_A0)
+		err = fdt_appendprop_string(blob, root_node,
+				"compatible", "sirf,atlas7-a0");
+	else if (hwver == INTC_DEV_ID_A1)
+		err = fdt_appendprop_string(blob, root_node,
+						"compatible", "sirf,atlas7-a1");
+	else if (hwver == INTC_DEV_ID_B0)
+		err = fdt_appendprop_string(blob, root_node,
+						"compatible", "sirf,atlas7-b0");
+	if (err < 0)
+		printf("set hw ver compatible failed\n");
+
 #endif
 }
 
