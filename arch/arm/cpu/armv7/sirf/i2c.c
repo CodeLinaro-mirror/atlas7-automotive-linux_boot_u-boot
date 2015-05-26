@@ -88,7 +88,7 @@ bool i2c_init(int port_index, u32 clock_rate)
 
 	i2c_reg->clk_ctrl = temp |
 		(i2c_reg->clk_ctrl > 0xff ? 0xff : i2c_reg->clk_ctrl);
-	i2c_reg->ctrl	= I2C_CTRL_CORE_EN | I2C_CTRL_MODE_M;
+	i2c_reg->ctrl	= I2C_CTRL_CORE_EN | I2C_CTRL_MODE_M | I2C_CTRL_RESET;
 
 	return true;
 }

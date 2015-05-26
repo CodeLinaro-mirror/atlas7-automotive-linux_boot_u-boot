@@ -927,13 +927,19 @@ void sirf_dm9000_hw_init(void)
 /*The HD screen use capacitive screen*/
 static bool board_is_cap_touch(void)
 {
+#ifndef CONFIG_ARCH_ATLAS7
 	/*Set the mcu to enable the touch voltage*/
 	i2c_dev_reg_bit_set(0, 0x80, 8, 1);
 	/*if the i2c dev can set, the touch is capacitive screen*/
 	return i2c_dev_reg_bit_set(1, 0xB8, 0x00, 1) ||
 			i2c_dev_reg_bit_set(1, 0x70, 0x00, 1);
+#else
+	return i2c_dev_reg_bit_set(0, 0xB8, 0x00, 1) ||
+			i2c_dev_reg_bit_set(0, 0x70, 0x00, 1);
+#endif
 }
 
+#ifndef CONFIG_ARCH_ATLAS7
 static bool ft_board_fixup_lcd(void *blob)
 {
 	int root_node, node, err;
@@ -980,6 +986,56 @@ static bool ft_board_fixup_lcd(void *blob)
 
 	return true;
 }
+#else
+static bool ft_board_fixup_lcd(void *blob)
+{
+	int root_node, err;
+	int panel_node;
+	int rgb_node, lvds_node;
+	uint32_t rgb_phandle, lvds_phandle;
+
+	/*
+	 * if the touch is not capacitive,
+	 * modify the dts to set the rgb lcd type
+	 */
+	if (!board_is_cap_touch()) {
+		if (fdt_check_header(blob))
+			return false;
+
+		rgb_node = fdt_node_offset_by_compatible(blob, -1, "rgb-panel");
+		if (rgb_node < 0)
+			return false;
+
+		err = fdt_setprop_string(blob, rgb_node,
+				"status", "okay");
+		if (err < 0)
+			printf("enable rgb panel failed\n");
+
+		lvds_node =
+			fdt_node_offset_by_compatible(blob,
+							-1, "lvds-panel");
+		if (lvds_node < 0)
+			return false;
+
+		err = fdt_setprop_string(blob, lvds_node,
+				"status", "disabled");
+		if (err < 0)
+			printf("enable lvds panel failed\n");
+
+		panel_node = fdt_path_offset(blob, "/aliases");
+		if (panel_node < 0)
+			return false;
+
+		err = fdt_setprop_cell(blob, panel_node, "display0", rgb_node);
+		if (err < 0) {
+			printf("setprop error\n");
+			return false;
+		}
+	}
+
+	return true;
+}
+#endif
 
 void ft_board_sd_setup(void *blob)
 {
@@ -1049,10 +1105,9 @@ void ft_board_setup(void *blob, bd_t *bd)
 
 	ft_board_sd_setup(blob);
 	fdt_fixup_nand(blob);
-#ifndef CONFIG_ARCH_ATLAS7
 	if (!ft_board_fixup_lcd(blob))
 		printf("To fix the lcd fdt wrong\n");
-#else
+#ifdef CONFIG_ARCH_ATLAS7
 #define INTC_BASE		0x10220000
 #define INTC_DEVID_OFS		0x48
 #define INTC_DEV_ID_A0	0xa0
