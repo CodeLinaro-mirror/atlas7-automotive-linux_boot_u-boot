@@ -5,23 +5,23 @@
  */
 #include <common.h>
 #include <command.h>
-#include <asm/arch/pwrc.h>
+#include <asm/arch/cpu.h>
 #include <asm/processor.h>
 #include <asm/io.h>
-
+#ifdef CONFIG_ARCH_ATLAS7
 int do_a7da_resume(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 {
 	u32 addr;
 
 	cleanup_before_linux();
-	addr = readl(ATLAS7_PWRC_SCRATCH_PAD7);
+	addr = readl(PWRC_SCRATCH_PAD7_F);
 	((void (*)(void))addr)();
 	return 0;
 }
 
 bool is_resume_required(void)
 {
-	return  !!readl(ATLAS7_PWRC_SCRATCH_PAD10);
+	return  !!readl(PWRC_SCRATCH_PAD10_F);
 }
 
 U_BOOT_CMD(
@@ -29,3 +29,4 @@ U_BOOT_CMD(
 	"resume",
 	""
 );
+#endif

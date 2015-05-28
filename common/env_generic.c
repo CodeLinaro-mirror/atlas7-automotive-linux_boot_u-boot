@@ -49,7 +49,7 @@ void set_env_media(void)
 	/* FIXME */
 	gem_index = GEM_MMC;
 	return;
-#endif
+#else
 	unsigned int boot_media;
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE);
 	/*
@@ -79,6 +79,7 @@ void set_env_media(void)
 		gem_index = GEM_NANDDISK;
 	else
 		gem_index = GEM_MMC;
+#endif
 #endif
 }
 int env_init(void)

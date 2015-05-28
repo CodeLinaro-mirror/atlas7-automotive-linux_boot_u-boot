@@ -10,6 +10,7 @@
 #include <asm/arch/cpu.h>
 #include <asm/processor.h>
 #include <asm/io.h>
+#include <asm/arch/board.h>
 
 
 #if defined(CONFIG_CMD_IOBG)

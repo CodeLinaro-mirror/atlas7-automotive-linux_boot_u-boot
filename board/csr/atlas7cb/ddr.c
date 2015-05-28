@@ -5,7 +5,8 @@
 #include <asm/arch/ddrphy.h>
 #include <asm/arch/upctl.h>
 #include <asm/arch/cpurtc_io.h>
-#include <asm/arch/pwrc.h>
+#include <asm/arch/cpu.h>
+#include <asm/arch/board.h>
 
 #define UPCTL_DATA_T_MAIN_SCHEDULER_DDR_CONF 0x10820008
 #define DDRM_SB_MAIN_SIDEBAND_MANAGER_FLAG_OUT_SET0 0x10820850
@@ -117,41 +118,6 @@ static unsigned int cycles(unsigned int time_in_ps, unsigned int freq_in_16mhz)
 	return c;
 }
 
-static int ddr_freq_set(unsigned int target_ddr_freq, unsigned int xtal_freq)
-{
-	unsigned int fout;
-	int divq;
-	unsigned int fvco;
-	unsigned int divr;
-	int divf;
-	unsigned int final_ddr_freq_x16;
-
-	fout = target_ddr_freq >> 1;
-	divq = log_2_n_round_up((unsigned int)(3600 / fout));
-	if ((divq < 1) || (divq > 5))
-		return 0xee100000;
-
-	fvco = fout << divq;
-	divr = 0;
-	divf = (int)(fvco * (divr + 1) / (xtal_freq) / 2 - 1);
-	if (divf > 511)
-		divf = 511;
-	if (divf < 0)
-		divf = 0;
-	writel(divf | (divr << 16), CLKC_MEMPLL_AB_FREQ);
-	writel((1 << 12) | (divq << 0) | 0x110, CLKC_MEMPLL_AB_CTRL1);
-
-	modify_reg(CLKC_MEMPLL_AB_CTRL0, ~0x00000010, 0);
-	modify_reg(CLKC_MEMPLL_AB_CTRL0, 0xffffffff, 1);
-
-	fvco = xtal_freq * (divf + 1) * 2 / (divr + 1);
-	final_ddr_freq_x16 = fvco << (5 - divq);
-
-	poll_reg(CLKC_MEMPLL_AB_STATUS, 1, 1, 100000, -1);
-
-	return final_ddr_freq_x16;
-}
-
 
 static int ddr_freq_set_26(void)
 {
@@ -161,7 +127,6 @@ static int ddr_freq_set_26(void)
 	unsigned int divr;
 	int divf;
 	unsigned int final_ddr_freq_x16;
-	unsigned int target_ddr_freq;
 	unsigned int xtal_freq;
 
 	xtal_freq = 26;
@@ -459,7 +424,7 @@ int ddr_init(void)
 
 	if (ddr_retention) {
 
-		zdata = readl(ATLAS7_PWRC_SCRATCH_PAD9);
+		zdata = readl(PWRC_SCRATCH_PAD9_F);
 		writel((0x50000000 | zdata), ATLAS7_MEMC_PHY_ZQ0CR0);
 		writel(SCTL_CFG, ATLAS7_MEMC_SCTL);
 		poll_reg(ATLAS7_MEMC_STAT, 0x07, STAT_CONFIG,
@@ -574,8 +539,8 @@ int ddr_init(void)
 
 	/* keep zdata in always-on domain memory */
 	zdata = readl(ATLAS7_MEMC_PHY_ZQ0SR0) & 0x0fffffff;
-	writel(zdata, ATLAS7_PWRC_SCRATCH_PAD9);
-	writel(ddr_retention, ATLAS7_PWRC_SCRATCH_PAD10);
+	writel(zdata, PWRC_SCRATCH_PAD9_F);
+	writel(ddr_retention, PWRC_SCRATCH_PAD10_F);
 
 	return 0;
 }

@@ -47,12 +47,20 @@
 #define CPUIOBRG_ADDR			0x08
 #define CPUIOBRG_DATA			0x0c
 
+#define PWRC_REG(x)             (x + SYS_PWRC_BASE)
 #define SYS_PWRC_BASE			0x3000
 #define PWRC_BASE_PHYS			(CPU_IO_BRIDGE + SYS_PWRC_BASE)
 #define PWRC_PDN_CTRL			0x0
 #ifdef CONFIG_ARCH_ATLAS7
 #define PWRC_PON_STATUS			0x8
-#define PWRC_PDN_CTRL_CLR			0x4
+#define PWRC_PDN_CTRL_SET       0x0
+#define PWRC_PDN_CTRL_CLR		0x4
+#define PWRC_PDN_FORCE_SHUTDOWN_TIME                     7
+#define PWRC_PDN_WATCHDOG_STOP                           (1 << 9)
+#define PWRC_PDN_ONKEY_WATCHDOG_EN                       (1 << 10)
+#define PWRC_PDN_EXTON_WATCHDOG_EN                       (0 << 11)
+#define PWRC_RTC_DCOG           0x7C
+#define PWRC_RTC_SHUTDOWN_EN                             (1 << 10)
 #else
 #define PWRC_PON_STATUS			0x4
 #endif
@@ -163,5 +171,4 @@
 #define P_BOOTLOADER_LAUNCH_ADRS	(SRAM_BASE + 0x28)
 
 #endif
-
 #endif

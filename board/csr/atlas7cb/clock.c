@@ -5,7 +5,6 @@
 #include <asm/arch/ddrphy.h>
 #include <asm/arch/upctl.h>
 #include <asm/arch/cpurtc_io.h>
-#include <asm/arch/pwrc.h>
 
 #define modify_reg(a, and_value, or_value) { \
 	writel((readl(a) & and_value) | or_value, a); \
@@ -15,7 +14,7 @@
 	unsigned int wd = l; \
 	while ((readl(a)&m) != (v&m)) { \
 		if (--wd == 0) { \
-			return e; \
+			return ; \
 		} \
 	} \
 }
@@ -96,7 +95,6 @@ void pll_init(void)
 	int tmp;
 	int i;
 	struct PLLREG *reg;
-	u32 val;
 	struct PLLVAL *p_plltbl;
 
 	__asm__ __volatile__("@ get_off\n"

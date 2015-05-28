@@ -3,6 +3,7 @@
 #include <asm/arch/i2c.h>
 #include <asm/arch/rst.h>
 #include <asm/arch/clk.h>
+#include <asm/arch/clkc.h>
 #include <asm/arch/gpio.h>
 #include <asm/arch/ioctop.h>
 

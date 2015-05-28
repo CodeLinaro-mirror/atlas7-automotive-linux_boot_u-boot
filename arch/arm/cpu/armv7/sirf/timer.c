@@ -119,5 +119,9 @@ unsigned long long get_ticks(void)
  */
 unsigned long get_tbclk(void)
 {
+#if defined(CONFIG_ARCH_ATLAS7)
+	return CONFIG_CLOCK_TICK_RATE;
+#else
 	return CONFIG_SYS_HZ;
+#endif
 }

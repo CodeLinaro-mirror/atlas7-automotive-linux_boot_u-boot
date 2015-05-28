@@ -35,13 +35,13 @@
 
 #ifdef CONFIG_ARCH_ATLAS7
 #include <asm/arch/ioctop.h>
-#include <asm/arch/pwrc.h>
 #endif
 
 #include <sdhci.h>
 #include <libfdt.h>
 
 #include "secondary_core.h"
+#include <asm/arch/board.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 #define PRIMA2_BOOTMODE_NAND_MASK	0x3f
@@ -66,7 +66,6 @@ enum mmcbootmode {
 	BM_OTHER
 };
 static int nanddisk_init_result;
-
 #ifdef CONFIG_ARCH_ATLAS7
 #define sirf_read_boot_status	readl
 #define sirf_write_boot_status	writel
@@ -122,6 +121,7 @@ static int getmmcbootmode(void)
 }
 #endif
 
+#if !defined(CONFIG_ARCH_ATLAS7)
 static u32 sirfsoc_cpu_iobrg_readl(u32 addr)
 {
 	while (__raw_readl(CPU_IO_BRIDGE + CPUIOBRG_CTRL))
@@ -155,7 +155,7 @@ static void sirfsoc_board_shutdown(void)
 	sirfsoc_cpu_iobrg_writel(sirfsoc_cpu_iobrg_readl(PWRC_PDN_CTRL) |
 		PWRC_PDN_START_BIT | (PWRC_PDN_MODE_BIT | 0x11), PWRC_PDN_CTRL);
 }
-
+#endif
 static void sirfsoc_board_reset(void)
 {
 	puts ("resetting ...\n");
@@ -195,7 +195,6 @@ void sirfsoc_cmd_err_handler(char *arg)
 #define BOOT_CONFIG_MAX_SIZE	128
 
 #ifdef CONFIG_KERNEL_BACKUP
-extern void sirfsoc_set_watchdog(u32 timeout, int enable);
 void sirfsoc_clean_kernel_backup_info(void)
 {
 	sirfsoc_set_watchdog(0, 0);
@@ -421,8 +420,6 @@ static void uart_boot_ack(void)
 		printch(cmd_buf[i]);
 }
 
-extern void spi_init(void);
-extern void sirf_dm9000_hw_init(void);
 #if defined(CONFIG_ARCH_ATLAS7)
 static void sirfsoc_ioc_set_nand(void);
 static void sirfsoc_ioc_set_sd(int);
@@ -440,6 +437,7 @@ static int sirfsoc_set_sw3_sel_low(void)
 {
 	i2c_dev_reg_bit_clear(0, 0x40, 0, 0x40);
 	i2c_dev_reg_bit_clear(0, 0x40, 2, 0x40);
+	return 0;
 }
 #endif
 int board_init(void)
@@ -568,6 +566,8 @@ int board_late_init(void)
 #endif
 #if defined(CONFIG_ARCH_ATLAS7)
 	boot_media = readl(ROM_RETURN_ADRS + 0x14) & 0xf;
+	boot_mode = 0;
+	boot_mode = boot_mode;
 #endif
 
 #if defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_ATLAS7)
@@ -864,7 +864,7 @@ void get_board_serial(struct tag_serialnr *serialnr)
 	serialnr->high= readl(EFUSE0_OUT1);
 }
 
-extern bool i2c_dev_reg_bit_set(int port_index, u32 dev_addr,
+bool i2c_dev_reg_bit_set(int port_index, u32 dev_addr,
 	u32 reg_addr, u8 bit_map);
 void sirf_dm9000_hw_init(void)
 {
@@ -989,10 +989,9 @@ static bool ft_board_fixup_lcd(void *blob)
 #else
 static bool ft_board_fixup_lcd(void *blob)
 {
-	int root_node, err;
+	int err;
 	int panel_node;
 	int rgb_node, lvds_node;
-	uint32_t rgb_phandle, lvds_phandle;
 
 	/*
 	 * if the touch is not capacitive,
@@ -1047,7 +1046,7 @@ void ft_board_sd_setup(void *blob)
 		return;
 	}
 #if defined(CONFIG_ARCH_ATLAS7)
-	boot_media = 0; /* FIXME: should be implemented when EVB ready */
+	boot_media = boot_media; /* FIXME: fix when EVB ready */
 #endif
 
 #if defined(CONFIG_ARCH_PRIMAII)
@@ -1100,9 +1099,11 @@ void fdt_fixup_nand(void *blob)
 
 void ft_board_setup(void *blob, bd_t *bd)
 {
-	int root_node, err;
+	int root_node;
 	int hwver;
+	int err = 0;
 
+	root_node = 0;
 	ft_board_sd_setup(blob);
 	fdt_fixup_nand(blob);
 	if (!ft_board_fixup_lcd(blob))
