@@ -286,9 +286,10 @@
 #ifdef ATLAS7_PXP
 #define CONFIG_BOOTDELAY			0
 #else
-#define CONFIG_BOOTDELAY			1
+#define CONFIG_BOOTDELAY		        0
 #endif
 #define CONFIG_BOOT_TIMEOUT			30
+#define CONFIG_ZERO_BOOTDELAY_CHECK             1
 
 #ifndef CONFIG_CSRVISOR_SUPPORT
 #define CONFIG_BOOTCOMMAND    "run devboot"
