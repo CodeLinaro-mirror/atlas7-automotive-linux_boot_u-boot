@@ -32,6 +32,7 @@
 #include <asm/arch/clk.h>
 #include <asm/arch/cpu.h>
 #include <asm/arch/i2c.h>
+#include <asm/arch/ipc.h>
 
 #ifdef CONFIG_ARCH_ATLAS7
 #include <asm/arch/ioctop.h>
@@ -149,13 +150,25 @@ static void sirfsoc_cpu_iobrg_writel(u32 val, u32 addr)
 
 	return;
 }
+#endif
+
+#ifdef CONFIG_ARCH_ATLAS7
+static void sirfsoc_board_ipc2m3(u32 data)
+{
+	writel(data, A7DA_IPC_CONTENT);
+	writel(A7DA_IPC_SEND, A7DA_IPC_A72M3_REG);
+}
+#endif
 
 static void sirfsoc_board_shutdown(void)
 {
+#if !defined(CONFIG_ARCH_ATLAS7)
 	sirfsoc_cpu_iobrg_writel(sirfsoc_cpu_iobrg_readl(PWRC_PDN_CTRL) |
 		PWRC_PDN_START_BIT | (PWRC_PDN_MODE_BIT | 0x11), PWRC_PDN_CTRL);
-}
+#else
+	sirfsoc_board_ipc2m3(A7DA_POWER_OFF);
 #endif
+}
 static void sirfsoc_board_reset(void)
 {
 	puts ("resetting ...\n");
@@ -163,7 +176,12 @@ static void sirfsoc_board_reset(void)
 	udelay (50000);				/* wait 50 ms */
 
 	disable_interrupts();
+
+#if !defined(CONFIG_ARCH_ATLAS7)
 	reset_cpu(0);
+#else
+	sirfsoc_board_ipc2m3(A7DA_POWER_RST);
+#endif
 }
 
 int dram_init (void)

@@ -67,4 +67,12 @@
 #define IPC_TESTANDSET_28					IPC_REG(0x0474)
 #define IPC_TESTANDSET_29					IPC_REG(0x0478)
 
+#define A7DA_POWER_SLP        1
+#define A7DA_POWER_RST        2
+#define A7DA_POWER_OFF        3
+
+#define A7DA_IPC_CONTENT	PWRC_SCRATCH_PAD8_F
+#define A7DA_IPC_A72M3_REG	IPC_TRGT2_INIT0_2
+#define A7DA_IPC_SEND		0x1
+
 #endif
