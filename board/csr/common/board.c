@@ -584,8 +584,7 @@ int board_late_init(void)
 #endif
 #if defined(CONFIG_ARCH_ATLAS7)
 	boot_media = readl(ROM_RETURN_ADRS + 0x14) & 0xf;
-	boot_mode = 0;
-	boot_mode = boot_mode;
+	boot_mode = readl(ATLAS7_BOOTMODE_REG);
 #endif
 
 #if defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_ATLAS7)
@@ -671,7 +670,7 @@ int board_late_init(void)
 				, sirf_read_boot_status(SIRFSOC_BOOT_STATUS));
 	}
 #endif
-#if defined(CONFIG_ARCH_ATLASVI)
+#if defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_ATLAS7)
 	/*
 	 * Boot from SD2 but the recovery target maybe NAND or SD0.
 	 * Get the recovery target media
