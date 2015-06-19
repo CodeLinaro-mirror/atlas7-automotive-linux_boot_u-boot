@@ -31,7 +31,7 @@
 #define CONFIG_SYS_LDSCRIPT		"board/csr/atlas7cb/u-boot.lds"
 
 #define CONFIG_SYS_L2CACHE_OFF         1
-/* #define CONFIG_KERNEL_BACKUP		1 */
+#define CONFIG_KERNEL_BACKUP		1
 #define CONFIG_LINUX_ROOT_PARTITION    3
 /*
  * enable this if we want Linux/Android running in non-security
