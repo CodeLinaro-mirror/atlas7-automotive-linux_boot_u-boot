@@ -69,10 +69,16 @@ static int sdhci_transfer_data(struct sdhci_host *host, struct mmc_data *data,
 {
 	unsigned int stat, rdy, mask, timeout, block = 0;
 #ifdef CONFIG_MMC_SDMA
+	/*Some host controller do not support ADMA, and the bits
+	*are used for other purpose. So reset bits here may cause
+	*error
+	*/
+#ifndef CONFIG_MMC_ADMA_NA
 	unsigned char ctrl;
 	ctrl = sdhci_readb(host, SDHCI_HOST_CONTROL);
 	ctrl &= ~SDHCI_CTRL_DMA_MASK;
 	sdhci_writeb(host, ctrl, SDHCI_HOST_CONTROL);
+#endif
 #endif
 
 	timeout = 10000000;
