@@ -91,21 +91,14 @@ static inline void usbcd_start_controller(void)
 
 static void usbcd_set_mode(void)
 {
-	unsigned int mode;
+	debug("USB OTG in Host Mode.\n");
+	/* Enable PHY Clock */
+	clrbits_le32(USB_REG(USBOTG_PORTSC1), PHCD);
 
-	if (get_bit(USB_REG(USBOTG_OTGSC), ID)) {
-		debug("WARNING: USB OTG in Device Mode.\n");
-		mode = USBOTG_MODE_DEVICE;
-	} else {
-		debug("USB OTG in Host Mode.\n");
-		mode = USBOTG_MODE_HOST;
-
-		/* Enable PHY Clock */
-		clrbits_le32(USB_REG(USBOTG_PORTSC1), PHCD);
-
-		usbcd_pad_share(1);
-	}
-	setbits_le32(USB_REG(USBOTG_USBMODE), mode);
+#ifndef CONFIG_ARCH_ATLAS7
+	usbcd_pad_share(1);
+#endif
+	setbits_le32(USB_REG(USBOTG_USBMODE), USBOTG_MODE_HOST);
 }
 
 static inline void usbcd_reset_controller(void)
@@ -142,10 +135,10 @@ static void usbcd_hw_init(void)
 	usbcd_start_controller();
 }
 
-static void sirf_usbcd_init(void)
+static void sirf_usbcd_init(int index)
 {
 #ifdef CONFIG_ARCH_ATLAS7
-	usbcd_db.regbase	= (void *)USB_REG_BASE(0);
+	usbcd_db.regbase	= (void *)USB_REG_BASE(index);
 	usbcd_db.phy		= USB_PHY_UTMI;
 	usbcd_db.hccr		= (u32)usbcd_db.regbase + HCCR_OFFSET;
 	usbcd_db.hcor		= (u32)usbcd_db.regbase + HCOR_OFFSET;
@@ -204,7 +197,7 @@ static void sirf_usbcd_init(void)
 int ehci_hcd_init(int index, enum usb_init_type init,
 			struct ehci_hccr **hccr, struct ehci_hcor **hcor)
 {
-	sirf_usbcd_init();
+	sirf_usbcd_init(index);
 	*hccr = (struct ehci_hccr *)(usbcd_db.hccr);
 	*hcor = (struct ehci_hcor *)(usbcd_db.hcor);
 
