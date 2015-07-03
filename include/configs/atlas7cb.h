@@ -70,13 +70,12 @@
 /* Memory */
 #define CONFIG_NR_DRAM_BANKS		1
 /*
- * we constrain uboot running within the memory range which is reserved
- * for multimedia by kernel, thus uboot will not corrupt kernel's saving
- * data when do a resume flow. Currentlly in kernel dts, the range is
- * 0x58800000 - 0x5e800000
+ * During sleep/resume process, uboot should not corrupt any saved data which
+ * belongs to kernel and drivers, so we have to reserve a dedicated memory
+ * range for uboot executing. Now let uboot execute in 2M range(@0x5b800000)
  */
-#define MULTIMEDIA_RSV_SIZE			0x6000000
-#define CONFIG_SYS_TEXT_BASE		0x58800000
+#define UBOOT_MEM_RSV_SIZE			0x200000
+#define CONFIG_SYS_TEXT_BASE		0x5b800000
 #define CONFIG_SYS_INIT_SP_ADDR		(CONFIG_SYS_TEXT_BASE - 0x5000)
 #define CONFIG_SYS_SDRAM_BASE		0x40000000
 #define CONFIG_SYS_SDRAM_SIZE		(SDRAM_SIZE * 0x100000)
@@ -84,7 +83,7 @@
 #define CONFIG_SYS_MEM_TOP_HIDE		(CONFIG_SYS_SDRAM_BASE +\
 		CONFIG_SYS_SDRAM_SIZE -\
 		CONFIG_SYS_TEXT_BASE -\
-		MULTIMEDIA_RSV_SIZE)
+		UBOOT_MEM_RSV_SIZE)
 
 #define CONFIG_SYS_LOAD_ADDR		0x02008000
 #define CONFIG_SYS_MEMTEST_START	CONFIG_SYS_SDRAM_BASE
