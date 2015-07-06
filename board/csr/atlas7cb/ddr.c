@@ -436,7 +436,7 @@ int ddr_init(void)
 			 10000, 0xee520000);
 		poll_reg(ATLAS7_MEMC_STAT, 0x70, 0x40, 1, -1);
 
-		writel(PWRC_PDN_CTRL_CLR, CPURTCIOBG_ADDR);
+		writel(PWRC_PDN_CTRL_CLR_OFF, CPURTCIOBG_ADDR);
 		writel(0x8, CPURTCIOBG_DATA);
 		writel((0xF << 4) | 1, CPURTCIOBG_WRBE);
 		writel(1, CPURTCIOBG_CTRL);
