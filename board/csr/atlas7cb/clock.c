@@ -86,7 +86,6 @@ const  struct PLLVAL g_pll_tbl[] = {
 	{CLKC_SYS1_USBPLL_AB_FREQ, 45, 0, 1, 709, 249, 0, 0, 0, 0, 0x3},
 	{CLKC_SYS2_ETHPLL_AB_FREQ, 124, 1, 0, 0, 0, 0, 0, 0, 0, 0x0},
 	{CLKC_SYS3_SSCPLL_AB_FREQ, 116, 3, 1, 176, 105, 3, 0, 0, 0, 0x3},
-	{0},
 };
 
 void pll_init(void)
@@ -105,7 +104,7 @@ void pll_init(void)
 
 	p_plltbl = (struct PLLVAL *)((int)g_pll_tbl + offset);
 
-	for (i = 0; i < 6; i++) {
+	for (i = 0; i < ARRAY_SIZE(g_pll_tbl); i++) {
 		if (p_plltbl[i].reg_base == 0)
 			break;
 		reg = (struct PLLREG *)p_plltbl[i].reg_base;
@@ -136,9 +135,11 @@ void pll_init(void)
 
 		/* release reset */
 		modify_reg(&reg->r_ctrl0, ~(0), PLL_AB_CTRL0_RSB);
+	}
 
-		/* wait pll to get locked */
-		poll_reg(&reg->r_st, 0x1, 0x1, 100000, -1);
+	for (i = 0; i < ARRAY_SIZE(g_pll_tbl); i++) {
+		/* wait all plls to get locked */
+		poll_reg(p_plltbl[i].reg_base + 0x10, 0x1, 0x1, 100000, -1);
 	}
 }
 
