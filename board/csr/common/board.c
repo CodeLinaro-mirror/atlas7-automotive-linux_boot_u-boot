@@ -258,7 +258,9 @@ static void sirfsoc_apply_boot_config(void)
 	} else {
 		sprintf(tmp, "%s-v%d", "/uImage", idx);
 	}
-
+#ifdef CONFIG_ARCH_ATLAS7
+	sprintf(tmp, "%s-v%d", "/zImage", idx);
+#endif
 	setenv("imgfile", tmp);
 	sprintf(tmp, "%s-v%d", "/dtb", idx);
 	setenv("fdtfile", tmp);
