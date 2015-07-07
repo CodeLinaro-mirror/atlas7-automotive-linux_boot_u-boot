@@ -153,7 +153,6 @@ static void clk_src_init(void)
 	writel(49 << SYS1_SFT, CLKC_USBPHY_CLK_CFG);
 	writel(SYS1_EN, CLKC_USBPHY_CLK_DIVENA);
 	writel(SEL_SYS1, CLKC_USBPHY_CLK_SEL);
-	__udelay(1);
 	writel((1<<1) | (1<<28), CLKC_ROOT_CLK_EN1_SET);
 	writel((0xf << 11), CLKC_LEAF_CLK_EN4_SET);
 
@@ -161,56 +160,46 @@ static void clk_src_init(void)
 	writel(12 << SYS0_SFT, CLKC_BTSS_CLK_CFG);
 	writel(SYS0_EN, CLKC_BTSS_CLK_DIVENA);
 	writel(SEL_SYS0, CLKC_BTSS_CLK_SEL);
-	__udelay(1);
 
 	/* rgmii clock sel */
 	writel(12 << SYS2_SFT, CLKC_RGMII_CLK_CFG);
 	writel(SYS2_EN, CLKC_RGMII_CLK_DIVENA);
 	writel(SEL_SYS2, CLKC_RGMII_CLK_SEL);
-	__udelay(1);
 
 	/* rgmii clock sel */
 	writel(12 << SYS2_SFT, CLKC_RGMII_CLK_CFG);
 	writel(SYS2_EN, CLKC_RGMII_CLK_DIVENA);
 	writel(SEL_SYS2, CLKC_RGMII_CLK_SEL);
-	__udelay(1);
-
 
 	/* CAN clock sel */
 	writel(24 << SYS1_SFT, CLKC_CAN_CLK_CFG);
 	writel(SYS1_EN, CLKC_CAN_CLK_DIVENA);
 	writel(SEL_SYS1, CLKC_CAN_CLK_SEL);
-	__udelay(1);
 
 	/* deint clock sel */
 	writel(8 << SYS2_SFT, CLKC_DEINT_CLK_CFG);
 	writel(SYS2_EN, CLKC_DEINT_CLK_DIVENA);
 	writel(SEL_SYS2, CLKC_DEINT_CLK_SEL);
-	__udelay(1);
 
 	/* NAND clock sel */
 	writel(1 << SYS1_SFT, CLKC_NAND_CLK_CFG);
 	writel(SYS1_EN, CLKC_NAND_CLK_DIVENA);
 	writel(SEL_SYS1, CLKC_NAND_CLK_SEL);
-	__udelay(1);
 
 	/* DISP0 clock sel */
 	writel(3 << SYS3_SFT, CLKC_DISP0_CLK_CFG);
 	writel(SYS3_EN, CLKC_DISP0_CLK_DIVENA);
 	writel(SEL_SYS3, CLKC_DISP0_CLK_SEL);
-	__udelay(1);
 
 	/* DISP1 clock sel */
 	writel(3 << SYS3_SFT, CLKC_DISP1_CLK_CFG);
 	writel(SYS3_EN, CLKC_DISP1_CLK_DIVENA);
 	writel(SEL_SYS3, CLKC_DISP1_CLK_SEL);
-	__udelay(1);
 
 	/* GPU clock sel */
 	writel(3 << SYS1_SFT, CLKC_GPU_CLK_CFG);
 	writel(SYS1_EN, CLKC_GPU_CLK_DIVENA);
 	writel(SEL_SYS1, CLKC_GPU_CLK_SEL);
-	__udelay(1);
 
 	/* GNSS clock sel: sys0 qa15 */
 	writel(8 << SYS1_SFT, CLKC_GNSS_CLK_CFG);
