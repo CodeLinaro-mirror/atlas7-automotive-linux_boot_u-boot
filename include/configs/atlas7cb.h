@@ -298,6 +298,16 @@
 		"run loadfdt;" \
 		"run loadimage;" \
 		"run fdtresize;" \
+		"bootz ${imgaddr} - ${fdtaddr}\0" \
+	"devboot_mp=" \
+		"set bootpart 1; " \
+		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
+		"run devargs;" \
+		"set imgfile /mpImage; " \
+		"set fdtfile /dtb; " \
+		"run loadfdt;" \
+		"run loadimage;" \
+		"run fdtresize;" \
 		"bootz ${imgaddr} - ${fdtaddr}\0"
 
 #define CONFIG_KERNEL_INDEX			"kernel_index"
