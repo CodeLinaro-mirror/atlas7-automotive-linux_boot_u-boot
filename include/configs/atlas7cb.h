@@ -286,6 +286,18 @@
 		"run devargs;" \
 		"run loadrcvfdt;" \
 		"run loadrcvimage;" \
+		"bootz ${imgaddr} - ${fdtaddr}\0" \
+	"devboot_usb=" \
+		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
+		"usb start; " \
+		"run devargs;" \
+		"set bootinf usb; " \
+		"set bootpart 1; " \
+		"set imgfile /mpImage; " \
+		"set fdtfile /dtb; " \
+		"run loadfdt;" \
+		"run loadimage;" \
+		"run fdtresize;" \
 		"bootz ${imgaddr} - ${fdtaddr}\0"
 
 #define CONFIG_KERNEL_INDEX			"kernel_index"
