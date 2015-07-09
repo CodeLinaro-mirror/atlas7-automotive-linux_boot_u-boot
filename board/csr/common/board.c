@@ -721,6 +721,9 @@ int board_late_init(void)
 #endif
 
 #ifdef CONFIG_KERNEL_BACKUP
+	if (is_resume_required())
+		return 0;
+
 	sirfsoc_check_boot_status();
 	sirfsoc_apply_boot_config();
 #endif
