@@ -187,14 +187,14 @@ static void clk_src_init(void)
 	writel(SEL_SYS1, CLKC_NAND_CLK_SEL);
 
 	/* DISP0 clock sel */
-	writel(3 << SYS3_SFT, CLKC_DISP0_CLK_CFG);
-	writel(SYS3_EN, CLKC_DISP0_CLK_DIVENA);
-	writel(SEL_SYS3, CLKC_DISP0_CLK_SEL);
+	writel(3 << SYS1_SFT, CLKC_DISP0_CLK_CFG);
+	writel(SYS1_EN, CLKC_DISP0_CLK_DIVENA);
+	writel(SEL_SYS1, CLKC_DISP0_CLK_SEL);
 
 	/* DISP1 clock sel */
-	writel(3 << SYS3_SFT, CLKC_DISP1_CLK_CFG);
-	writel(SYS3_EN, CLKC_DISP1_CLK_DIVENA);
-	writel(SEL_SYS3, CLKC_DISP1_CLK_SEL);
+	writel(3 << SYS1_SFT, CLKC_DISP1_CLK_CFG);
+	writel(SYS1_EN, CLKC_DISP1_CLK_DIVENA);
+	writel(SEL_SYS1, CLKC_DISP1_CLK_SEL);
 
 	/* GPU clock sel */
 	writel(3 << SYS1_SFT, CLKC_GPU_CLK_CFG);
