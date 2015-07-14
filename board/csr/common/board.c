@@ -721,8 +721,10 @@ int board_late_init(void)
 #endif
 
 #ifdef CONFIG_KERNEL_BACKUP
+#ifdef CONFIG_ARCH_ATLAS7
 	if (is_resume_required())
 		return 0;
+#endif
 
 	sirfsoc_check_boot_status();
 	sirfsoc_apply_boot_config();
