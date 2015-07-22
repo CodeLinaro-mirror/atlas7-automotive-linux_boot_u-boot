@@ -498,16 +498,16 @@ int ddr_init(void)
 		(0x1C << 18) | (0x1C << 24), ATLAS7_MEMC_PHY_DX0BDLR1);
 	writel((0x1C) | (0x1C << 6) | (0x00 << 12), ATLAS7_MEMC_PHY_DX0BDLR2);
 	#else
-	writel((0x14) | (0x14 << 6) | (0x14 << 12) |
-		(0x14 << 18) | (0x14 << 24), ATLAS7_MEMC_PHY_DX0BDLR0);
-	writel((0x14) | (0x14 << 6) | (0x14 << 12) |
-		(0x14 << 18) | (0x14 << 24), ATLAS7_MEMC_PHY_DX0BDLR1);
-	writel((0x14) | (0x14 << 6) | (0x0 << 12), ATLAS7_MEMC_PHY_DX0BDLR2);
-	writel((0x14) | (0x14 << 6) | (0x14 << 12) |
-		(0x14 << 18) | (0x14 << 24), ATLAS7_MEMC_PHY_DX1BDLR0);
-	writel((0x14) | (0x14 << 6) | (0x14 << 12) |
-		(0x14 << 18) | (0x14 << 24), ATLAS7_MEMC_PHY_DX1BDLR1);
-	writel((0x14) | (0x14 << 6) | (0x0 << 12), ATLAS7_MEMC_PHY_DX1BDLR2);
+	writel((0x18) | (0x18 << 6) | (0x18 << 12) |
+		(0x18 << 18) | (0x18 << 24), ATLAS7_MEMC_PHY_DX0BDLR0);
+	writel((0x18) | (0x18 << 6) | (0x18 << 12) |
+		(0x18 << 18) | (0x18 << 24), ATLAS7_MEMC_PHY_DX0BDLR1);
+	writel((0x18) | (0x18 << 6) | (0x0 << 12), ATLAS7_MEMC_PHY_DX0BDLR2);
+	writel((0x18) | (0x18 << 6) | (0x18 << 12) |
+		(0x18 << 18) | (0x18 << 24), ATLAS7_MEMC_PHY_DX1BDLR0);
+	writel((0x18) | (0x18 << 6) | (0x18 << 12) |
+		(0x18 << 18) | (0x18 << 24), ATLAS7_MEMC_PHY_DX1BDLR1);
+	writel((0x18) | (0x18 << 6) | (0x0 << 12), ATLAS7_MEMC_PHY_DX1BDLR2);
 	#endif
 	modify_reg(ATLAS7_MEMC_PHY_DX0GCR, 0xC7ffffff, 0);
 	modify_reg(ATLAS7_MEMC_PHY_DX1GCR, 0xC7ffffff, 0);
