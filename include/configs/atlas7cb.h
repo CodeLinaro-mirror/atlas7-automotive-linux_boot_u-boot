@@ -15,6 +15,13 @@
 #define CONFIG_SYS_PROMPT	"SiRF Atlas7DA # "
 #define CONFIG_ARCH_ATLAS7
 #define CONFIG_HAVE_OWN_RESET
+
+/*
+ * use 'silent' to disable console messages
+ */
+#define CONFIG_SILENT_CONSOLE
+#define CONFIG_SILENT_CONSOLE_UPDATE_ON_RELOC
+
 /*
  * Enable Device Tree Support
  */
