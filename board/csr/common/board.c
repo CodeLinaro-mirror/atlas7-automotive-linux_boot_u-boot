@@ -224,8 +224,16 @@ static char* sirfsoc_get_boot_config(char *opt)
 	char *delim = "=;\n";
 	char *boot_cfg, *p;
 
-	run_command(getenv("loadbootcfg"), 0);
 	boot_cfg = (char *)getenv_hex("bootcfgaddr", 0);
+	/*
+         * in case bootcfg have already been loaded from media
+	 * to memory, we can simplly use the data in memory, no need
+	 * to load the file once more. Here we check whether the cfg
+	 * memory data is string "kernel_index"
+         */
+	if (memcmp(boot_cfg, CONFIG_KERNEL_INDEX, strlen(CONFIG_KERNEL_INDEX)))
+		run_command(getenv("loadbootcfg"), 0);
+
 	boot_cfg[BOOT_CONFIG_MAX_SIZE - 1] = '\0';
 	while ((p = strsep(&boot_cfg, delim)) != NULL) {
 		if (!strcmp(p, opt))
