@@ -1,21 +1,14 @@
 /*
- * Copyright (C) 2012 Cambridge Silicon Radio Limited
- * Wang Rong<Rong.Wang@csr.com>
+ * Copyright (c) 2012-2016, The Linux Foundation. All rights reserved.
  *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License as
- * published by the Free Software Foundation; either version 2 of
- * the License, or (at your option) any later version.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 59 Temple Place, Suite 330, Boston,
- * MA 02111-1307 USA
  */
 
 #include <common.h>
@@ -783,8 +776,15 @@ static void sirfsoc_ioc_set_sd(int force_sd0)
 	val = SD_CLK_2_DRIVESTRENGTH_MASK;
 	writel(val, SW_TOP_FUNC_SEL_REG_CLR(82));
 
-	val = 0x2;
+	val = 0x7;
 	writel(val, SW_TOP_FUNC_SEL_REG_SET(82));
+
+	/* disable sd2 internal pull up */
+	val = SD_2_PULL_MASK;
+	writel(val, SW_TOP_FUNC_SEL_REG_CLR(34));
+
+	val = 0xAAA;
+	writel(val, SW_TOP_FUNC_SEL_REG_SET(34));
 
 	val = (2 << REG_16_SD_CD_B_2_SHIFT) | (2 << REG_16_SD_WP_B_2_SHIFT);
 	writel(val, SW_TOP_FUNC_SEL_REG_SET(16));

@@ -1,12 +1,15 @@
-
 /*
- * Copyright (C) 2014 Cambridge Silicon Radio Limited
- * Xianglong Du<Xianglong.Du@csr.com>
- * Yanchang Li<Yanchang.Li@csr.com>
+ * Copyright (c) 2014-2016, The Linux Foundation. All rights reserved.
  *
- * SPDX-License-Identifier:    GPL-2.0+
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
  */
-
 
 #ifndef __SIRF_IOCTOP_H
 #define __SIRF_IOCTOP_H
@@ -101,7 +104,7 @@
 #define REG_3_SD_CLK_2_HW_DEFAULT		0x0
 
 #define SD_CLK_2_DRIVESTRENGTH_MASK		0xf
-
+#define	SD_2_PULL_MASK				0xFFF
 enum FUNC_CEL_OPTION {
 	REG_3_SD_CMD_2 = 0,
 	REG_3_SD_DATA_2_0 = 1,
