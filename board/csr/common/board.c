@@ -210,9 +210,8 @@ void sirfsoc_cmd_err_handler(char *arg)
 #endif
 }
 
-#define BOOT_CONFIG_MAX_SIZE	128
-
 #ifdef CONFIG_KERNEL_BACKUP
+#define BOOT_CONFIG_MAX_SIZE	128
 void sirfsoc_clean_kernel_backup_info(void)
 {
 	sirfsoc_set_watchdog(0, 0);
@@ -222,22 +221,20 @@ void sirfsoc_clean_kernel_backup_info(void)
 static char* sirfsoc_get_boot_config(char *opt)
 {
 	char *delim = "=;\n";
-	char *boot_cfg, *p;
+	static char boot_cfg_copy[BOOT_CONFIG_MAX_SIZE];
+	char *boot_cfg, *boot_cfg_copy_temp;
+	char *p;
 
 	boot_cfg = (char *)getenv_hex("bootcfgaddr", 0);
+	strncpy(boot_cfg_copy, boot_cfg, BOOT_CONFIG_MAX_SIZE);
 	/*
-         * in case bootcfg have already been loaded from media
-	 * to memory, we can simplly use the data in memory, no need
-	 * to load the file once more. Here we check whether the cfg
-	 * memory data is string "kernel_index"
-         */
-	if (memcmp(boot_cfg, CONFIG_KERNEL_INDEX, strlen(CONFIG_KERNEL_INDEX)))
-		run_command(getenv("loadbootcfg"), 0);
-
-	boot_cfg[BOOT_CONFIG_MAX_SIZE - 1] = '\0';
-	while ((p = strsep(&boot_cfg, delim)) != NULL) {
+	 * strseq will update its first parameter, keep boot_cfg_copy
+	 * unchanged for next copy of boot_cfg.
+	 */
+	boot_cfg_copy_temp = boot_cfg_copy;
+	while ((p = strsep(&boot_cfg_copy_temp, delim)) != NULL) {
 		if (!strcmp(p, opt))
-			return strsep(&boot_cfg, delim);
+			return strsep(&boot_cfg_copy_temp, delim);
 	}
 
 	return NULL;
@@ -293,6 +290,15 @@ static void sirfsoc_change_image_index(char *idx_name)
 	int idx;
 	idx = simple_strtoul(sirfsoc_get_boot_config(idx_name), NULL, 10);
 	setenv_ulong(idx_name, (idx == 1) ? 2 : 1);
+}
+
+static void sirfsoc_load_boot_cfg(void)
+{
+	char *boot_cfg;
+
+	run_command(getenv("loadbootcfg"), 0);
+	boot_cfg = (char *)getenv_hex("bootcfgaddr", 0);
+	boot_cfg[BOOT_CONFIG_MAX_SIZE - 1] = '\0';
 }
 
 static void sirfsoc_check_boot_status(void)
@@ -733,7 +739,7 @@ int board_late_init(void)
 	if (is_resume_required())
 		return 0;
 #endif
-
+	sirfsoc_load_boot_cfg();
 	sirfsoc_check_boot_status();
 	sirfsoc_apply_boot_config();
 #endif
