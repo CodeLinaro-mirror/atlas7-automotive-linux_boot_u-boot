@@ -45,18 +45,18 @@ static struct generic_env_media gem[] = {
 
 void set_env_media(void)
 {
-#ifdef CONFIG_ARCH_ATLAS7
-	/* FIXME */
-	gem_index = GEM_MMC;
-	return;
-#else
 	unsigned int boot_media;
+#ifndef CONFIG_ARCH_ATLAS7
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE);
+#else
+	#define ATLAS7_BOOTMODE_REG 0x1023001c
+	boot_media = readl(ATLAS7_BOOTMODE_REG);
+#endif
 	/*
 	 * prima2 and atlas6 have different boot mode value for
 	 * NANDDISK boot and MMC boot.
 	 */
-#ifdef CONFIG_ARCH_ATLASVI
+#if defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_ATLAS7)
 	boot_media &= 0x7;
 	switch (boot_media) {
 	case 0x0:
@@ -79,7 +79,6 @@ void set_env_media(void)
 		gem_index = GEM_NANDDISK;
 	else
 		gem_index = GEM_MMC;
-#endif
 #endif
 }
 int env_init(void)
