@@ -1,20 +1,14 @@
 /*
- * Copyright (C) 2012 Cambridge Silicon Radio Limited
+ * Copyright (c) 2012-2016, The Linux Foundation. All rights reserved.
  *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License as
- * published by the Free Software Foundation; either version 2 of
- * the License, or (at your option) any later version.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 59 Temple Place, Suite 330, Boston,
- * MA 02111-1307 USA
  */
 
 #include <common.h>
@@ -141,10 +135,12 @@ void uart0_ini(int baudrate, int stop_bit_num,
 	val |= UART0_RX_EN | UART0_TX_EN;
 	writel(val, UART0_TXRX_ENA_REG);
 	writel(val, UART1_TXRX_ENA_REG);
+	/*
 	writel(UART0_TXFIFO_RESET, UART0_TXFIFO_OP);
 	writel(UART0_RXFIFO_RESET, UART0_RXFIFO_OP);
 	writel(UART0_TXFIFO_START, UART0_TXFIFO_OP);
 	writel(UART0_RXFIFO_START, UART0_RXFIFO_OP);
+	*/
 	/*clear all pending uart interrupts*/
 	writel(UART_INT_MASK_ALL, UART0_INT_STATUS);
 	/*set set funcsel rxd_0 txd_0 of uart0*
