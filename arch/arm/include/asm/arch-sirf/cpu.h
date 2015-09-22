@@ -1,20 +1,14 @@
 /*
- * Copyright (C) 2012 Cambridge Silicon Radio Limited
+ * Copyright (c) 2012-2015, The Linux Foundation. All rights reserved.
  *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License as
- * published by the Free Software Foundation; either version 2 of
- * the License, or (at your option) any later version.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 59 Temple Place, Suite 330, Boston,
- * MA 02111-1307 USA
  */
 
 #ifndef __SIRF_CPU_H
@@ -61,6 +55,7 @@
 #define PWRC_PDN_EXTON_WATCHDOG_EN                       (0 << 11)
 #define PWRC_RTC_DCOG           0x7C
 #define PWRC_RTC_SHUTDOWN_EN                             (1 << 10)
+
 #else
 #define PWRC_PON_STATUS			0x4
 #endif
@@ -151,8 +146,8 @@
 #define P_BOOTLOADER_LOAD_ADRS		0
 
 /* M3 launch address */
-#define M3_WAKEUP_FLAG_ADDR			0x186202C0
-#define M3_WAKEUP_JUMP_ADDR			0x186202C4
+#define M3_WAKEUP_FLAG_ADDR			0x1862046C
+#define M3_WAKEUP_JUMP_ADDR			0x18620470
 #define M3_WAKEUP_FLAG_VALID		0x5F8C6D3E
 
 

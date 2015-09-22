@@ -297,13 +297,13 @@ int ddr_init(void)
 
 	ddr_retention = sirfsoc_rtc_iobrg_readl(PWRC_PDN_CTRL_CLR_OFF) >> 3;
 	ddr_retention &= 1;
-	writel(0xb, CLKC_RSTC_UNIT_SW_RST5_CLR);
+	writel(0xb, CLKC_RSTC_MEM_SW_RST_CLR);
 	__udelay(1);
-	writel(0x7, CLKC_LEAF_CLK_EN5_CLR);
+	writel(0xd, CLKC_MEM_LEAF_CLK_EN_CLR);
 	__udelay(1);
-	writel(0xb, CLKC_RSTC_UNIT_SW_RST5_SET);
+	writel(0xb, CLKC_RSTC_MEM_SW_RST_SET);
 	__udelay(1);
-	writel(0x7, CLKC_LEAF_CLK_EN5_SET);
+	writel(0xd, CLKC_MEM_LEAF_CLK_EN_SET);
 
 #ifdef DDR_8BITS
 	writel(0x0, ATLAS7_MEMC_PHY_DX1GCR);

@@ -502,23 +502,21 @@ int board_init(void)
 	boot_media &= 0x7;
 	nand_boot = (boot_media != 0x3 && boot_media != 0x7);
 #endif
-
 	if (nand_boot) {
 #ifdef CONFIG_ARCH_ATLAS7
 		sirfsoc_ioc_set_nand();
 #endif
 
 #ifdef CONFIG_SIRF_NANDDISK
-		nanddisk_init_result = nanddisk_init();
+/* TODO: fix later.
+ * nanddisk_init_result = nanddisk_init();
+ */
 #endif
 	}
-
 #ifdef CONFIG_SIRF_SPI
 	spi_init();
 #endif
-
 	sirf_dm9000_hw_init();
-
 	/*
 	 * clock for pwm is not enabled when resume from hibernation
 	 * so always enable it.
@@ -532,7 +530,6 @@ int board_init(void)
 #ifdef CONFIG_ARCH_ATLAS7
 	sirfsoc_set_sw3_sel_low();
 #endif
-
 	return 0;
 }
 

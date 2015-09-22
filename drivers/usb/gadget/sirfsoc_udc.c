@@ -1,14 +1,17 @@
-
 /*
  * USB Device Controller driver for CSR SiRFatlasVI
  *
- * Copyright (c) 2012 Cambridge Silicon Radio Limited, a CSR plc group company.
+ * Copyright (c) 2013-2016, The Linux Foundation. All rights reserved.
  *
- * Licensed under GPLv2 or later.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
  */
-
-/* #define DEBUG */
-/* #define DEBUG_USB_XFER */
 
 #include <common.h>
 #include <config.h>
@@ -190,9 +193,9 @@ if (enable)
 		clrbits_le32(CLKC_CLK_EN0, CLK_USB1_EN);
 #else
 	if (enable)
-		out_le32((1 << 11) | (1 << 13), CLKC_LEAF_CLK_EN4_SET);
+		out_le32((1 << 9) | (1 << 11), CLKC_MISC1_LEAF_CLK_EN_SET);
 	else
-		out_le32((1 << 11) | (1 << 13), CLKC_LEAF_CLK_EN4_CLR);
+		out_le32((1 << 9) | (1 << 11), CLKC_MISC1_LEAF_CLK_EN_CLR);
 #endif
 }
 
@@ -203,16 +206,13 @@ static void sirfsoc_reset_block(unsigned num)
 	udelay(500);
 	clrbits_le32(RESET_SR0, RESET_SR_USB1_RST);
 #else
-	out_le32(1 << 9, CLKC_RSTC_UNIT_SW_RST4_CLR);
+	out_le32(1 << 9, CLKC_RSTC_MISC1_SW_RST_CLR);
 	udelay(500);
-
-	out_le32((1 << 11) | (1 << 13), CLKC_LEAF_CLK_EN4_CLR);
+	out_le32((1 << 9) | (1 << 11), CLKC_MISC1_LEAF_CLK_EN_CLR);
 	udelay(500);
-
-	out_le32(1 << 9, CLKC_RSTC_UNIT_SW_RST4_SET);
+	out_le32(1 << 9, CLKC_RSTC_MISC1_SW_RST_SET);
 	udelay(500);
-
-	out_le32((1 << 11) | (1 << 13), CLKC_LEAF_CLK_EN4_SET);
+	out_le32((1 << 9) | (1 << 11), CLKC_MISC1_LEAF_CLK_EN_SET);
 	udelay(500);
 #endif
 }

@@ -111,7 +111,7 @@ void uart0_ini(int baudrate, int stop_bit_num,
 	writel(UART1_TXFIFO_START, UART1_TXFIFO_OP);
 	writel(UART1_RXFIFO_START, UART1_RXFIFO_OP);
 	writel(CLKC_ROOT_CLK_EN0_SET_GNSSM_IO, CLKC_ROOT_CLK_EN0_SET);
-	writel(CLKC_LEAF_CLK_EN3_SET_UART0_IO_CLKEN, CLKC_LEAF_CLK_EN3_SET);
+	writel(CLKC_DMAC0_LEAF_UART0_IO_CLKEN, CLKC_DMAC0_LEAF_CLK_EN_SET);
 	uart_baud_rate = (io_clk * 2 + baudrate * sample_div)
 			/ (baudrate * sample_div * 2) - 1;
 

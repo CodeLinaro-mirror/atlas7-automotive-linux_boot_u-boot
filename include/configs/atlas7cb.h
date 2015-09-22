@@ -1,8 +1,14 @@
 /*
- * Copyright (C) 2014 Cambridge Silicon Radio Limited
- * Xianglong Du<Xianglong.Du@csr.com>
+ * Copyright (c) 2014-2016, The Linux Foundation. All rights reserved.
  *
- * SPDX-License-Identifier:     GPL-2.0+
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
  */
 
 #ifndef __ATLAS7CB_CONFIG_H
@@ -37,9 +43,8 @@
 /* linkage */
 #define CONFIG_SYS_LDSCRIPT		"board/csr/atlas7cb/u-boot.lds"
 
+/* #define ATLAS7_PXP		1 */
 #define CONFIG_SYS_L2CACHE_OFF         1
-#define CONFIG_KERNEL_BACKUP		1
-#define CONFIG_SECURE_RECOVERY		1
 #define CONFIG_LINUX_ROOT_PARTITION    3
 /*
  * enable this if we want Linux/Android running in non-security
@@ -57,11 +62,10 @@
 
 /* for EVB, some components have different address with PXP */
 
-/*#define ATLAS7_PXP		1*/
 /*#define A7DA_M3_SRAM	1*/
 #ifdef CONFIG_CSRVISOR_SUPPORT
-#define SMP_PEN_ADDR		0x186202bc
-#define SMP_WAKEMAGIC_ADDR	0x186202b8
+#define SMP_PEN_ADDR		0x18620468
+#define SMP_WAKEMAGIC_ADDR	0x18620464
 #define SMP_WAKEMAGIC_VALUE	0x3CAF5D62
 #endif
 
@@ -322,11 +326,7 @@
 
 #define CONFIG_KERNEL_INDEX			"kernel_index"
 #define CONFIG_RECOVERY_INDEX			"recovery_index"
-#ifdef ATLAS7_PXP
-#define CONFIG_BOOTDELAY			0
-#else
 #define CONFIG_BOOTDELAY		        0
-#endif
 #define CONFIG_BOOT_TIMEOUT			30
 #define CONFIG_ZERO_BOOTDELAY_CHECK             1
 
