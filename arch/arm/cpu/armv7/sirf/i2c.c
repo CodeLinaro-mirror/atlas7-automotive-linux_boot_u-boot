@@ -41,8 +41,58 @@ bool i2c_init(int port_index, u32 clock_rate)
 		(struct sirf_i2c_reg *)i2c_port_base_addr[port_index];
 	u32 temp;
 
-	/* TODO: implement i2c init function later. */
+	/*save up sometime for pxp*/
+#ifdef ATLAS7_PXP
 	return false;
+#else
+
+	if (0 == port_index) {
+#ifdef CONFIG_ARCH_ATLAS7
+		writel(IOC_TOP_FUNC_I2C0, SW_TOP_FUNC_SEL_REG_SET(17));
+		writel(readl(CLKC_MISC2_LEAF_CLK_EN_SET) |
+			CLKC_LEAF_CLK_I2C0_EN, CLKC_MISC2_LEAF_CLK_EN_SET);
+#else
+		writel(readl(GPIO_PAD_EN(2)) & ~0x0c000000, GPIO_PAD_EN(2));
+		writel(readl(RESET_SR0) | RESET_SR_I2C0_RST, RESET_SR0);
+		writel(readl(CLKC_CLK_EN1) | CLK_I2C0_EN, CLKC_CLK_EN1);
+		writel(readl(RESET_SR0) & ~RESET_SR_I2C0_RST, RESET_SR0);
+#endif
+		} else {
+#ifdef CONFIG_ARCH_ATLAS7
+		writel(readl(SW_TOP_FUNC_SEL_REG_SET(16)) |
+			IOC_TOP_FUNC_I2C1, SW_TOP_FUNC_SEL_REG_SET(16));
+		writel(readl(CLKC_MISC2_LEAF_CLK_EN_SET) |
+			CLKC_LEAF_CLK_I2C1_EN, CLKC_MISC2_LEAF_CLK_EN_SET);
+#else
+		writel(readl(GPIO_PAD_EN(0)) & ~0x0000a000, GPIO_PAD_EN(0));
+		writel(readl(RESET_SR0) | RESET_SR_I2C1_RST, RESET_SR0);
+		writel(readl(CLKC_CLK_EN1) | CLK_I2C1_EN, CLKC_CLK_EN1);
+		writel(readl(RESET_SR0) & ~RESET_SR_I2C1_RST, RESET_SR0);
+#endif
+	}
+
+	if (clock_rate > 100*1000)
+		/*ratio 5.5*/
+		i2c_reg->clk_ctrl = (CONFIG_SYS_CLK_FREQ / clock_rate) * 2 / 11;
+	else
+		/*ratio 5*/
+		i2c_reg->clk_ctrl = CONFIG_SYS_CLK_FREQ / clock_rate / 5;
+
+	if (i2c_reg->clk_ctrl > 0x1e)
+		temp = I2C_10_IOCLK_FILTER;
+	else if (i2c_reg->clk_ctrl > 0x12)
+		temp = I2C_6_IOCLK_FILTER;
+	else if (i2c_reg->clk_ctrl > 0x09)
+		temp = I2C_3_IOCLK_FILTER;
+	else
+		temp = I2C_NO_FILTER;
+
+	i2c_reg->clk_ctrl = temp |
+		(i2c_reg->clk_ctrl > 0xff ? 0xff : i2c_reg->clk_ctrl);
+	i2c_reg->ctrl	= I2C_CTRL_CORE_EN | I2C_CTRL_MODE_M | I2C_CTRL_RESET;
+
+	return true;
+#endif
 }
 
 static bool i2c_wait_status(struct sirf_i2c_reg *i2c_reg, u32 u_status)
