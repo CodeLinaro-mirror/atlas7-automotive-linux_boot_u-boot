@@ -505,7 +505,7 @@ int board_init(void)
 #endif
 
 #ifdef CONFIG_SIRF_NANDDISK
-	nanddisk_init_result = nanddisk_init();
+	/*nanddisk_init_result = nanddisk_init();*/
 #endif
 	}
 #ifdef CONFIG_SIRF_SPI
