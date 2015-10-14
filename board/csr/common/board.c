@@ -180,9 +180,6 @@ static void sirfsoc_board_reset(void)
 
 int dram_init (void)
 {
-	gd->bd->bi_dram[0].start = CONFIG_SYS_SDRAM_BASE;
-	gd->bd->bi_dram[0].size = CONFIG_SYS_SDRAM_SIZE;
-
 	gd->ram_size = CONFIG_SYS_SDRAM_SIZE;
 
 	return 0;
