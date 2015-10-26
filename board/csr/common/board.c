@@ -317,9 +317,9 @@ static void sirfsoc_check_boot_status(void)
 							MP_MODE_BOOT,
 							SIRFSOC_BOOT_STATUS);
 #ifndef SECURE_BOOT
-					setenv("bootcmd", "run devboot_mp");
+					setenv("bootcmd2", "run devboot_mp");
 #else
-					setenv("bootcmd", "run devseboot_mp");
+					setenv("bootcmd2", "run devseboot_mp");
 #endif
 				}
 			} else {
@@ -333,7 +333,7 @@ static void sirfsoc_check_boot_status(void)
 			}
 		}
 	} else {
-		setenv("bootcmd", "run devbootrcv");
+		setenv("bootcmd2", "run devbootrcv");
 		if (!(boot_status & RECOVERY_BOOTING)) {
 			sirf_write_boot_status(
 				sirf_read_boot_status(SIRFSOC_BOOT_STATUS) |
@@ -661,7 +661,7 @@ int board_late_init(void)
 		 */
 		if (boot_status == RECOVERY_SECURE_FAIL) {
 			printf("\n\nSRCV:recovery from UDISK!\n\n");
-			setenv("bootcmd", "run devboot_usb");
+			setenv("bootcmd2", "run devboot_usb");
 			return 0;
 		}
 
@@ -702,7 +702,7 @@ int board_late_init(void)
 		if (boot_status == RECOVERY_SECURE_FAIL) {
 			if (boot_mode == boot_media) {
 				printf("\n\nSRCV:recovery from UDISK!\n\n");
-				setenv("bootcmd", "run devboot_usb");
+				setenv("bootcmd2", "run devboot_usb");
 				return 0;
 			} else {
 				printf("\n\nSRCV:bad recovery SD2 card!\n");
