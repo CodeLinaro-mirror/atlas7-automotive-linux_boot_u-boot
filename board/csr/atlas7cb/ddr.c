@@ -89,6 +89,7 @@
 	} \
 }
 
+
 #define WAIT_PGSR0_IDONE(error_code) { \
 	__udelay(1); \
 	poll_reg(ATLAS7_MEMC_PHY_PGSR0, 1, 1, 100000, error_code); \
@@ -169,7 +170,7 @@ static int ddr_freq_set_26(void)
  * TODO: figure out the ddr controller setting sequence
  * and split into sub functions.
  */
-
+#define LUT_ENTRY_NUM   30
 int ddr_init(void)
 {
 	unsigned int ddr_freq_x16;
@@ -214,6 +215,7 @@ int ddr_init(void)
 	int mode_register_3;
 	int ret;
 	unsigned int val;
+	int i;
 
 	apb_freq = 200;
 	ddr_freq_x16 = ddr_freq_set_26();
@@ -485,6 +487,15 @@ int ddr_init(void)
 		/* update zprog and do zq calibration */
 		val = (ddr_freq_x16 > 710 * 16) ? 0x5d : 0x1b;
 		modify_reg(ATLAS7_MEMC_PHY_ZQ0CR1, 0xffffff00, val);
+		/* update the A/C and CLK pull up/down impedence LUT value */
+		for (i = 0; i < LUT_ENTRY_NUM; i++)
+			writel(0xd, ATLAS7_MEMC_PHY_LUT_AC_PD0 + (i << 2));
+		for (i = 0; i < LUT_ENTRY_NUM; i++)
+			writel(0xd, ATLAS7_MEMC_PHY_LUT_AC_PU0 + (i << 2));
+		for (i = 0; i < LUT_ENTRY_NUM; i++)
+			writel(0xc, ATLAS7_MEMC_PHY_LUT_CLK_PD0 + (i << 2));
+		for (i = 0; i < LUT_ENTRY_NUM; i++)
+			writel(0xd, ATLAS7_MEMC_PHY_LUT_CLK_PU0 + (i << 2));
 		modify_reg(ATLAS7_MEMC_PHY_PIR, 0xffffffff, 0x0003);
 		/* Impedance calibration */
 		#endif
