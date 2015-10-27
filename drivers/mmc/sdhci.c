@@ -13,7 +13,6 @@
 #include <mmc.h>
 #include <sdhci.h>
 #include <asm/unaligned.h>
-
 void *aligned_buffer;
 
 static void sdhci_reset(struct sdhci_host *host, u8 mask)
@@ -387,14 +386,26 @@ void sdhci_set_ios(struct mmc *mmc)
 	if (mmc->bus_width == 8) {
 		ctrl &= ~SDHCI_CTRL_4BITBUS;
 		if ((SDHCI_GET_VERSION(host) >= SDHCI_SPEC_300) ||
-				(host->quirks & SDHCI_QUIRK_USE_WIDE8))
-			/* CSR refine for 8 bit setting */
-			ctrl |= SDHCI_CTRL_ADMA1;
-		else
+				(host->quirks & SDHCI_QUIRK_USE_WIDE8)) {
+			/*The 8bit setting of CSR is noncompliant
+			* with standard. So refine for 8 bit setting here
+			*/
+#define SDHCI_SIRF_8BITBUS (1<<3)
+#ifdef CONFIG_ARCH_ATLAS7
+			ctrl |= SDHCI_SIRF_8BITBUS;
+#else
+			ctrl |= SDHCI_CTRL_8BITBUS;
+#endif
+		} else
 			ctrl |= SDHCI_CTRL_4BITBUS;
 	} else {
-		if (SDHCI_GET_VERSION(host) >= SDHCI_SPEC_300)
+		if (SDHCI_GET_VERSION(host) >= SDHCI_SPEC_300) {
+#ifdef CONFIG_ARCH_ATLAS7
+			ctrl &= ~SDHCI_SIRF_8BITBUS;
+#else
 			ctrl &= ~SDHCI_CTRL_8BITBUS;
+#endif
+		}
 		if (mmc->bus_width == 4)
 			ctrl |= SDHCI_CTRL_4BITBUS;
 		else
