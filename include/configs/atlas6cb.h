@@ -1,21 +1,14 @@
 /*
- * Copyright (C) 2012 Cambridge Silicon Radio Limited
- * Wang Rong<Rong.Wang@csr.com>
+ * Copyright (c) 2012-2015, The Linux Foundation. All rights reserved.
  *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License as
- * published by the Free Software Foundation; either version 2 of
- * the License, or (at your option) any later version.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 59 Temple Place, Suite 330, Boston,
- * MA 02111-1307 USA
  */
 
 #ifndef __ATLAS6CB_CONFIG_H
@@ -197,6 +190,7 @@
 #define CONFIG_EXTRA_ENV_SETTINGS \
 	"bootinf=nand\0" \
 	"bootdev=0\0" \
+	"rootdev=0\0" \
 	"bootpart=2\0" \
 	"rootpart=5\0" \
 	"fdtaddr=0x03608000\0" \
@@ -221,8 +215,8 @@
 		"mem=${meminfo} " \
 		"console=ttySiRF1 " \
 		"lpj=7995392 " \
-		"real_root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
-		"root=/dev/${bootinf}blk${bootdev}p${rootpart} " \
+		"real_root=/dev/${bootinf}blk${rootdev}p${rootpart} " \
+		"root=/dev/${bootinf}blk${rootdev}p${rootpart} " \
 		"rootwait " \
 		"scert_start=${scert_start} " \
 		"scert_size=${scert_size} " \

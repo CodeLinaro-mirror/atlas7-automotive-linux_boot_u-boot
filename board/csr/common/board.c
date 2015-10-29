@@ -580,6 +580,22 @@ static int check_mmc_exist(int dev)
 
 	return ret;
 }
+#elif defined(CONFIG_ARCH_ATLASVI)
+static int check_mmc_exist(int dev)
+{
+	int ret;
+	struct mmc *mmc;
+
+	mmc = find_mmc_device(dev);
+	if (mmc == NULL)
+		return -1;
+
+	ret = mmc_init(mmc);
+	if (ret != 0)
+		return -1;
+
+	return 0;
+}
 #endif
 
 int board_late_init(void)
@@ -642,14 +658,12 @@ int board_late_init(void)
 		bdev = get_dev("usb", 1);
 		break;
 	case ATLAS6_BOOTMODE_SD2:
-#if defined(CONFIG_ARCH_ATLAS7)
 		/*
 		 * in case sd2 boot with sd0 has card plugged in,
 		 * should pass bootargs to kernle with rootdev as mmcblk1.
 		 */
 		if (check_mmc_exist(1) == 0)
 			setenv("rootdev", "1");
-#endif
 	case ATLAS6_BOOTMODE_SD0BOOT:
 	case ATLAS6_BOOTMODE_SD0:
 		setenv("bootinf", "mmc");
