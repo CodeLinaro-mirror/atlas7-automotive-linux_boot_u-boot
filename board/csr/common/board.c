@@ -51,6 +51,7 @@ DECLARE_GLOBAL_DATA_PTR;
 #define ATLAS6_REALBOOTMODE		0xa8008034
 #define ATLAS6_BM_SERIAL		8
 #define ATLAS7_BM_SERIAL		8
+#define ATLAS7_BM_DRAM			9
 #define ATLAS7_BOOTMODE_REG		0x1023001c
 
 enum mmcbootmode {
@@ -587,7 +588,8 @@ int board_late_init(void)
 #if defined(CONFIG_ARCH_ATLAS7)
 	boot_media = readl(ROM_RETURN_ADRS + 0x14) & 0xf;
 	boot_mode = readl(ATLAS7_BOOTMODE_REG) & 0x7;
-	if (boot_media == ATLAS7_BM_SERIAL)
+	if (boot_media == ATLAS7_BM_SERIAL ||
+	    boot_media == ATLAS7_BM_DRAM)
 		boot_media = boot_mode;
 #endif
 
