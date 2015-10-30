@@ -29,6 +29,7 @@
 
 #ifdef CONFIG_ARCH_ATLAS7
 #include <asm/arch/ioctop.h>
+#include <asm/arch/clkc.h>
 #endif
 
 #include <sdhci.h>
@@ -419,6 +420,35 @@ static void a7_onkey_shutdown_en(void)
 	sirfsoc_rtc_iobrg_writel(PWRC_RTC_SHUTDOWN_EN,
 				 PWRC_REG(PWRC_RTC_DCOG));
 }
+
+#define A7_DMA_OWNER_KAS	0x1b6db6db
+#define A7_DMA_OWNER_REG0	0x164
+#define A7_DMA_OWNER_REG1	0x168
+
+static void a7_set_dmac_default_owner(void)
+{
+	int i;
+	u32 dmac_regs[] = {
+			0x18000000,
+			0x133F0000,
+			0x10D50000,
+			0x10D60000,
+			0x11002000
+		};
+
+	/* Enable DMACs' clock */
+	writel(0x1, CLKC_DMAC0_LEAF_CLK_EN_SET);
+	writel(0x8, CLKC_DMAC1_LEAF_CLK_EN_SET);
+	writel(0x1, CLKC_DMAC2_LEAF_CLK_EN_SET);
+	writel(0x1, CLKC_DMAC3_LEAF_CLK_EN_SET);
+	writel(0x64, CLKC_BT_LEAF_CLK_EN_SET);
+
+	for (i = 0; i < ARRAY_SIZE(dmac_regs); i++) {
+		writel(A7_DMA_OWNER_KAS, dmac_regs[i] + A7_DMA_OWNER_REG0);
+		writel(A7_DMA_OWNER_KAS, dmac_regs[i] + A7_DMA_OWNER_REG1);
+	}
+}
+
 #endif
 #define ATLAS7_UPDATE_FLAG	0x424F4F54
 #define ATLAS7_UART_BOOT	0x8
@@ -477,6 +507,8 @@ int board_init(void)
 #if defined(CONFIG_ARCH_ATLAS7)
 	a7_onkey_shutdown_en();
 	uart_boot_ack();
+	a7_set_dmac_default_owner();
+
 	boot_media = readl(ATLAS7_BOOTMODE_REG);
 #else
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE);
