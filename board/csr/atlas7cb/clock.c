@@ -238,6 +238,7 @@ static void clk_src_init(void)
 	writel(6, CLKC_GMAC_CLK_SEL);
 	writel(7, CLKC_USB_CLK_SEL);
 	writel(7, CLKC_VIP_CLK_SEL);
+	writel(7, CLKC_HSI2S_CLK_SEL);
 }
 
 /* clk_src_late_init() will be called in 2nd stage */
