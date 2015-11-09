@@ -184,6 +184,8 @@ int dram_init (void)
 {
 	gd->ram_size = CONFIG_SYS_SDRAM_SIZE;
 
+	puts("DRAM total: ");
+	print_size(gd->ram_size, "\n");
 	return 0;
 }
 
