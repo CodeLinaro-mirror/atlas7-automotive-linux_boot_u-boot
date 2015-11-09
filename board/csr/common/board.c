@@ -438,6 +438,7 @@ static void a7_set_dmac_default_owner(void)
 
 	/* Enable DMACs' clock */
 	writel(0x1, CLKC_DMAC0_LEAF_CLK_EN_SET);
+	writel(0x40000000, CLKC_ROOT_CLK_EN1_SET);
 	writel(0x8, CLKC_DMAC1_LEAF_CLK_EN_SET);
 	writel(0x1, CLKC_DMAC2_LEAF_CLK_EN_SET);
 	writel(0x1, CLKC_DMAC3_LEAF_CLK_EN_SET);
