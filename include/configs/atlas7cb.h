@@ -44,6 +44,8 @@
 #define CONFIG_SYS_LDSCRIPT		"board/csr/atlas7cb/u-boot.lds"
 
 /* #define ATLAS7_PXP		1 */
+#define CONFIG_KERNEL_BACKUP           1
+#define CONFIG_SECURE_RECOVERY         1
 #define CONFIG_SYS_L2CACHE_OFF         1
 #define CONFIG_LINUX_ROOT_PARTITION    3
 /*
