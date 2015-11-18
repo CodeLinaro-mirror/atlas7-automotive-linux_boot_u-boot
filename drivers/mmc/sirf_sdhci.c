@@ -1,20 +1,14 @@
 /*
- * Copyright (C) 2012 Cambridge Silicon Radio Limited
- * Wang Rong<Rong.Wang@csr.com>
+ * Copyright (c) 2012-2015, The Linux Foundation. All rights reserved.
  *
  * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
- * (at your option) any later version.
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
 #include <common.h>
@@ -49,8 +43,11 @@ int sirf_sdhci_init(u32 regbase, u32 max_clk, u32 min_clk, u32 quirks)
 	else
 		host->version = sdhci_readw(host, SDHCI_HOST_VERSION);
 
-	host->host_caps = MMC_MODE_HC | MMC_MODE_8BIT | MMC_MODE_HS_52MHz;
+	host->host_caps = MMC_MODE_HC | MMC_MODE_HS_52MHz;
 
+	/*8 bit mode is supported only by slot0 and 1*/
+	if ((regbase == SD_REG_BASE(0)) || (regbase == SD_REG_BASE(1)))
+		host->host_caps |= MMC_MODE_8BIT;
 	add_sdhci(host, max_clk, min_clk);
 	return 0;
 }
