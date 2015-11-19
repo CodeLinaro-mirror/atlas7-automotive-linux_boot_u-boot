@@ -76,6 +76,7 @@
 #define trtwn   (SPARE ? 1 : 0)
 
 #define PWRC_PDN_CTRL_CLR_OFF  0x3004
+#define PWRC_DDR_LDO_CONFIG  0x3030
 #define modify_reg(a, and_value, or_value) { \
 	writel((readl(a) & and_value) | or_value, a); \
 }
@@ -216,6 +217,7 @@ int ddr_init(void)
 	int ret;
 	unsigned int val;
 	int i;
+	unsigned int ddr_ldo_config;
 
 	apb_freq = 200;
 	ddr_freq_x16 = ddr_freq_set_26();
@@ -306,6 +308,10 @@ int ddr_init(void)
 	writel(0xb, CLKC_RSTC_MEM_SW_RST_SET);
 	__udelay(1);
 	writel(0xd, CLKC_MEM_LEAF_CLK_EN_SET);
+
+	/* Take over the DDR LDO control and enable internal DDR LDO*/
+	ddr_ldo_config = sirfsoc_rtc_iobrg_readl(PWRC_DDR_LDO_CONFIG);
+	sirfsoc_rtc_iobrg_writel(ddr_ldo_config | 0x1, PWRC_DDR_LDO_CONFIG);
 
 #ifdef DDR_8BITS
 	writel(0x0, ATLAS7_MEMC_PHY_DX1GCR);
