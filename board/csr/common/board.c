@@ -511,7 +511,6 @@ int board_init(void)
 	a7_onkey_shutdown_en();
 	uart_boot_ack();
 	a7_set_dmac_default_owner();
-
 	boot_media = readl(ATLAS7_BOOTMODE_REG);
 #else
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE);
@@ -1200,6 +1199,7 @@ void ft_board_setup(void *blob, bd_t *bd)
 #define INTC_DEV_ID_A0	0xa0
 #define INTC_DEV_ID_A1	0xa1
 #define INTC_DEV_ID_B0	0xb0
+#define INTC_DEV_ID_B1	0xb1
 
 	hwver = readl(INTC_BASE + INTC_DEVID_OFS) & 0xff;
 	if (hwver == INTC_DEV_ID_A0)
@@ -1211,6 +1211,9 @@ void ft_board_setup(void *blob, bd_t *bd)
 	else if (hwver == INTC_DEV_ID_B0)
 		err = fdt_appendprop_string(blob, root_node,
 						"compatible", "sirf,atlas7-b0");
+	else if (hwver == INTC_DEV_ID_B1)
+		err = fdt_appendprop_string(blob, root_node,
+						"compatible", "sirf,atlas7-b1");
 	if (err < 0)
 		printf("set hw ver compatible failed\n");
 
