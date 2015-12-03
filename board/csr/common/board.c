@@ -772,6 +772,9 @@ int board_late_init(void)
 #endif
 #endif
 
+#ifdef CONFIG_ARCH_ATLAS7
+	run_command("fixxtal", 0);
+#endif
 #ifdef CONFIG_KERNEL_BACKUP
 #ifdef CONFIG_ARCH_ATLAS7
 	if (is_resume_required())
