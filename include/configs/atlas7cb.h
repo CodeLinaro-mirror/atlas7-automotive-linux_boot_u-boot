@@ -405,4 +405,7 @@
 #define CONFIG_CMD_PING
 #endif
 
+/* OTP menu support */
+#define CONFIG_CMD_DXOTP
+
 #endif	/* __ATLAS7CB_CONFIG_H */
