@@ -280,6 +280,44 @@ static void sirfsoc_apply_boot_config(void)
 	setenv("os_type", sirfsoc_get_boot_config("os_type"));
 }
 
+#ifdef CONFIG_ARCH_ATLAS7
+#define ATLAS7_PWRC_XTAL_REG		0x3064
+#define ATLAS7_PWRC_XTALLDO_MUX		0x3068
+#define XTAL_DEF_VAL			0x200900
+#define INTC_BASE			0x10220000
+#define INTC_DEVID_OFS			0x48
+#define INTC_DEV_ID_B1			0xb1
+
+static void sirfsoc_apply_xtal_config(void)
+{
+	u32 val;
+	int need_fix = 0;
+	char *str_xtal;
+	/* if there is a valid xtal config, do fix */
+	str_xtal = sirfsoc_get_boot_config("xtal");
+	if (str_xtal && strict_strtoul(str_xtal, 16, &val) == 0) {
+		need_fix = 1;
+	} else {
+		int hwver;
+
+		printf("Warning: valid BT xtal config doesn't exist\n");
+		/*
+		 * even though there is no valid xtal for B1, do fix bytes
+		 * default value
+		 */
+		hwver = readl(INTC_BASE + INTC_DEVID_OFS) & 0xff;
+		if (hwver == INTC_DEV_ID_B1) {
+			need_fix = 1;
+			val = XTAL_DEF_VAL;
+		}
+	}
+	if (!need_fix)
+		return;
+	sirfsoc_rtc_iobrg_writel(val, ATLAS7_PWRC_XTAL_REG);
+	sirfsoc_rtc_iobrg_writel(0x303f80, ATLAS7_PWRC_XTALLDO_MUX);
+}
+#endif
+
 static void sirfsoc_change_image_index(char *idx_name)
 {
 	int idx;
@@ -780,6 +818,9 @@ int board_late_init(void)
 	sirfsoc_load_boot_cfg();
 	sirfsoc_check_boot_status();
 	sirfsoc_apply_boot_config();
+#ifdef CONFIG_ARCH_ATLAS7
+	sirfsoc_apply_xtal_config();
+#endif
 #endif
 
 	return 0;
