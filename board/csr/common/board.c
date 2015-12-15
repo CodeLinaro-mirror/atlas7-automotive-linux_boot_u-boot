@@ -358,10 +358,12 @@ static void sirfsoc_check_boot_status(void)
 							SIRFSOC_BOOT_STATUS) |
 							MP_MODE_BOOT,
 							SIRFSOC_BOOT_STATUS);
+					/* For MP boot is 1st partition */
+					setenv("bootpart", "1");
 #ifndef SECURE_BOOT
-					setenv("bootcmd2", "run devboot_mp");
+					setenv("bootcmd", "run devboot_mp");
 #else
-					setenv("bootcmd2", "run devseboot_mp");
+					setenv("bootcmd", "run devseboot_mp");
 #endif
 				}
 			} else {
@@ -1264,10 +1266,6 @@ void ft_board_setup(void *blob, bd_t *bd)
 #if defined (CONFIG_HAVE_OWN_RESET)
 int do_reset(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 {
-	sirf_write_boot_status(
-		sirf_read_boot_status(SIRFSOC_BOOT_STATUS) & ~0xf,
-		SIRFSOC_BOOT_STATUS);
-
 	sirfsoc_board_reset();
 
 	/*NOTREACHED*/
