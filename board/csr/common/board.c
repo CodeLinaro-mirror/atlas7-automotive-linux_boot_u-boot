@@ -425,7 +425,7 @@ static int get_recovery_flag(block_dev_desc_t *bdev, int devn)
 static void wakeup_secondary_core(void)
 {
 	int i;
-	printf("Wakeup CPU1 and set to non-secure mode...");
+	debug("Wakeup CPU1 and set to non-secure mode...");
 	writel((unsigned long)sirf_smp_pen, SMP_PEN_ADDR);
 	writel(SMP_WAKEMAGIC_VALUE, SMP_WAKEMAGIC_ADDR);
 	asm volatile("dsb " : : : "memory");
@@ -434,12 +434,12 @@ static void wakeup_secondary_core(void)
 	for (i = 0; i < 50; i++) {
 		udelay(1);
 		if (readl(SMP_WAKEMAGIC_ADDR) == 0) {
-			printf("done.\n");
+			debug("done.\n");
 			return;
 		}
 	}
 
-	printf("failed.\n");
+	printf("Error: Can't wakeup CPU1 and set to non-secure mode\n");
 }
 #endif
 
