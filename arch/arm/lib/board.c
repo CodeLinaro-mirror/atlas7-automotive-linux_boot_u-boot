@@ -448,7 +448,9 @@ void board_init_f(ulong bootflag)
 	gd->bd->bi_baudrate = gd->baudrate;
 	/* Ram ist board specific, so move it to board code ... */
 	dram_init_banksize();
+#ifndef CONFIG_ARCH_ATLAS7
 	display_dram_config();	/* and display it */
+#endif
 
 	gd->relocaddr = addr;
 	gd->start_addr_sp = addr_sp;
