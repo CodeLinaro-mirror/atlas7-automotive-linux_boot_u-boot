@@ -13,4 +13,3 @@
 
 obj-y += clock.o
 obj-y += ddr.o
-obj-$(CONFIG_CMD_DXOTP) += cmd_dxotp.o dxotprw.o
