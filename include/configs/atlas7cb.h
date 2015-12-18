@@ -407,6 +407,6 @@
 #endif
 
 /* OTP menu support */
-#define CONFIG_CMD_DXOTP
+/* #define CONFIG_CMD_DXOTP */
 
 #endif	/* __ATLAS7CB_CONFIG_H */
