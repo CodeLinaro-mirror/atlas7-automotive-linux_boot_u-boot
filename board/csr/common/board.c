@@ -975,10 +975,10 @@ int board_mmc_init(bd_t *bis)
 		setbits_le32(CLKC_CLK_EN1, CLK_SDIO23_EN);
 		sd1_index = CONFIG_SIRF_MMC1_IDX;
 #elif defined(CONFIG_ARCH_ATLAS7)
-		printf("%s: setting ioc for sd ...", __func__);
+		debug("%s: setting ioc for sd ...", __func__);
 		sirfsoc_ioc_set_sd(0);
-		printf("done\n");
-		printf("%s: add sd card...", __func__);
+		debug("done\n");
+		debug("%s: add sd card...", __func__);
 		sd1_index = CONFIG_SIRF_MMC2_IDX;
 #endif
 		board_sdhci_init(sdx_boot, quirks, sd1_index);
