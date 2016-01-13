@@ -1,20 +1,14 @@
 /*
- * Copyright (C) 2012 Cambridge Silicon Radio Limited
+ * Copyright (c) 2012-2016, The Linux Foundation. All rights reserved.
  *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License as
- * published by the Free Software Foundation; either version 2 of
- * the License, or (at your option) any later version.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.	 See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 59 Temple Place, Suite 330, Boston,
- * MA 02111-1307 USA
  */
 
 #ifndef __SIRF_TIMER_H
@@ -96,6 +90,10 @@
 #define ATLAS7_WATCHDOG_CTRL		TIMER_32COUNTER_5_CTRL
 #define ATLAS7_WATCHDOG_MATCH		TIMER_MATCH_5
 #define ATLAS7_WATCHDOG_COUNTER		TIMER_COUNTER_5
+#define IMER_COUNTER_WD				(OST_MODULE_BASE + 0x0084)
+#define TIMER_32COUNTER_WD_CTRL		(OST_MODULE_BASE + 0x008C)
+#define TIMER_MATCH_WD				(OST_MODULE_BASE + 0x0090)
+
 #define A7DA_WDOG_EN_BIT    1
 #define A7DA_WDT_EN_BIT     1
 #else

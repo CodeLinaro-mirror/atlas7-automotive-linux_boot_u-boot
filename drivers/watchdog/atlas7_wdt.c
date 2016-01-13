@@ -1,13 +1,16 @@
 /*
  * atlas7_wdt.c
  *
- * (C) Copyright 2015
- * Yanchang.Li@csr.com
+ * Copyright (c) 2015-2016, The Linux Foundation. All rights reserved.
  *
- * SPDX-License-Identifier:	GPL-2.0
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
  *
- * Watchdog driver for the CSR ATLAS7 watchdog
- *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
  */
 
 #include <common.h>
@@ -30,8 +33,11 @@ static void atlas7_wdt_init(void)
 
 	timer_div = CONFIG_IO_CLK_FREQ / CONFIG_CLOCK_TICK_RATE - 1;
 	writel(0, ATLAS7_WATCHDOG_CTRL);
+	writel(0, TIMER_32COUNTER_WD_CTRL);
 	writel(0, ATLAS7_WATCHDOG_COUNTER);
+	writel(0, IMER_COUNTER_WD);
 	writel(timer_div << 16, ATLAS7_WATCHDOG_CTRL);
+	writel(timer_div << 16, TIMER_32COUNTER_WD_CTRL);
 }
 
 void hw_watchdog_disable(void)
@@ -55,8 +61,11 @@ static void atlas7_wdt_set_timeout(unsigned int timeout)
 	hw_watchdog_disable();
 	/* set watchdog counter initial value */
 	writel(0, ATLAS7_WATCHDOG_COUNTER);
+	writel(0, IMER_COUNTER_WD);
 	/* set watchdog match reg */
-	writel(timeout, ATLAS7_WATCHDOG_MATCH);
+	writel(1, ATLAS7_WATCHDOG_MATCH);
+	writel(timeout, TIMER_MATCH_WD);
+
 	/* kick off watchdog timer */
 	writel(readl(ATLAS7_WATCHDOG_CTRL) | 0x3, ATLAS7_WATCHDOG_CTRL);
 	/* enable watchdog reset function */
