@@ -539,6 +539,21 @@ static int sirfsoc_set_sw3_sel_low(void)
 	return 0;
 }
 #endif
+
+static int nand_is_valid(void)
+{
+	if (!get_dev("nand", 0))
+		return 0;
+
+	if (nanddisk_init_result < 0)
+		return 0;
+
+	if (!get_dev("nand", 0)->blksz)
+		return 0;
+
+	return 1;
+}
+
 int board_init(void)
 {
 	unsigned int boot_media, nand_boot;
@@ -701,7 +716,7 @@ int board_late_init(void)
 		 * in case sd2 boot with sd0 has card plugged in,
 		 * should pass bootargs to kernle with rootdev as mmcblk1.
 		 */
-		if (check_mmc_exist(1) == 0)
+		if (!nand_is_valid() && check_mmc_exist(1) == 0)
 			setenv("rootdev", "1");
 	case ATLAS6_BOOTMODE_SD0BOOT:
 	case ATLAS6_BOOTMODE_SD0:
@@ -1217,8 +1232,7 @@ void fdt_fixup_nand(void *blob)
 	if (offset < 0)
 		return;
 
-	if (!get_dev("nand", 0) || nanddisk_init_result < 0 ||
-	    !get_dev("nand", 0)->blksz) {
+	if (!nand_is_valid()) {
 		ret = fdt_setprop_string(blob, offset, "status", "disabled");
 		if (ret)
 			printf("unable to set status for %s\n", compatible);
