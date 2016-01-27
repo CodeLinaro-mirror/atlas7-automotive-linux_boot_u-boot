@@ -196,6 +196,7 @@ ENDPROC(printch)
 
 #endif
 
+#ifndef CONFIG_ARCH_ATLAS7
 #ifdef DO_CS_PATCH
 	@ Memory 1 CS patch
 	ldr     r0, =MEMC_PHY_PGCR
@@ -359,3 +360,4 @@ ResetBoot:
 	ldr pc, __main__
 
 __main__: .word _main
+#endif
