@@ -75,7 +75,8 @@
 #define SPARE	0
 #define trtwn   (SPARE ? 1 : 0)
 
-#define PWRC_PDN_CTRL_CLR_OFF  0x3004
+#define PWRC_PDN_CTRL_CLR_OFF	0x3004
+#define PWRC_PDN_DRAM_HOLD_BIT	0x8
 #define PWRC_DDR_LDO_CONFIG  0x3030
 #define modify_reg(a, and_value, or_value) { \
 	writel((readl(a) & and_value) | or_value, a); \
@@ -444,11 +445,8 @@ int ddr_init(void)
 			 10000, 0xee520000);
 		poll_reg(ATLAS7_MEMC_STAT, 0x70, 0x40, 1, -1);
 
-		writel(PWRC_PDN_CTRL_CLR_OFF, CPURTCIOBG_ADDR);
-		writel(0x8, CPURTCIOBG_DATA);
-		writel((0xF << 4) | 1, CPURTCIOBG_WRBE);
-		writel(1, CPURTCIOBG_CTRL);
-		poll_reg(CPURTCIOBG_CTRL, 1, 0, 1000, -1);
+		sirfsoc_rtc_iobrg_writel(PWRC_PDN_DRAM_HOLD_BIT,
+					 PWRC_PDN_CTRL_CLR_OFF);
 
 		modify_reg(ATLAS7_MEMC_PHY_PIR, ~(1 << 27), (1 << 27));
 		writel(0x40001, ATLAS7_MEMC_PHY_PIR);
