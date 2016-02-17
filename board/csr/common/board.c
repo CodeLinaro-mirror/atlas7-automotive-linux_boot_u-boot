@@ -37,6 +37,7 @@
 
 #include "secondary_core.h"
 #include <asm/arch/board.h>
+#include "dxotprw.h"
 
 DECLARE_GLOBAL_DATA_PTR;
 #define PRIMA2_BOOTMODE_NAND_MASK	0x3f
@@ -64,6 +65,14 @@ enum mmcbootmode {
 };
 static int nanddisk_init_result;
 #ifdef CONFIG_ARCH_ATLAS7
+struct cpu_rwm_init_data {
+	u32 cpu0_config0;
+	u32 cpu0_config1;
+	u32 cpu1_config0;
+	u32 cpu1_config1;
+	u32 l2_sram_config;
+};
+
 #define sirf_read_boot_status	readl
 #define sirf_write_boot_status	writel
 #else
@@ -538,6 +547,56 @@ static int sirfsoc_set_sw3_sel_low(void)
 	i2c_dev_reg_bit_clear(0, 0x40, 2, 0x40);
 	return 0;
 }
+
+static uint32_t core_rwm[] = {0, 0, 0, 0, 0, 0, 0};
+static struct cpu_rwm_init_data cpu_rwm_list[] = {
+	{0, 0, 0, 0, 0x2},
+	{0x02020202, 0x020202, 0x02020202, 0x020202, 0x2},
+	{0, 0, 0, 0, 0},
+	{0, 0, 0, 0, 0},
+	{0, 0, 0, 0, 0},
+	{0, 0, 0, 0, 0},
+	{0, 0, 0, 0, 0},
+};
+
+static void board_set_rwm(void)
+{
+	uint32_t rwm_config, rwm_index, ret;
+	struct cpu_rwm_init_data *cpu_rwm;
+
+	ret = read_OTP_word(63, &rwm_config);
+	if (ret != 0) {
+		debug("svm:Failed to  read from OTP\n");
+		return;
+	}
+	/*core*/
+	if (rwm_config & BIT(0))
+		rwm_index = rwm_config>>1 & 0x7;
+
+	else
+		rwm_index = rwm_config>>9 & 0x7;
+
+	printf("core svm index:%d\n", rwm_index);
+	if (rwm_index)
+		writel(core_rwm[--rwm_index], PWRC_RTCM_AMP_ADJUST_F);
+	/*cpu*/
+	rwm_index = 0;
+	if (rwm_config & BIT(16))
+		rwm_index = rwm_config>>17 & 0x7;
+	else
+		rwm_index = rwm_config>>25 & 0x7;
+
+	printf("cpu svm index:%d\n", rwm_index);
+	if (rwm_index)	 {
+		cpu_rwm = &cpu_rwm_list[--rwm_index];
+		writel(cpu_rwm->cpu0_config0, CPU_REG(0x0));
+		writel(cpu_rwm->cpu0_config1, CPU_REG(0x4));
+		writel(cpu_rwm->cpu1_config0, CPU_REG(0x8));
+		writel(cpu_rwm->cpu1_config1, CPU_REG(0xc));
+		writel(cpu_rwm->l2_sram_config, CPU_REG(0x10));
+	}
+}
+
 #endif
 
 static int nand_is_valid(void)
@@ -663,6 +722,7 @@ int board_late_init(void)
 
 	sect_size = 512;
 #if defined(CONFIG_ARCH_ATLAS7)
+	board_set_rwm();
 	if (is_resume_required())
 		setenv("bootcmd2", "resume");
 #endif
