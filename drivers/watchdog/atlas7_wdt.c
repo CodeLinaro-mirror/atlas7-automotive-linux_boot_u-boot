@@ -22,7 +22,7 @@
 #include <asm/arch/clkc.h>
 
 /* Hardware timeout in ms */
-#define WDT_HW_TIMEOUT 60000
+#define WDT_HW_TIMEOUT 30000
 
 #define A7DA_CPU_CLK_26M	0
 #define A7DA_CLK_STABLE BIT(0)
