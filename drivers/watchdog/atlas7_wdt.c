@@ -64,7 +64,7 @@ static void atlas7_wdt_set_timeout(unsigned int timeout)
 	writel(0, IMER_COUNTER_WD);
 	/* set watchdog match reg */
 	writel(timeout, ATLAS7_WATCHDOG_MATCH);
-	writel(1, TIMER_MATCH_WD);
+	writel(0xffffffff, TIMER_MATCH_WD);
 
 	/* kick off watchdog timer */
 	writel(readl(ATLAS7_WATCHDOG_CTRL) | 0x3, ATLAS7_WATCHDOG_CTRL);
