@@ -897,6 +897,7 @@ int board_late_init(void)
 	sirfsoc_apply_boot_config();
 #ifdef CONFIG_ARCH_ATLAS7
 	sirfsoc_apply_xtal_config();
+	hw_watchdog_init();
 #endif
 #endif
 
