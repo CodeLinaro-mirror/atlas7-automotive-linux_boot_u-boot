@@ -296,6 +296,7 @@ static void sirfsoc_apply_boot_config(void)
 #define INTC_BASE			0x10220000
 #define INTC_DEVID_OFS			0x48
 #define INTC_DEV_ID_B1			0xb1
+#define INTC_DEV_ID_B2			0xb2
 
 static void sirfsoc_apply_xtal_config(void)
 {
@@ -315,7 +316,7 @@ static void sirfsoc_apply_xtal_config(void)
 		 * default value
 		 */
 		hwver = readl(INTC_BASE + INTC_DEVID_OFS) & 0xff;
-		if (hwver == INTC_DEV_ID_B1) {
+		if (hwver == INTC_DEV_ID_B1 || hwver == INTC_DEV_ID_B2) {
 			need_fix = 1;
 			val = XTAL_DEF_VAL;
 		}
