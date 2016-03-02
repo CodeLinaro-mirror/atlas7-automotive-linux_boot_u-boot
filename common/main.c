@@ -209,6 +209,7 @@ static int abortboot_normal(int bootdelay)
 			(void) getc();  /* consume input	*/
 			puts ("\b\b\b 0");
 			abort = 1;	/* don't auto boot	*/
+
 		}
 	}
 #endif
@@ -241,6 +242,17 @@ static int abortboot_normal(int bootdelay)
 		gd->flags &= ~GD_FLG_SILENT;
 #endif
 
+#ifdef CONFIG_ARCH_ATLAS7
+/*
+ * [FIXME]there're several scenarios that taking long time operation.
+ * For example, we use USM to burn images, or use USB networking, or QA
+ * do memory testing, etc. We have to find out all these time exhausting
+ * commands and add watch_dog_reset() in right place...
+ * here disable watchdog for temporary solution.
+*/
+	if (abort)
+		hw_watchdog_disable();
+#endif
 	return abort;
 }
 # endif	/* CONFIG_AUTOBOOT_KEYED */
@@ -392,7 +404,6 @@ static void process_boot_delay(void)
 				secure_boot_cmd(env);
 
 #endif /* CONFIG_OF_CONTROL */
-
 			debug ("### main_loop: bootcmd2=\"%s\"\n", s ? s : "<UNDEFINED>");
 
 			/* replace the bootargs by bootargs2 to avoid change bootz/bootm */
