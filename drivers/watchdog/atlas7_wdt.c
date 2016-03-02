@@ -22,7 +22,7 @@
 #include <asm/arch/clkc.h>
 
 /* Hardware timeout in ms */
-#define WDT_HW_TIMEOUT 30000
+#define WDT_HW_TIMEOUT 15000
 
 #define A7DA_CPU_CLK_26M	0
 #define A7DA_CLK_STABLE BIT(0)
@@ -31,7 +31,7 @@ static void atlas7_wdt_init(void)
 {
 	u32 timer_div;
 
-	timer_div = CONFIG_IO_CLK_FREQ / CONFIG_CLOCK_TICK_RATE - 1;
+	timer_div = 0;
 	writel(0, ATLAS7_WATCHDOG_CTRL);
 	writel(0, TIMER_32COUNTER_WD_CTRL);
 	writel(0, ATLAS7_WATCHDOG_COUNTER);
@@ -53,7 +53,7 @@ void hw_watchdog_disable(void)
 
 static void atlas7_wdt_set_timeout(unsigned int timeout)
 {
-	timeout *= CONFIG_CLOCK_TICK_RATE / 1000;
+	timeout *= CONFIG_IO_CLK_FREQ / 1000;
 	/* WA for A0 chip: need to switch CPU clk to 26M first. */
 	writel(A7DA_CPU_CLK_26M, CLKC_CPU_CLK_SEL);
 	while (!(A7DA_CLK_STABLE & readl(CLKC_CPU_CLK_SEL_STATUS)))
