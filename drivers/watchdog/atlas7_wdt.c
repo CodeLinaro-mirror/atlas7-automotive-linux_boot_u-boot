@@ -54,10 +54,6 @@ void hw_watchdog_disable(void)
 static void atlas7_wdt_set_timeout(unsigned int timeout)
 {
 	timeout *= CONFIG_IO_CLK_FREQ / 1000;
-	/* WA for A0 chip: need to switch CPU clk to 26M first. */
-	writel(A7DA_CPU_CLK_26M, CLKC_CPU_CLK_SEL);
-	while (!(A7DA_CLK_STABLE & readl(CLKC_CPU_CLK_SEL_STATUS)))
-		cpu_relax();
 	hw_watchdog_disable();
 	/* set watchdog counter initial value */
 	writel(0, ATLAS7_WATCHDOG_COUNTER);
