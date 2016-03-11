@@ -7,6 +7,7 @@
  * JinHua Luo, GuangDong Linux Center, <luo.jinhua@gd-linux.com>
  *
  * SPDX-License-Identifier:	GPL-2.0+
+ * Copyright (c) 2016, The Linux Foundation. All rights reserved.
  */
 
 /* #define	DEBUG	*/

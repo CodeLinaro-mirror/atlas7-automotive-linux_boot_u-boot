@@ -20,6 +20,7 @@
  * U-Boot code: 00F00000 -> 00F3C774  BSS: -> 00FC3274
  * IRQ Stack: 00ebff7c
  * FIQ Stack: 00ebef7c
+ * Copyright (c) 2016, The Linux Foundation. All rights reserved.
  */
 
 #include <common.h>
