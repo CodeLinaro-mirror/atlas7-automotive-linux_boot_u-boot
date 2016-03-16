@@ -20,7 +20,7 @@
 #define SW_TOP_FUNC_SEL_REG_SET(idx)		(IOC_TOP_BASE + 0x80 + idx * 8)
 #define SW_TOP_FUNC_SEL_REG_CLR(idx)		(IOC_TOP_BASE + 0x84 + idx * 8)
 
-/* SW_TOP_FUNC_SEL_7_REG_SET.sd_cd_b_2
+/* SW_TOP_FUNC_SEL_16_REG_SET.sd_cd_b_2
  * - sets function_select bits of SD_CD_B_2 pad
  * sets function_select bits of SD_CD_B_2 pad
  * 000 : gpio0[27]
@@ -32,7 +32,7 @@
 #define REG_16_SD_CD_B_2_HW_DEFAULT		0x0
 
 
-/* SW_TOP_FUNC_SEL_7_REG_SET.sd_wp_b_2
+/* SW_TOP_FUNC_SEL_16_REG_SET.sd_wp_b_2
  * - sets function_select bits of SD_WP_B_2 pad
  * sets function_select bits of SD_WP_B_2 pad
  * 000 : gpio0[29]
@@ -42,6 +42,29 @@
 #define REG_16_SD_WP_B_2_MASK			0x00070000
 #define REG_16_SD_WP_B_2_INV_MASK		0xFFF8FFFF
 #define REG_16_SD_WP_B_2_HW_DEFAULT		0x0
+
+/* SW_TOP_FUNC_SEL_24_REG_SET.sd_cd_b_2
+ * - sets function_select bits of SD_CD_B_2 pad
+ * sets function_select bits of SD_CD_B_2 pad
+ * 000 : jtag_gpio[2]
+ * 110 : sd.sd_cd_b_2 */
+#define REG_24_SD_CD_B_2_SHIFT			8
+#define REG_24_SD_CD_B_2_WIDTH			3
+#define REG_24_SD_CD_B_2_MASK			0x00000700
+#define REG_24_SD_CD_B_2_INV_MASK		0xFFFFF8FF
+#define REG_24_SD_CD_B_2_HW_DEFAULT		0x0
+
+
+/* SW_TOP_FUNC_SEL_24_REG_SET.sd_wp_b_2
+ * - sets function_select bits of SD_WP_B_2 pad
+ * sets function_select bits of SD_WP_B_2 pad
+ * 000 : jtag_gpio[4]
+ * 111 : sd.sd_wp_b_2 */
+#define REG_24_SD_WP_B_2_SHIFT			16
+#define REG_24_SD_WP_B_2_WIDTH			3
+#define REG_24_SD_WP_B_2_MASK			0x00070000
+#define REG_24_SD_WP_B_2_INV_MASK		0xFFF8FFFF
+#define REG_24_SD_WP_B_2_HW_DEFAULT		0x0
 
 /* SW_TOP_FUNC_SEL_8_REG_SET.sd_cmd_2
  * - sets function_select bits of SD_CMD_2 pad
