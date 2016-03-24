@@ -501,8 +501,50 @@ static void a7_set_dmac_default_owner(void)
 		writel(A7_DMA_OWNER_KAS, dmac_regs[i] + A7_DMA_OWNER_REG1);
 	}
 }
-
 #endif
+
+#define OFFSET_ERR_GAIN0_REG		(0x640 >> 5)
+#define OFFSET_ERR_GAIN2_REG		(0x660 >> 5)
+#define OFFSET_ERR_BITS_MASK		0x3fff
+#define GAIN_ERR_GAIN0_REG			(0x5c0 >> 5)
+#define GAIN_ERR_GAIN2_REG			(0x560 >> 5)
+#define GAIN_ERR_BITS_MASK			0xfff
+
+static void ft_board_fixup_adc(void *blob)
+{
+#ifdef CONFIG_ARCH_ATLAS7
+	int offset;
+	int err = 0;
+	u32 adc_offset0, adc_offset2;
+	u32 adc_gain0, adc_gain2;
+
+	char *compatible = "sirf,atlas7-adc";
+
+	read_OTP_word(GAIN_ERR_GAIN0_REG, &adc_gain0);
+	read_OTP_word(GAIN_ERR_GAIN2_REG, &adc_gain2);
+	read_OTP_word(OFFSET_ERR_GAIN0_REG, &adc_offset0);
+	read_OTP_word(OFFSET_ERR_GAIN2_REG, &adc_offset2);
+
+	adc_offset0 &= OFFSET_ERR_BITS_MASK;
+	adc_offset2 &= OFFSET_ERR_BITS_MASK;
+	adc_gain0 &= GAIN_ERR_BITS_MASK;
+	adc_gain2 &= GAIN_ERR_BITS_MASK;
+	debug("%x-%x-%x-%x\n", adc_gain0, adc_gain2, adc_offset0, adc_offset2);
+	offset = fdt_node_offset_by_compatible(blob, -1, compatible);
+
+	if (offset < 0)
+		return;
+
+	err |= fdt_setprop_cell(blob, offset, "cali-offset0", adc_offset0);
+	err |= fdt_setprop_cell(blob, offset, "cali-offset2", adc_offset2);
+	err |= fdt_setprop_cell(blob, offset, "cali-gain0", adc_gain0);
+	err |= fdt_setprop_cell(blob, offset, "cali-gain2", adc_gain2);
+
+	if (err)
+		printf("unable to set adc val for %s\n", compatible);
+#endif
+	return;
+}
 #define ATLAS7_UPDATE_FLAG	0x424F4F54
 #define ATLAS7_UART_BOOT	0x8
 static void uart_boot_ack(void)
@@ -1328,6 +1370,7 @@ void ft_board_setup(void *blob, bd_t *bd)
 	root_node = 0;
 	ft_board_sd_setup(blob);
 	fdt_fixup_nand(blob);
+	ft_board_fixup_adc(blob);
 	if (!ft_board_fixup_lcd(blob))
 		printf("To fix the lcd fdt wrong\n");
 #ifdef CONFIG_ARCH_ATLAS7
