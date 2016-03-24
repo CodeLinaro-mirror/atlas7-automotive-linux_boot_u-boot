@@ -239,6 +239,11 @@ static void clk_src_init(void)
 	writel(7, CLKC_USB_CLK_SEL);
 	writel(7, CLKC_VIP_CLK_SEL);
 	writel(7, CLKC_HSI2S_CLK_SEL);
+
+	/* patch for QSPI Rd failure in XIP mode @ -40C	*/
+	#define A7DA_PWRC_XINW_FMODE_CTRL	0x302C
+	sirfsoc_rtc_iobrg_writel(1, A7DA_PWRC_XINW_FMODE_CTRL);
+
 }
 
 /* clk_src_late_init() will be called in 2nd stage */
