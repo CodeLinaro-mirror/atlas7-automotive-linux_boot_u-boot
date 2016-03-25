@@ -989,16 +989,28 @@ static void sirfsoc_ioc_set_nand(void)
 static void board_sdhci_init(int sdx_boot, int quirks, int index)
 {
 	int mmc0_quirks = quirks | SDHCI_QUIRK_USE_WIDE8;
-
+	int boot_media;
 	if (sdx_boot == BM_SD1) {
 		sirf_sdhci_init
 		(SD_REG_BASE(index), CONFIG_SIRF_MMC_MAX_CLK, 400000, quirks);
 		sirf_sdhci_init
 		(SD_REG_BASE(0), CONFIG_SIRF_MMC_MAX_CLK, 400000, mmc0_quirks);
-	} else if (sdx_boot == BM_OTHER)
+	} else if (sdx_boot == BM_OTHER) {
+#if defined(CONFIG_ARCH_ATLAS7)
+		boot_media = readl(ATLAS7_BOOTMODE_REG) & 0x7;
+		if ((boot_media == 0x3) || (boot_media == 0x7))
+			sirf_sdhci_init
+			(SD_REG_BASE(0), CONFIG_SIRF_MMC_MAX_CLK,
+			 400000, mmc0_quirks);
+		else
+			sirf_sdhci_init
+			(SD_REG_BASE(index), CONFIG_SIRF_MMC_MAX_CLK,
+			 400000, quirks);
+#else
 		sirf_sdhci_init
 		(SD_REG_BASE(index), CONFIG_SIRF_MMC_MAX_CLK, 400000, quirks);
-	else {
+#endif
+	} else {
 		sirf_sdhci_init
 		(SD_REG_BASE(0), CONFIG_SIRF_MMC_MAX_CLK, 400000, mmc0_quirks);
 		sirf_sdhci_init
