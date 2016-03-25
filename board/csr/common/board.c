@@ -640,6 +640,62 @@ static void board_set_rwm(void)
 	}
 }
 
+struct NOCFW_T {
+	u32 regoff;
+	u32 val;
+};
+
+/*
+ *Bits		Address range 		Target mapping name
+ *1	0x188C0000–0x188CFFFF		hash_reg
+ *2	0x188B0000–0x188BFFFF		qspi_reg
+ *3	0x20000000–0x27FFFFFF		qspi_xip
+ *4	0x188D0000–0x188DFFFF		retain_reg
+ *5	0x18830000–0x1883FFFF		rtcm_m3_reg_hub/armm3
+ *6	0x18813000–0x18813FFF		rtcm_m3_reg_hub/th
+ *7	0x18890000–0x1889FFFF		rtcm_rtc_reg_hub/gpio_rtc
+ *8	0x18880000–0x1888FFFF		rtcm_rtc_reg_hub/ioc_rtc
+ *9	0x18840000–0x1884FFFF		rtcm_rtc_reg_hub/pwrc_sys_rtc_io_bridge
+ *10	0x18810000–0x18810FFF		rtcm_service/non_secure
+ *11	0x188A0000–0x188A7FFF		cm3_retain_mem
+ *		0x188A8000–0x188AFFFF		cm3_spram
+ *12	0x18811000–0x18811FFF		rtcm_service/secure_m3
+ *13	0x18880000–0x1880FFFF		canbus0_reg
+ *14	0x18812000–0x18812FFF		rtcm_service/secure_reg
+ *15	0x18A00000–0x18A1FFFF		rtcm_gpio_fw_reg
+ *16	0x18850000–0x18857FFF		rtcm_m3_reg_hub/timer
+ */
+const  struct NOCFW_T g_nocfw_tbl[] = {
+	{0x18812054, 0x00000002},
+	{0x18812054, 0x00000008},
+	{0x18812054, 0x00000020},
+	{0x18812054, 0x00000040},
+	{0x18812054, 0x00000080},
+	{0x18812054, 0x00000800},
+	{0x18812054, 0x00001000},
+	{0x18812054, 0x00002000},
+	{0x18812054, 0x00008000},
+	{0x18812054, 0x00010000},
+	{0x18812054, 0x00004000},
+	{0x18101054, 0x00000002},
+	{0x18101054, 0x00010000},
+	{0x18101054, 0x00004000},
+	{0x18101054, 0x00002000},
+	{0x10201054, 0x00000080},
+	{0x10201054, 0x00000040},
+};
+
+static void board_config_nocfw(void)
+{
+	struct NOCFW_T *entry;
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(g_nocfw_tbl); i++) {
+		entry = &g_nocfw_tbl[i];
+		writel(entry->val, entry->regoff);
+	}
+}
+
 #endif
 
 static int nand_is_valid(void)
@@ -766,6 +822,7 @@ int board_late_init(void)
 	sect_size = 512;
 #if defined(CONFIG_ARCH_ATLAS7)
 	board_set_rwm();
+	board_config_nocfw();
 	if (is_resume_required())
 		setenv("bootcmd2", "resume");
 #endif
