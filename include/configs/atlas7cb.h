@@ -60,6 +60,7 @@
 #define CONFIG_CSRVISOR_MEM_SIZE	(128 * 1024)
 #define CONFIG_SECURITY_TLB_ADDR	(CONFIG_CSRVISOR_PADDR + CONFIG_CSRVISOR_MEM_SIZE)
 #define CONFIG_ARMV7_NONSEC		1
+#define CONFIG_SHA256			1
 #endif
 
 /* for EVB, some components have different address with PXP */
@@ -337,7 +338,7 @@
 #define CONFIG_BOOTCOMMAND	"set bootinf mmc;set bootpart 1;"\
 						"set rootpart 1;run loadcsrvisor;go 0x04000000"
 #else
-#define CONFIG_BOOTCOMMAND    "run loadcsrvisor; go 0x04000000"
+#define CONFIG_BOOTCOMMAND    "run loadcsrvisor;runcv ${filesize}"
 #endif
 #define CONFIG_BOOTCOMMAND2			"run devboot"
 #endif
