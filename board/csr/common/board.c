@@ -371,9 +371,9 @@ static void sirfsoc_check_boot_status(void)
 					/* For MP boot is 1st partition */
 					setenv("bootpart", "1");
 #ifndef SECURE_BOOT
-					setenv("bootcmd", "run devboot_mp");
+					setenv("bootcmd2", "run devboot_mp");
 #else
-					setenv("bootcmd", "run devseboot_mp");
+					setenv("bootcmd2", "run devseboot_mp");
 #endif
 				}
 			} else {
