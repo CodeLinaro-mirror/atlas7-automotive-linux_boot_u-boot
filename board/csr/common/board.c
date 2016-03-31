@@ -853,9 +853,10 @@ int board_late_init(void)
 #if defined(CONFIG_ARCH_ATLAS7)
 	boot_media = readl(ROM_RETURN_ADRS + 0x14) & 0xf;
 	boot_mode = readl(ATLAS7_BOOTMODE_REG) & 0x7;
-	if (boot_media == ATLAS7_BM_SERIAL ||
-	    boot_media == ATLAS7_BM_DRAM)
+
+	if (boot_media == ATLAS7_BM_SERIAL)
 		boot_media = boot_mode;
+
 #endif
 
 #if defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_ATLAS7)
@@ -955,6 +956,29 @@ int board_late_init(void)
 			devn = 1;
 		}
 	}
+
+	/*
+	 * Boot from SPI NOR but recovery target maybe NAND or SD0.
+	 * Get the recovery target media
+	 */
+	if (boot_media == ATLAS7_BM_DRAM) {
+		printf("SRCV:boot(uboot) from SPI NOR\n");
+		if (boot_mode == 0x0 || boot_mode == 0x6) {
+			setenv("bootinf", "nand");
+			setenv("bootdev", "0");
+			bdev = get_dev("nand", 0);
+			devn = 0;
+			printf("DRAM_BOOT:recovery nand as devn=%d\n", devn);
+		}
+		if (boot_mode == ATLAS6_BOOTMODE_SD0) {
+			setenv("bootinf", "mmc");
+			setenv("bootdev", "0");
+			bdev = get_dev("mmc", 0);
+			devn = 0;
+			printf("DRAM_BOOT:recovery SD0 as devn=%d\n", devn);
+		}
+	}
+
 	rcvflag = get_recovery_flag(bdev, devn);
 	if ((rcvflag & 0xff) == RFLAG_START) {
 		boot_status = sirf_read_boot_status(SIRFSOC_BOOT_STATUS);
@@ -993,7 +1017,22 @@ int board_late_init(void)
 		return 0;
 #endif
 	sirfsoc_load_boot_cfg();
+
+#ifdef CONFIG_ARCH_ATLAS7
+	if (boot_media == ATLAS7_BM_DRAM && (rcvflag & 0xff) != RFLAG_FINISH) {
+		/* Hold M3 before recovery */
+		sirfsoc_board_ipc2m3(A7DA_M3_HOLD);
+		printf("DRAM_BOOT MP from SD2 to SD0\n");
+		setenv("bootinf", "mmc");
+		setenv("bootdev", "1");
+		setenv("bootpart", "1");
+		setenv("bootcmd2", "run devboot_mp");
+	} else {
+		sirfsoc_check_boot_status();
+	}
+#endif
 	sirfsoc_check_boot_status();
+
 	sirfsoc_apply_boot_config();
 #ifdef CONFIG_ARCH_ATLAS7
 	sirfsoc_apply_xtal_config();
@@ -1097,10 +1136,14 @@ static void board_sdhci_init(int sdx_boot, int quirks, int index)
 	} else if (sdx_boot == BM_OTHER) {
 #if defined(CONFIG_ARCH_ATLAS7)
 		boot_media = readl(ATLAS7_BOOTMODE_REG) & 0x7;
-		if ((boot_media == 0x3) || (boot_media == 0x7))
+		if ((boot_media == 0x3) || (boot_media == 0x7)) {
 			sirf_sdhci_init
 			(SD_REG_BASE(0), CONFIG_SIRF_MMC_MAX_CLK,
 			 400000, mmc0_quirks);
+			sirf_sdhci_init
+			(SD_REG_BASE(2), CONFIG_SIRF_MMC_MAX_CLK,
+			 400000, quirks);
+		}
 		else
 			sirf_sdhci_init
 			(SD_REG_BASE(index), CONFIG_SIRF_MMC_MAX_CLK,
