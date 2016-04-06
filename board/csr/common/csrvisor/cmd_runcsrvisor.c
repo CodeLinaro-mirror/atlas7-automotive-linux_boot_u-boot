@@ -29,16 +29,16 @@ static int do_runcsrvisor(cmd_tbl_t *cmdtp, int flag, int argc,
 	if ((unsigned)&csrvisor_digest_end -
 	    (unsigned)&csrvisor_digest_start != SHA256_SUM_LEN) {
 		printf("no valid saved digest found.\n");
-		return CMD_RET_FAILURE;
+		goto fail_exit;
 	}
 
 	if (argc < 2)
-		return CMD_RET_USAGE;
+		goto fail_exit;
 
 	file_size = simple_strtoul(argv[1], NULL, 16);
 	if (file_size > CONFIG_CSRVISOR_MEM_SIZE) {
 		printf("csrvisor file size exceed limit.\n");
-		return CMD_RET_FAILURE;
+		goto fail_exit;
 	}
 
 	calc_digest_len = sizeof(calc_digest);
@@ -48,25 +48,31 @@ static int do_runcsrvisor(cmd_tbl_t *cmdtp, int flag, int argc,
 		       calc_digest,
 		       &calc_digest_len)) {
 		printf("error in calculate digest.\n");
-		return CMD_RET_FAILURE;
+		goto fail_exit;
 	}
 
 	if (memcmp(calc_digest, (void *)&csrvisor_digest_start,
 		   SHA256_SUM_LEN)) {
 		printf("digest not correct.\n");
-		return CMD_RET_FAILURE;
+		goto fail_exit;
 	}
 
 	/* ready to launch */
 	if (snprintf(command, sizeof(command),
 		     "go 0x%x", CONFIG_CSRVISOR_VADDR) < 0) {
 		printf("error in formating command.\n");
-		return CMD_RET_FAILURE;
+		goto fail_exit;
 	}
 
 	run_command(command, 0);
 
 	return CMD_RET_SUCCESS;
+
+fail_exit:
+	/* destroy loaded csrvisor if verify failed */
+	memset((void *)CONFIG_CSRVISOR_VADDR, 0x0, CONFIG_CSRVISOR_MEM_SIZE);
+
+	return CMD_RET_FAILURE;
 }
 
 U_BOOT_CMD(
