@@ -14,9 +14,36 @@
  */
 
 #include <common.h>
+#include <asm/io.h>
 #include <sha256.h>
 #include <hash.h>
 #include "cmd_runcsrvisor.h"
+
+struct NOCFW_T {
+	u32 regoff;
+	u32 val;
+};
+
+struct NOCFW_T g_nocfw_ns_tbl[] = {
+	{0x1082105c, 0x00008000},/*nand*/
+	{0x1082108c, 0x00008000},
+	{0x10821060, 0x00000001},/*sd2*/
+	{0x10821090, 0x00000001},
+	{0x10821060, 0x00010000},/*sd0*/
+	{0x10821090, 0x00010000},
+
+};
+
+static void config_nocfw_ns(void)
+{
+	struct NOCFW_T *entry;
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(g_nocfw_ns_tbl); i++) {
+		entry = &g_nocfw_ns_tbl[i];
+		writel(entry->val, entry->regoff);
+	}
+}
 
 static int do_runcsrvisor(cmd_tbl_t *cmdtp, int flag, int argc,
 		char * const argv[])
@@ -40,6 +67,9 @@ static int do_runcsrvisor(cmd_tbl_t *cmdtp, int flag, int argc,
 		printf("csrvisor file size exceed limit.\n");
 		goto fail_exit;
 	}
+
+	/*configure bootmedia as non-secure master as kernel need*/
+	config_nocfw_ns();
 
 	calc_digest_len = sizeof(calc_digest);
 	if (hash_block("sha256",
