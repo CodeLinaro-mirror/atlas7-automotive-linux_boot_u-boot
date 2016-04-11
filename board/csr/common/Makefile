@@ -20,5 +20,6 @@ obj-y += lowlevel_init.o
 obj-y += secondary_core.o
 obj-y += cmd_pwrc.o
 obj-y += cmd_resume.o
+obj-y += svm.o
 obj-$(CONFIG_CMD_VALIDATION) += cmd_validation.o
 obj-$(CONFIG_CMD_DXOTP) += cmd_dxotp.o dxotprw.o

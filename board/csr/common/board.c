@@ -746,6 +746,10 @@ int board_init(void)
 	wakeup_secondary_core();
 #endif
 
+#ifdef CONFIG_SVM_SUPPORT
+	sirfsoc_svm_config();
+#endif
+
 #if defined(CONFIG_ARCH_ATLAS7)
 	a7_onkey_shutdown_en();
 	uart_boot_ack();

@@ -13,4 +13,6 @@ obj-y += tpm/
 obj-y += twserial/
 obj-y += video/
 obj-y += watchdog/
+obj-y += pwm/
+obj-y += regulator/
 obj-$(CONFIG_QE) += qe/
