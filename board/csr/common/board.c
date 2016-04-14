@@ -1092,8 +1092,9 @@ int board_late_init(void)
 	} else {
 		sirfsoc_check_boot_status();
 	}
-#endif
+#else
 	sirfsoc_check_boot_status();
+#endif
 
 	sirfsoc_apply_boot_config();
 #ifdef CONFIG_ARCH_ATLAS7
