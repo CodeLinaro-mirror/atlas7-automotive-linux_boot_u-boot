@@ -892,6 +892,7 @@ int board_late_init(void)
 	unsigned int sect_size;
 	char scert_start[10], scert_size[10];
 	block_dev_desc_t *bdev = NULL;
+	bool has_sd2 = false;
 
 	sect_size = 512;
 #if defined(CONFIG_ARCH_ATLAS7)
@@ -1050,6 +1051,8 @@ int board_late_init(void)
 			bdev = get_dev("mmc", 0);
 			devn = 0;
 			printf("DRAM_BOOT:recovery SD0 as devn=%d\n", devn);
+			if (get_dev("mmc", 1))
+				has_sd2 = true;
 		}
 	}
 
@@ -1096,11 +1099,22 @@ int board_late_init(void)
 	if (boot_media == ATLAS7_BM_DRAM && (rcvflag & 0xff) != RFLAG_FINISH) {
 		/* Hold M3 before recovery */
 		sirfsoc_board_ipc2m3(A7DA_M3_HOLD);
-		printf("DRAM_BOOT MP from SD2 to SD0\n");
-		setenv("bootinf", "mmc");
-		setenv("bootdev", "1");
-		setenv("bootpart", "1");
-		setenv("bootcmd2", "run devboot_mp");
+		if (has_sd2) {
+			printf("DRAM_BOOT MP from SD2 to SD0\n");
+			setenv("bootinf", "mmc");
+			setenv("bootdev", "1");
+			setenv("bootpart", "1");
+			setenv("bootcmd2", "run devboot_mp");
+		} else {
+			printf("DRAM_BOOT MP from UDISK to SD0\n");
+			setenv("bootinf", "usb");
+			setenv("bootdev", "0");
+			setenv("bootpart", "1");
+			setenv("imgfile", "/mpImage");
+			setenv("fdtfile", "/dtb");
+			setenv("bootcmd", "run loadcsrvisor_usb");
+			setenv("bootcmd2", "run devboot_usb");
+		}
 	} else {
 		sirfsoc_check_boot_status();
 	}

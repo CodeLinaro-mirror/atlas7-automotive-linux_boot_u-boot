@@ -278,6 +278,14 @@
 	"loadcsrvisor=" \
 		"load ${bootinf} ${bootdev}:${bootpart} " \
 		"${csrvisoraddr} ${csrvisorfile}\0" \
+	"loadcsrvisor_usb=" \
+		"usb start; " \
+		"set bootinf usb; " \
+		"set bootdev 0; " \
+		"set bootpart 1; " \
+		"load ${bootinf} ${bootdev}:${bootpart} " \
+		"0x04000000 ${csrvisorfile}; " \
+		"go 0x04000000\0" \
 	"loadbootcfg=" \
 		"load ${bootinf} ${bootdev}:${bootpart} " \
 		"${bootcfgaddr} ${bootcfgfile}\0" \
