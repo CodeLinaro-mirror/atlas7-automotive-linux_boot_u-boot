@@ -884,6 +884,17 @@ static int check_mmc_exist(int dev)
 }
 #endif
 
+static bool is_recovery(void)
+{
+	u32 boot_status = 0;
+	boot_status = sirf_read_boot_status(SIRFSOC_BOOT_STATUS);
+
+	if (boot_status & 0x7C)
+		return true;
+	else
+		return false;
+}
+
 int board_late_init(void)
 {
 	unsigned int boot_media;
@@ -1099,6 +1110,11 @@ int board_late_init(void)
 	if (boot_media == ATLAS7_BM_DRAM && (rcvflag & 0xff) != RFLAG_FINISH) {
 		/* Hold M3 before recovery */
 		sirfsoc_board_ipc2m3(A7DA_M3_HOLD);
+		sirf_write_boot_status(
+				sirf_read_boot_status(
+				SIRFSOC_BOOT_STATUS) |
+				MP_MODE_BOOT,
+				SIRFSOC_BOOT_STATUS);
 		if (has_sd2) {
 			printf("DRAM_BOOT MP from SD2 to SD0\n");
 			setenv("bootinf", "mmc");
