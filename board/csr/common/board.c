@@ -745,8 +745,7 @@ const  struct NOCFW_T g_nocfw_tbl[] = {
 	{0x1082109C, 0x00010000},
 	{0x10822054, 0x00000800},/*dram sec*/
 	{0x10822054, 0x00001000},/*dram reg*/
-	{0x18812054, 0x00000004}, /*qspi*/
-	{0x18812060, 0x0001f8ee}, /*disable for A7 */
+	{0x18812060, 0x0001f86a},
 	{0x18812084, 0x0001f8ee}, /*disable for KAS */
 	{0x18101060, 0x00000002}, /*disable for A7 */
 	{0x18101078, 0x00016000}, /*disable for M3 */
@@ -754,6 +753,12 @@ const  struct NOCFW_T g_nocfw_tbl[] = {
 	{0x10201078, 0x000000c0}, /*disable for M3 */
 	{0x10201084, 0x000000c0}, /*disable for KAS */
 };
+
+const  struct NOCFW_T g_nocfw_ext_tbl[] = {
+	{0x18812054, 0x00000004}, /*qspi secure*/
+	{0x18812060, 0x00000004}, /*disable qspi for A7*/
+};
+
 
 static void board_config_nocfw(void)
 {
@@ -765,6 +770,18 @@ static void board_config_nocfw(void)
 		writel(entry->val, entry->regoff);
 	}
 }
+
+static void board_config_ext_nocfw(void)
+{
+	struct NOCFW_T *entry;
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(g_nocfw_ext_tbl); i++) {
+		entry = &g_nocfw_ext_tbl[i];
+		writel(entry->val, entry->regoff);
+	}
+}
+
 
 #endif
 
@@ -883,7 +900,7 @@ static int check_mmc_exist(int dev)
 	return 0;
 }
 #endif
-
+#ifdef CONFIG_ARCH_ATLAS7
 static bool is_recovery(void)
 {
 	u32 boot_status = 0;
@@ -894,7 +911,14 @@ static bool is_recovery(void)
 	else
 		return false;
 }
-
+static bool is_indepdent(void)
+{
+	if (CPU_BOOT_CFG & M3_BOOT_TYPE_INDEP)
+		return true;
+	else
+		return false;
+}
+#endif
 int board_late_init(void)
 {
 	unsigned int boot_media;
@@ -908,6 +932,8 @@ int board_late_init(void)
 	sect_size = 512;
 #if defined(CONFIG_ARCH_ATLAS7)
 	board_set_rwm();
+	if (!is_recovery() && is_indepdent())
+		board_config_ext_nocfw();
 	board_config_nocfw();
 	if (is_resume_required())
 		setenv("bootcmd2", "resume");
@@ -1134,6 +1160,7 @@ int board_late_init(void)
 	} else {
 		sirfsoc_check_boot_status();
 	}
+
 #else
 	sirfsoc_check_boot_status();
 #endif
@@ -1566,6 +1593,25 @@ void fdt_fixup_nand(void *blob)
 	}
 }
 
+#ifdef CONFIG_ARCH_ATLAS7
+static void fdt_fixup_qspi(void *blob)
+{
+	int offset, ret;
+	char *compatible = "sirf,atlas7-qspi-nor";
+
+	/*disable qspi*/
+	if (!(!is_recovery() && is_indepdent()))
+		return
+
+	offset = fdt_node_offset_by_compatible(blob, -1, compatible);
+	if (offset < 0)
+		return;
+
+	ret = fdt_setprop_string(blob, offset, "status", "disabled");
+	if (ret)
+		printf("unable to set status for %s\n", compatible);
+}
+#endif
 void ft_board_setup(void *blob, bd_t *bd)
 {
 	int root_node;
@@ -1575,6 +1621,9 @@ void ft_board_setup(void *blob, bd_t *bd)
 	root_node = 0;
 	ft_board_sd_setup(blob);
 	fdt_fixup_nand(blob);
+#ifdef CONFIG_ARCH_ATLAS7
+	fdt_fixup_qspi(blob);
+#endif
 	ft_board_fixup_adc(blob);
 	if (!ft_board_fixup_lcd(blob))
 		printf("To fix the lcd fdt wrong\n");
