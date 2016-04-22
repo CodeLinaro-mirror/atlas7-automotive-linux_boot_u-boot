@@ -913,7 +913,7 @@ static bool is_recovery(void)
 }
 static bool is_indepdent(void)
 {
-	if (CPU_BOOT_CFG & M3_BOOT_TYPE_INDEP)
+	if (readl(CPU_BOOT_CFG) & M3_BOOT_TYPE_INDEP)
 		return true;
 	else
 		return false;
