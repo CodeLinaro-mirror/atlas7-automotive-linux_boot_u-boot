@@ -745,7 +745,7 @@ const  struct NOCFW_T g_nocfw_tbl[] = {
 	{0x1082109C, 0x00010000},
 	{0x10822054, 0x00000800},/*dram sec*/
 	{0x10822054, 0x00001000},/*dram reg*/
-	{0x18812060, 0x0001f86a},
+	{0x18812060, 0x0001b86a},
 	{0x18812084, 0x0001f8ee}, /*disable for KAS */
 	{0x18101060, 0x00000002}, /*disable for A7 */
 	{0x18101078, 0x00016000}, /*disable for M3 */
