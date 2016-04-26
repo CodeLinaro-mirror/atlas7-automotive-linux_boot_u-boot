@@ -1601,7 +1601,7 @@ static void fdt_fixup_qspi(void *blob)
 
 	/*disable qspi*/
 	if (!(!is_recovery() && is_indepdent()))
-		return
+		return;
 
 	offset = fdt_node_offset_by_compatible(blob, -1, compatible);
 	if (offset < 0)
