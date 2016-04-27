@@ -1134,8 +1134,6 @@ int board_late_init(void)
 
 #ifdef CONFIG_ARCH_ATLAS7
 	if (boot_media == ATLAS7_BM_DRAM && (rcvflag & 0xff) != RFLAG_FINISH) {
-		/* Hold M3 before recovery */
-		sirfsoc_board_ipc2m3(A7DA_M3_HOLD);
 		sirf_write_boot_status(
 				sirf_read_boot_status(
 				SIRFSOC_BOOT_STATUS) |
@@ -1159,6 +1157,11 @@ int board_late_init(void)
 		}
 	} else {
 		sirfsoc_check_boot_status();
+	}
+	if (is_indepdent() && is_recovery()) {
+		/* Hold M3 before recovery */
+		sirfsoc_board_ipc2m3(A7DA_M3_HOLD);
+		printf("SRCV: Hold M3 before recovery independent mode\n");
 	}
 
 #else
