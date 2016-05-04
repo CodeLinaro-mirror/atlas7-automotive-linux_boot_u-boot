@@ -94,7 +94,7 @@
  * range for uboot executing. Now let uboot execute in 2M range(@0x5b800000)
  */
 #define UBOOT_MEM_RSV_SIZE			0x200000
-#define CONFIG_SYS_TEXT_BASE		0x5b800000
+#define CONFIG_SYS_TEXT_BASE		0x4f800000
 #define CONFIG_SYS_INIT_SP_ADDR		(CONFIG_SYS_TEXT_BASE - 0x5000)
 #define CONFIG_SYS_SDRAM_BASE		0x40000000
 #define CONFIG_SYS_SDRAM_SIZE		(SDRAM_SIZE * 0x100000)
@@ -250,7 +250,7 @@
 	"rootpart=3\0" \
 	"csrvisoraddr=0x04000000\0" \
 	"fdtaddr=0x40900000\0" \
-	"fdt_high=0x57000000\0" \
+	"fdt_high=0x46400000\0" \
 	"imgaddr=0x40008000\0" \
 	"bootcfgaddr=0x40007000\0" \
 	"meminfo=0\0" \
