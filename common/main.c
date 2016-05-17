@@ -443,8 +443,9 @@ static void process_boot_delay(void)
 #endif /* CONFIG_OF_CONTROL */
 
 			debug ("### main_loop: bootcmd=\"%s\"\n", s ? s : "<UNDEFINED>");
-
+#ifndef CONFIG_CSRVISOR_SUPPORT
 			if (bootdelay != -1 && s && !abortboot(bootdelay)) {
+#endif
 # ifdef CONFIG_AUTOBOOT_KEYED
 				int prev = disable_ctrlc(1);	/* disable Control C checking */
 # endif
@@ -454,7 +455,9 @@ static void process_boot_delay(void)
 # ifdef CONFIG_AUTOBOOT_KEYED
 				disable_ctrlc(prev);	/* restore Control C checking */
 # endif
+#ifndef CONFIG_CSRVISOR_SUPPORT
 			}
+#endif
 		}
 # ifdef CONFIG_MENUKEY
 	if (menukey == CONFIG_MENUKEY) {
