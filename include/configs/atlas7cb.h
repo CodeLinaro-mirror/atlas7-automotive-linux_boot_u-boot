@@ -226,6 +226,18 @@
 #endif
 #define CONFIG_ENV_IS_IN_GENERIC_ENV		1
 #define CONFIG_BOARD_LATE_INIT
+
+/* Secure boot - kernel image signature checking */
+/* #define CONFIG_SECURE_BOOT -- default disabled */
+#ifdef CONFIG_SECURE_BOOT
+#define CONFIG_OF_CONTROL
+#define CONFIG_OF_SEPARATE
+#define CONFIG_DEFAULT_DEVICE_TREE	atlas7cb
+
+#define CONFIG_RSA
+#define CONFIG_FIT
+#define CONFIG_FIT_SIGNATURE
+#endif
 /*
  * we always enable swsusp mmc 0:6, if there is a hibernation image,
  * uboot will load it, otherwise, uboot will load cold linux
@@ -247,6 +259,7 @@
 	"fdtfile=/dtb-v1\0" \
 	"rcvfdtfile=/rcv_dtb-v1\0" \
 	"imgfile=/zImage-v1\0" \
+	"simgfile=/zImage.FIT\0" \
 	"rcvfile=/recovery.img-v1\0" \
 	"kernel_index=0\0" \
 	"recovery_index=0\0" \
@@ -295,6 +308,9 @@
 	"loadimage=" \
 		"load ${bootinf} ${bootdev}:${bootpart} "\
 		"${imgaddr} ${imgfile}\0" \
+	"loadsimage=" \
+		"load ${bootinf} ${bootdev}:${bootpart} "\
+		"${imgaddr} ${simgfile}\0" \
 	"loadrcvfdt=" \
 		"load ${bootinf} ${bootdev}:${bootpart} "\
 		"${fdtaddr} ${rcvfdtfile}\0" \
@@ -309,6 +325,10 @@
 		"run loadfdt;" \
 		"run loadimage;" \
 		"bootz ${imgaddr} - ${fdtaddr}\0" \
+	"devseboot=" \
+		"run devargs;" \
+		"run loadsimage;" \
+		"bootm ${imgaddr}\0" \
 	"devbootrcv=" \
 		"run devargs;" \
 		"run loadrcvfdt;" \
@@ -344,7 +364,11 @@
 #define CONFIG_ZERO_BOOTDELAY_CHECK             1
 
 #ifndef CONFIG_CSRVISOR_SUPPORT
-#define CONFIG_BOOTCOMMAND    "run devboot"
+#ifdef CONFIG_SECURE_BOOT
+#define CONFIG_BOOTCOMMAND	"run devseboot"
+#else
+#define CONFIG_BOOTCOMMAND	"run devboot"
+#endif
 #else
 #ifdef ATLAS7_PXP
 #define CONFIG_BOOTCOMMAND	"set bootinf mmc;set bootpart 1;"\
@@ -352,7 +376,11 @@
 #else
 #define CONFIG_BOOTCOMMAND    "run loadcsrvisor;runcv ${filesize}"
 #endif
+#ifdef CONFIG_SECURE_BOOT
+#define CONFIG_BOOTCOMMAND2			"run devseboot"
+#else
 #define CONFIG_BOOTCOMMAND2			"run devboot"
+#endif
 #endif
 
 

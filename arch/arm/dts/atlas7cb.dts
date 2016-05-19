@@ -1,0 +1,6 @@
+/dts-v1/;
+
+/ {
+	model = "SiRFsoc Atlas7 EVB";
+	compatible = "atlas7cb";
+};
