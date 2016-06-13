@@ -515,8 +515,8 @@ static void ft_board_fixup_adc(void *blob)
 #ifdef CONFIG_ARCH_ATLAS7
 	int offset;
 	int err = 0;
-	u32 adc_offset0, adc_offset2;
-	u32 adc_gain0, adc_gain2;
+	unsigned long adc_offset0, adc_offset2;
+	unsigned long adc_gain0, adc_gain2;
 
 	char *compatible = "sirf,atlas7-adc";
 
@@ -799,9 +799,11 @@ static int nand_is_valid(void)
 	return 1;
 }
 
+#define OTP_FEATURES_SKU	0x3E
 int board_init(void)
 {
 	unsigned int boot_media, nand_boot;
+	unsigned long chip_info;
 
 #ifdef CONFIG_CSRVISOR_SUPPORT
 	wakeup_secondary_core();
@@ -815,6 +817,9 @@ int board_init(void)
 	a7_onkey_shutdown_en();
 	uart_boot_ack();
 	a7_set_dmac_default_owner();
+	read_OTP_word(OTP_FEATURES_SKU, &chip_info);
+	printf("CHIP SKU Info: 0x%04X\n", chip_info >> 18);
+
 	boot_media = readl(ATLAS7_BOOTMODE_REG);
 #else
 	boot_media = readl(NAND_BASE + NAND_BOOTMODE);
@@ -1614,12 +1619,184 @@ static void fdt_fixup_qspi(void *blob)
 	if (ret)
 		printf("unable to set status for %s\n", compatible);
 }
+
+static void fdt_fixup_3d(void *blob)
+{
+	int offset, ret;
+	char *compatible = "powervr,sgx531";
+
+	offset = fdt_node_offset_by_compatible(blob, -1, compatible);
+	if (offset < 0)
+		return;
+
+	ret = fdt_setprop_string(blob, offset, "status", "disabled");
+	if (ret)
+		printf("unable to set status for %s\n", compatible);
+
+	offset = fdt_path_offset(blob, "/noc/gpum/gpum/qos/sgx");
+	if (offset > 0)
+		fdt_del_node(blob, offset);
+
+	offset = fdt_path_offset(blob, "/noc/gpum/gpum/bw_probe/sgx");
+	if (offset > 0)
+		fdt_del_node(blob, offset);
+}
+
+static void fdt_fixup_gnss(void *blob)
+{
+	int offset, ret;
+	char *compatible = "sirf,atlas7-gps";
+
+	offset = fdt_node_offset_by_compatible(blob, -1, compatible);
+	if (offset < 0)
+		return;
+
+	ret = fdt_setprop_string(blob, offset, "status", "disabled");
+	if (ret)
+		printf("unable to set status for %s\n", compatible);
+}
+
+static void fdt_fixup_bt(void *blob)
+{
+	int offset, ret;
+	char *compatible = "sirf,a7ca_bt";
+
+	offset = fdt_node_offset_by_compatible(blob, -1, compatible);
+	if (offset < 0)
+		return;
+
+	ret = fdt_setprop_string(blob, offset, "status", "disabled");
+	if (ret)
+		printf("unable to set status for %s\n", compatible);
+}
+
+static void fdt_fixup_eth(void *blob)
+{
+	int offset, ret;
+	char *compatible = "snps, dwc-eth-qos";
+
+	offset = fdt_node_offset_by_compatible(blob, -1, compatible);
+	if (offset < 0)
+		return;
+
+	ret = fdt_setprop_string(blob, offset, "status", "disabled");
+	if (ret)
+		printf("unable to set status for %s\n", compatible);
+
+	offset = fdt_path_offset(blob, "/noc/gnssm/gnssm/qos/eth_avb");
+	if (offset > 0)
+		fdt_del_node(blob, offset);
+
+	offset = fdt_path_offset(blob, "/noc/gnssm/gnssm/bw_probe/eth0");
+	if (offset > 0)
+		fdt_del_node(blob, offset);
+}
+
+static void fdt_fixup_jpeg(void *blob)
+{
+	int offset, ret;
+	char *compatible = "sirf,atlas7-jpeg";
+
+	offset = fdt_node_offset_by_compatible(blob, -1, compatible);
+	if (offset < 0)
+		return;
+
+	ret = fdt_setprop_string(blob, offset, "status", "disabled");
+	if (ret)
+		printf("unable to set status for %s\n", compatible);
+	offset = fdt_path_offset(blob, "/reserved-memory/jpeg");
+	if (offset > 0)
+		fdt_del_node(blob, offset);
+	offset = fdt_path_offset(blob, "/noc/mediam/mediam/qos/jpeg");
+	if (offset > 0)
+		fdt_del_node(blob, offset);
+}
+
+static void fdt_fixup_multimedia(void *blob)
+{
+	int offset, ret;
+	char *compatible = "sirf,atlas7-video-codec";
+
+	offset = fdt_node_offset_by_compatible(blob, -1, compatible);
+	if (offset < 0)
+		return;
+
+	ret = fdt_setprop_string(blob, offset, "status", "disabled");
+	if (ret)
+		printf("unable to set status for %s\n", compatible);
+	offset = fdt_path_offset(blob, "/reserved-memory/multimedia");
+	if (offset > 0)
+		fdt_del_node(blob, offset);
+	offset = fdt_path_offset(blob, "/noc/mediam/mediam/qos/vxd");
+	if (offset > 0)
+		fdt_del_node(blob, offset);
+	offset = fdt_path_offset(blob, "/noc/mediam/mediam/bw_probe/vxd");
+	if (offset > 0)
+		fdt_del_node(blob, offset);
+}
+#define OTP_FEATURES_OFS	0x21
+struct sku_config {
+	unsigned long mask;
+	void (*fdt_fixup)(void *blob);
+};
+#define SKU_3D		0x1
+#define SKU_GNSS	(0x1 << 3)
+#define SKU_BT		(0x1 << 5)
+#define SKU_ETH		(0x1 << 9)
+#define SKU_JPEG	((0x1 << 10) | (0x1 << 11))
+#define SKU_MULTIMEDIA	(0x3FF << 16)
+
+struct sku_config skus[] = {
+	{ SKU_3D, fdt_fixup_3d },
+	{ SKU_GNSS, fdt_fixup_gnss },
+	{ SKU_BT, fdt_fixup_bt },
+	{ SKU_ETH, fdt_fixup_eth },
+	{ SKU_JPEG, fdt_fixup_jpeg },
+	{ SKU_MULTIMEDIA, fdt_fixup_multimedia },
+};
+
+void fdt_fixup_cpu_freq(void *blob)
+{
+	u32 *prop;
+	int offset;
+	fdt32_t tmp;
+	unsigned long chip_info;
+	int len, err;
+#define ATLAS7_DUAL_RMVB_1G	0x9
+#define ATLAS7_DUAL_1G		0xC
+
+	err = read_OTP_word(OTP_FEATURES_SKU, &chip_info);
+	if (err)
+		return;
+	chip_info >>= 24;
+	printf("chip id: %x\n", chip_info);
+	if (chip_info != ATLAS7_DUAL_RMVB_1G && chip_info != ATLAS7_DUAL_1G)
+		return;
+
+	offset = fdt_path_offset(blob, "/cpus/cpu");
+	if (offset < 0) {
+		printf("find /cpu error\n");
+		return;
+	}
+	prop = fdt_getprop(blob, offset, "operating-points", &len);
+	if (!prop) {
+		printf("getprop operating-points fail\n");
+		return;
+	}
+	tmp = cpu_to_fdt32(1014000);
+	memcpy(prop, &tmp, sizeof(u32));
+	err = fdt_setprop_inplace(blob, offset, "operating-points", prop, len);
+	if (err < 0)
+		printf("set operating-points err %d\n", err);
+}
 #endif
 void ft_board_setup(void *blob, bd_t *bd)
 {
 	int root_node;
 	int hwver;
 	int err = 0;
+	int i;
+	unsigned long config;
 
 	root_node = 0;
 	ft_board_sd_setup(blob);
@@ -1653,6 +1830,18 @@ void ft_board_setup(void *blob, bd_t *bd)
 						"compatible", "sirf,atlas7-b1");
 	if (err < 0)
 		printf("set hw ver compatible failed\n");
+
+	fdt_fixup_cpu_freq(blob);
+
+	err = read_OTP_word(OTP_FEATURES_OFS, &config);
+	if (err < 0) {
+		printf("read OTP features failed\n");
+		return;
+	}
+	for (i = 0; i < sizeof(skus) / sizeof(skus[0]); i++) {
+		if ((skus[i].mask & config) == skus[i].mask)
+			skus[i].fdt_fixup(blob);
+	}
 
 #endif
 }
