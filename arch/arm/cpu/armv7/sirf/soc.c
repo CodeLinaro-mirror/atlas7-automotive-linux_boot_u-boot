@@ -100,7 +100,7 @@ void sirfsoc_set_watchdog(u32 timeout, int enable)
 	u32 timeout_ticks = timeout * 1000000;
 	writel(timeout_ticks, TIMER_MATCH_5);
 #if defined(CONFIG_ARCH_MARCO) || defined(CONFIG_ARCH_ATLAS7)
-	writel(enable << 1, TIMER_32COUNTER_5_CTRL);
+	writel(enable | 0x2, TIMER_32COUNTER_5_CTRL);
 #else
 	writel((enable << SIRFSOC_TIMER_WDT_INDEX), TIMER_INT_EN);
 #endif
