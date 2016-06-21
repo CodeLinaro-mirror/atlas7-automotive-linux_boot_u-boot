@@ -180,7 +180,8 @@ static int svm_reg_pwm_init(struct regulator *regulator)
 		pwm = &core_reg_pwm;
 		pwm_reg_data = &core_reg_pwm_data;
 		pwm->pwm = CORE_REG_PWM_ID;
-	}
+	} else
+		return -1;
 
 	pwm_reg_data->pwm = pwm;
 	regulator->reg_data = pwm_reg_data;
@@ -193,14 +194,19 @@ static int atlas7_pm_svm_init(struct svm_info *info)
 {
 	struct regulator *cpu_reg = &cpur;
 	struct regulator *core_reg = &corer;
+	int ret = 0;
 
 	cpu_reg->name = "CPU_REG";
 	core_reg->name = "CORE_REG";
 	cpu_reg->id = SVM_CPU;
 	core_reg->id = SVM_CORE;
 
-	svm_reg_pwm_init(cpu_reg);
-	svm_reg_pwm_init(core_reg);
+	ret = svm_reg_pwm_init(cpu_reg);
+	if (ret)
+		goto exit;
+	ret = svm_reg_pwm_init(core_reg);
+	if (ret)
+		goto exit;
 
 	reg_pwm_probe(cpu_reg);
 	reg_pwm_probe(core_reg);
@@ -214,7 +220,8 @@ static int atlas7_pm_svm_init(struct svm_info *info)
 
 	atlas7_otp_get_svm(&info->svm);
 
-	return 0;
+exit:
+	return ret;
 }
 
 int sirfsoc_svm_config(void)
