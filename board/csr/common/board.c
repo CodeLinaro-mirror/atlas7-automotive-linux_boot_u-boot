@@ -946,6 +946,7 @@ int board_late_init(void)
 	char scert_start[10], scert_size[10];
 	block_dev_desc_t *bdev = NULL;
 	bool has_sd2 = false;
+	int n;
 
 	sect_size = 512;
 #if defined(CONFIG_ARCH_ATLAS7)
@@ -1032,11 +1033,19 @@ int board_late_init(void)
 #endif
 	if (bdev && bdev->blksz)
 		sect_size = bdev->blksz;
-	sprintf(scert_start, "0x%x", CONFIG_SCERT_START / sect_size);
-	sprintf(scert_size, "0x%x", CONFIG_SCERT_SIZE / sect_size);
+	n = snprintf(scert_start, sizeof(scert_start), "0x%x"
+			, CONFIG_SCERT_START / sect_size);
+	if (n >= sizeof(scert_start))
+		panic("!!CONFIG_SCERT_START is too big!!");
+	n = snprintf(scert_size, sizeof(scert_size), "0x%x"
+			, CONFIG_SCERT_SIZE / sect_size);
+	if (n >= sizeof(scert_size))
+		panic("!!CONFIG_SCERT_SIZE is too big!!");
 	setenv("scert_start", scert_start);
 	setenv("scert_size", scert_size);
-	sprintf(mem_info, "%dM", SDRAM_SIZE);
+	n = snprintf(mem_info, sizeof(mem_info), "%dM", SDRAM_SIZE);
+	if (n >= sizeof(meminfo))
+		panic("!!SDRAM_SIZE is too big!!");
 	setenv("meminfo", mem_info);
 
 #if defined(CONFIG_SECURE_RECOVERY)
