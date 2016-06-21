@@ -360,7 +360,7 @@
 #define CONFIG_KERNEL_INDEX			"kernel_index"
 #define CONFIG_RECOVERY_INDEX			"recovery_index"
 #define CONFIG_BOOTDELAY		        0
-#define CONFIG_BOOT_TIMEOUT			30
+#define CONFIG_BOOT_TIMEOUT			20
 #define CONFIG_ZERO_BOOTDELAY_CHECK             1
 
 #ifndef CONFIG_CSRVISOR_SUPPORT

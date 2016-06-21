@@ -97,7 +97,17 @@ void dram_bank_mmu_setup(int bank)
 
 void sirfsoc_set_watchdog(u32 timeout, int enable)
 {
-	u32 timeout_ticks = timeout * 1000000;
+	u32 timeout_ticks;
+
+#if defined(CONFIG_ARCH_MARCO) || defined(CONFIG_ARCH_ATLAS7)
+	if (timeout > 0xFFFFFFFFUL / CONFIG_IO_CLK_FREQ)
+		timeout_ticks = 0xFFFFFFFFUL;
+	else
+		timeout_ticks = timeout * CONFIG_IO_CLK_FREQ;
+#else
+	timeout_ticks = timeout * 100000000;
+#endif
+
 	writel(timeout_ticks, TIMER_MATCH_5);
 #if defined(CONFIG_ARCH_MARCO) || defined(CONFIG_ARCH_ATLAS7)
 	writel(enable | 0x2, TIMER_32COUNTER_5_CTRL);
