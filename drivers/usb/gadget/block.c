@@ -1,21 +1,16 @@
 /*
  * u-boot block driver
- * (C) Copyright SiRF Technology, Inc
  *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License as
- * published by the Free Software Foundation; either version 2 of
- * the License, or (at your option) any later version.
+ * Copyright (c) 2013-2014, 2016, The Linux Foundation. All rights reserved.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 59 Temple Place, Suite 330, Boston,
- * MA 02111-1307 USA
  */
 
 #include <config.h>
@@ -112,7 +107,7 @@ block_dev_desc_t *block_dev_init(void)
 		} else if (BOOT_DEV_NAND ==  boot_dev) {
 #ifdef CONFIG_SIRF_NANDDISK
 			block_dev = get_dev("nand", 0);
-			if (!block_dev->blksz)
+			if (block_dev && !block_dev->blksz)
 				block_dev = NULL;
 #else
 			error("Booting from nanddisk, but this image does not"
