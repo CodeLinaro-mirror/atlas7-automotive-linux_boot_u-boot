@@ -1789,6 +1789,25 @@ void fdt_fixup_cpu_freq(void *blob)
 	if (err < 0)
 		printf("set operating-points err %d\n", err);
 }
+
+static void fdt_fixup_svm(void *blob)
+{
+	int offset, ret;
+	int err = 0;
+	char *compatible = "sirf,sirf-sysctl";
+	u32 svm;
+
+	offset = fdt_node_offset_by_compatible(blob, -1, compatible);
+	if (offset < 0)
+		return;
+
+	atlas7_otp_get_svm(&svm);
+	err =  fdt_appendprop_cell(blob, offset, "svm", svm);
+	if (err < 0) {
+		printf("svm setprop error\n");
+		return false;
+	}
+}
 #endif
 void ft_board_setup(void *blob, bd_t *bd)
 {
@@ -1803,6 +1822,9 @@ void ft_board_setup(void *blob, bd_t *bd)
 	fdt_fixup_nand(blob);
 #ifdef CONFIG_ARCH_ATLAS7
 	fdt_fixup_qspi(blob);
+#ifndef CONFIG_SVM_SUPPORT
+	fdt_fixup_svm(blob);
+#endif
 #endif
 	ft_board_fixup_adc(blob);
 	if (!ft_board_fixup_lcd(blob))

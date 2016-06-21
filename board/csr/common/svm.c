@@ -156,7 +156,7 @@ out:
 	return;
 }
 
-static void atlas7_otp_get_svm(u32 *svm)
+void atlas7_otp_get_svm(u32 *svm)
 {
 	read_OTP_word(OTP_SVM_ADD, svm);
 }
