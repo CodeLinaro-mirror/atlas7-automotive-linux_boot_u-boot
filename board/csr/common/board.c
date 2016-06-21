@@ -249,6 +249,7 @@ static void sirfsoc_apply_boot_config(void)
 	int idx;
 	char tmp[128];
 	char *os_type;
+	char *str;
 
 	idx = getenv_ulong(CONFIG_KERNEL_INDEX, 10, 0);
 	if ((idx != 1) && (idx != 2)) {
@@ -259,6 +260,9 @@ static void sirfsoc_apply_boot_config(void)
 	}
 
 	os_type = sirfsoc_get_boot_config("os_type");
+	if (!os_type)
+		panic("!!os type is invalid!!");
+
 	if (!strcmp(os_type, "linux")) {
 		/* Just linux change the root part and resume part num */
 		sprintf(tmp, "%d", CONFIG_LINUX_ROOT_PARTITION);
@@ -276,17 +280,18 @@ static void sirfsoc_apply_boot_config(void)
 
 	idx = getenv_ulong(CONFIG_RECOVERY_INDEX, 10, 0);
 	if ((idx != 1) && (idx != 2)) {
-		idx = simple_strtoul(
-			sirfsoc_get_boot_config(CONFIG_RECOVERY_INDEX),
-			NULL, 10);
-		setenv_ulong(CONFIG_RECOVERY_INDEX, idx);
+		str = sirfsoc_get_boot_config(CONFIG_RECOVERY_INDEX);
+		if (str) {
+			idx = simple_strtoul(str, NULL, 10);
+			setenv_ulong(CONFIG_RECOVERY_INDEX, idx);
+		}
 	}
 	sprintf(tmp, "%s-v%d", "/recovery.img", idx);
 	setenv("rcvfile", tmp);
 	sprintf(tmp, "%s-v%d", "/rcv_dtb", idx);
 	setenv("rcvfdtfile", tmp);
 
-	setenv("os_type", sirfsoc_get_boot_config("os_type"));
+	setenv("os_type", os_type);
 }
 
 #ifdef CONFIG_ARCH_ATLAS7
@@ -331,7 +336,13 @@ static void sirfsoc_apply_xtal_config(void)
 static void sirfsoc_change_image_index(char *idx_name)
 {
 	int idx;
-	idx = simple_strtoul(sirfsoc_get_boot_config(idx_name), NULL, 10);
+	char *str;
+
+	str = sirfsoc_get_boot_config(idx_name);
+	if (!str)
+		return;
+
+	idx = simple_strtoul(str, NULL, 10);
 	setenv_ulong(idx_name, (idx == 1) ? 2 : 1);
 }
 
@@ -787,13 +798,15 @@ static void board_config_ext_nocfw(void)
 
 static int nand_is_valid(void)
 {
-	if (!get_dev("nand", 0))
+	block_dev_desc_t *nand = get_dev("nand", 0);
+
+	if (!nand)
 		return 0;
 
 	if (nanddisk_init_result < 0)
 		return 0;
 
-	if (!get_dev("nand", 0)->blksz)
+	if (!nand->blksz)
 		return 0;
 
 	return 1;
@@ -1304,6 +1317,7 @@ int board_mmc_init(bd_t *bis)
 {
 	int quirks, sdx_boot, sd1_index;
 	bool nanddev, sd1_init;
+	block_dev_desc_t *nand;
 #ifdef CONFIG_ARCH_MARCO
 	writel(0x00000fff, PADCTRL_PAD_CD_0_SET);
 #endif
@@ -1313,7 +1327,9 @@ int board_mmc_init(bd_t *bis)
 	 * nand and sd0 share the same slot, so only enable sd0 pinumx
 	 * when no nand is embedded.
 	 */
-	nanddev = get_dev("nand", 0) && get_dev("nand", 0)->blksz;
+	nand = get_dev("nand", 0);
+	if (nand && nand->blksz)
+		nanddev = true;
 
 	sd1_init = (sdx_boot == BM_SD1 || sdx_boot == BM_OTHER);
 	/*
