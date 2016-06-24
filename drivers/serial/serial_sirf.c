@@ -16,6 +16,7 @@
 #include <asm/arch/uart.h>
 #include <asm/arch/clkc.h>
 #include <serial.h>
+#include <watchdog.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -29,14 +30,14 @@ int uart_config(int baudrate)
 static void uart_putc(const char c)
 {
 	while (readl(UART1_TXFIFO_STATUS) & UART1_TXFIFO_FULL)
-		;
+		WATCHDOG_RESET();
 	writel((unsigned long)c, UART1_TXFIFO_DATA);
 }
 
 static char uart_getc(void)
 {
 	while (readl(UART1_RXFIFO_STATUS) & UART1_RXFIFO_EMPTY)
-		;
+		WATCHDOG_RESET();
 	return (char)readl(UART1_RXFIFO_DATA);
 }
 

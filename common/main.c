@@ -243,17 +243,6 @@ static int abortboot_normal(int bootdelay)
 		gd->flags &= ~GD_FLG_SILENT;
 #endif
 
-#ifdef CONFIG_ARCH_ATLAS7
-/*
- * [FIXME]there're several scenarios that taking long time operation.
- * For example, we use USM to burn images, or use USB networking, or QA
- * do memory testing, etc. We have to find out all these time exhausting
- * commands and add watch_dog_reset() in right place...
- * here disable watchdog for temporary solution.
-*/
-	if (abort)
-		hw_watchdog_disable();
-#endif
 	return abort;
 }
 # endif	/* CONFIG_AUTOBOOT_KEYED */

@@ -200,6 +200,7 @@
 #endif
 
 /* ATLAS7 watchdog */
+#define CONFIG_HW_WATCHDOG
 #define CONFIG_ATLAS7_WATCHDOG      1
 
 /* Size of malloc() pool */

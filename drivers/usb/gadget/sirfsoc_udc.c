@@ -21,6 +21,7 @@
 #include <asm/arch/rsc.h>
 #include <asm/arch/rst.h>
 #include <usbdevice.h>
+#include <watchdog.h>
 #include "ep0.h"
 
 #include "sirfsoc_udc.h"
@@ -1017,6 +1018,7 @@ void udc_poll_irq(void)
 	struct udc_global_var *usbcd_db = &gusbcd_db;
 	u32 flag;
 
+	WATCHDOG_RESET();
 	flag = usbcd_poll_specfic(usbcd_db);
 
 	/* Handle setup intr */
