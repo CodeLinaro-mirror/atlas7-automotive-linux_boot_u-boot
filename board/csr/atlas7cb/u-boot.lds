@@ -1,5 +1,14 @@
 /*
- * Copyright (C) 2014 Cambridge Silicon Radio Limited
+ * Copyright (c) 2014-2016, The Linux Foundation. All rights reserved.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
  */
 
 OUTPUT_FORMAT("elf32-littlearm", "elf32-littlearm", "elf32-littlearm")
@@ -20,6 +29,8 @@ SECTIONS
 		* (.text.s_clock_init)
 		* (.text.sirfsoc_rtc_iobrg_readl)
 		* (.text.sirfsoc_rtc_iobrg_writel)
+		* (.text.sirfsoc_rtc_iobrg_unsafe_readl)
+		* (.text.sirfsoc_rtc_iobrg_unsafe_writel)
 		* (*.g_pll_tbl)
 		board/csr/atlas7cb/built-in.o (.text*)
 		__s1_end = .;

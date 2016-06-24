@@ -5,6 +5,9 @@
 #include <asm/arch/ddrphy.h>
 #include <asm/arch/upctl.h>
 #include <asm/arch/cpurtc_io.h>
+#include <asm/arch/cpu.h>
+#include <asm/arch/board.h>
+#include <asm/arch/pwrc.h>
 
 #define modify_reg(a, and_value, or_value) { \
 	writel((readl(a) & and_value) | or_value, a); \
@@ -93,6 +96,7 @@ void pll_init(void)
 	int offset;
 	int tmp;
 	int i;
+	int pll_num;
 	struct PLLREG *reg;
 	struct PLLVAL *p_plltbl;
 
@@ -104,7 +108,12 @@ void pll_init(void)
 
 	p_plltbl = (struct PLLVAL *)((int)g_pll_tbl + offset);
 
-	for (i = 0; i < ARRAY_SIZE(g_pll_tbl); i++) {
+	if (PWRC_IS_CLOCK_INITIALIZED())
+		pll_num = 1; /* the other 4 has been initialized by M3 */
+	else
+		pll_num =  ARRAY_SIZE(g_pll_tbl);
+
+	for (i = 0; i < pll_num; i++) {
 		if (p_plltbl[i].reg_base == 0)
 			break;
 		reg = (struct PLLREG *)p_plltbl[i].reg_base;
@@ -137,7 +146,7 @@ void pll_init(void)
 		modify_reg(&reg->r_ctrl0, ~(0), PLL_AB_CTRL0_RSB);
 	}
 
-	for (i = 0; i < ARRAY_SIZE(g_pll_tbl); i++) {
+	for (i = 0; i < pll_num; i++) {
 		/* wait all plls to get locked */
 		poll_reg(p_plltbl[i].reg_base + 0x10, 0x1, 0x1, 100000, -1);
 	}
@@ -148,6 +157,10 @@ static void clk_src_init(void)
 {
 	/* cpu clock sel */
 	writel(4, CLKC_CPU_CLK_SEL);
+
+	/* already initialized by M3, so return without futher action*/
+	if (PWRC_IS_CLOCK_INITIALIZED())
+		return;
 
 	/* usb phy clock sel */
 	writel(49 << SYS1_SFT, CLKC_USBPHY_CLK_CFG);
@@ -242,7 +255,7 @@ static void clk_src_init(void)
 
 	/* patch for QSPI Rd failure in XIP mode @ -40C	*/
 	#define A7DA_PWRC_XINW_FMODE_CTRL	0x302C
-	sirfsoc_rtc_iobrg_writel(1, A7DA_PWRC_XINW_FMODE_CTRL);
+	sirfsoc_rtc_iobrg_unsafe_writel(1, A7DA_PWRC_XINW_FMODE_CTRL);
 
 }
 
@@ -275,21 +288,31 @@ void clk_src_late_init(void)
 
 void clock_init(void)
 {
+	request_hwlock();
 	pll_init();
 	clk_src_init();
 
-	/* init the necesary clocks used in uboot stg1 */
+	if (PWRC_IS_CLOCK_INITIALIZED())	{
+		release_hwlock();
+		return;
+	}
+		/* init the necesary clocks used in uboot stg1 */
 	writel(CLKC_ROOT_CLK_EN0_SET_SDPHY01 |
-		  CLKC_ROOT_CLK_EN0_SET_MEDIAM_IO |
-		  CLKC_ROOT_CLK_EN0_SET_VDIFM_IO, CLKC_ROOT_CLK_EN0_SET);
+			CLKC_ROOT_CLK_EN0_SET_MEDIAM_IO |
+			CLKC_ROOT_CLK_EN0_SET_VDIFM_IO,
+			CLKC_ROOT_CLK_EN0_SET);
 	writel(CLKC_MISC1_LEAF_SYS2PCI_IO_CLKEN |
-	       CLKC_MISC1_LEAF_PCIARB_IO_CLKEN |
-	       CLKC_MISC1_LEAF_SYS2PCI2_IO_CLKEN,
-	       CLKC_MISC1_LEAF_CLK_EN_SET);
+			CLKC_MISC1_LEAF_PCIARB_IO_CLKEN |
+			CLKC_MISC1_LEAF_SYS2PCI2_IO_CLKEN,
+			CLKC_MISC1_LEAF_CLK_EN_SET);
 	writel(CLKC_SDIO_LEAF_IO_CLKEN |
-	       CLKC_SDIO_LEAF_SDPHY_CLKEN,
-	       CLKC_SDIO01_LEAF_CLK_EN_SET);
+			CLKC_SDIO_LEAF_SDPHY_CLKEN,
+			CLKC_SDIO01_LEAF_CLK_EN_SET);
 	writel(CLKC_SDIO_LEAF_IO_CLKEN |
-	       CLKC_SDIO_LEAF_SDPHY_CLKEN,
-	       CLKC_SDIO23_LEAF_CLK_EN_SET);
+			CLKC_SDIO_LEAF_SDPHY_CLKEN,
+			CLKC_SDIO23_LEAF_CLK_EN_SET);
+
+	PWRC_SET_CLOCK_INITIALIZED();
+
+	release_hwlock();
 }

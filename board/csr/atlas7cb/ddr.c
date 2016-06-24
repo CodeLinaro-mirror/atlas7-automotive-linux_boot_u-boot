@@ -22,6 +22,8 @@
 #include <asm/arch/cpurtc_io.h>
 #include <asm/arch/cpu.h>
 #include <asm/arch/board.h>
+#include <asm/arch/pwrc.h>
+
 
 #define UPCTL_DATA_T_MAIN_SCHEDULER_DDR_CONF 0x10820008
 #define DDRM_SB_MAIN_SIDEBAND_MANAGER_FLAG_OUT_SET0 0x10820850
@@ -188,7 +190,7 @@ static int ddr_freq_set_26(void)
  * and split into sub functions.
  */
 #define LUT_ENTRY_NUM   30
-int ddr_init(void)
+static int ddr_init_internal(void)
 {
 	unsigned int ddr_freq_x16;
 	unsigned int apb_freq;
@@ -315,8 +317,8 @@ int ddr_init(void)
 	mode_register_2 = cas_write_latency_code << 3;
 	mode_register_3 = 0x0;
 
-	ddr_retention = sirfsoc_rtc_iobrg_readl(PWRC_PDN_CTRL_CLR_OFF) >> 3;
-	ddr_retention &= 1;
+	ddr_retention = sirfsoc_rtc_iobrg_unsafe_readl(PWRC_PDN_CTRL_CLR_OFF);
+	ddr_retention = (ddr_retention >> 3) & 1;
 	writel(0xb, CLKC_RSTC_MEM_SW_RST_CLR);
 	__udelay(1);
 	writel(0xd, CLKC_MEM_LEAF_CLK_EN_CLR);
@@ -326,8 +328,9 @@ int ddr_init(void)
 	writel(0xd, CLKC_MEM_LEAF_CLK_EN_SET);
 
 	/* Take over the DDR LDO control and enable internal DDR LDO*/
-	ddr_ldo_config = sirfsoc_rtc_iobrg_readl(PWRC_DDR_LDO_CONFIG);
-	sirfsoc_rtc_iobrg_writel(ddr_ldo_config | 0x1, PWRC_DDR_LDO_CONFIG);
+	ddr_ldo_config = sirfsoc_rtc_iobrg_unsafe_readl(PWRC_DDR_LDO_CONFIG);
+	sirfsoc_rtc_iobrg_unsafe_writel(ddr_ldo_config | 0x1,
+					PWRC_DDR_LDO_CONFIG);
 
 #ifdef DDR_8BITS
 	writel(0x0, ATLAS7_MEMC_PHY_DX1GCR);
@@ -460,8 +463,8 @@ int ddr_init(void)
 			 10000, 0xee520000);
 		poll_reg(ATLAS7_MEMC_STAT, 0x70, 0x40, 1, -1);
 
-		sirfsoc_rtc_iobrg_writel(PWRC_PDN_DRAM_HOLD_BIT,
-					 PWRC_PDN_CTRL_CLR_OFF);
+		sirfsoc_rtc_iobrg_unsafe_writel(PWRC_PDN_DRAM_HOLD_BIT,
+						PWRC_PDN_CTRL_CLR_OFF);
 
 		modify_reg(ATLAS7_MEMC_PHY_PIR, ~(1 << 27), (1 << 27));
 		writel(0x40001, ATLAS7_MEMC_PHY_PIR);
@@ -573,4 +576,22 @@ int ddr_init(void)
 	writel(ddr_retention, PWRC_SCRATCH_PAD10_F);
 
 	return 0;
+}
+
+int ddr_init(void)
+{
+	int ercd = 0;
+	request_hwlock();
+
+	if (PWRC_IS_DDR_INITIALIZED())
+		goto out;
+	ercd = ddr_init_internal();
+
+	if (!ercd)
+		PWRC_SET_DDR_INITIALIZED();
+
+out:
+	release_hwlock();
+
+	return ercd;
 }
