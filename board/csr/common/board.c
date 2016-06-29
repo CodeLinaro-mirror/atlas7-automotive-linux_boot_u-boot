@@ -1325,7 +1325,8 @@ static void board_sdhci_init(int sdx_boot, int quirks, int index)
 int board_mmc_init(bd_t *bis)
 {
 	int quirks, sdx_boot, sd1_index;
-	bool nanddev, sd1_init;
+	bool nanddev = false;
+	bool sd1_init;
 	block_dev_desc_t *nand;
 #ifdef CONFIG_ARCH_MARCO
 	writel(0x00000fff, PADCTRL_PAD_CD_0_SET);
