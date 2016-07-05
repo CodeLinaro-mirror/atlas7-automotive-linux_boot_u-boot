@@ -238,7 +238,11 @@
 #define CONFIG_RSA
 #define CONFIG_FIT
 #define CONFIG_FIT_SIGNATURE
+#define CMD_BOOT_IMAGE	"bootm ${imgaddr}\0"
+#else
+#define CMD_BOOT_IMAGE	"bootz ${imgaddr} - ${fdtaddr}\0"
 #endif
+
 /*
  * we always enable swsusp mmc 0:6, if there is a hibernation image,
  * uboot will load it, otherwise, uboot will load cold linux
@@ -260,7 +264,6 @@
 	"fdtfile=/dtb-v1\0" \
 	"rcvfdtfile=/rcv_dtb-v1\0" \
 	"imgfile=/zImage-v1\0" \
-	"simgfile=/zImage.FIT\0" \
 	"rcvfile=/recovery.img-v1\0" \
 	"kernel_index=0\0" \
 	"recovery_index=0\0" \
@@ -278,7 +281,6 @@
 		"mem=${meminfo} " \
 		"console=ttySiRF1 " \
 		"lpj=7995392 " \
-		"quiet " \
 		"root=/dev/${bootinf}blk${rootdev}p${rootpart} " \
 		"rfkill.default_state=0 " \
 		"clk_ignore_unused " \
@@ -325,16 +327,12 @@
 		"run devargs;" \
 		"run loadfdt;" \
 		"run loadimage;" \
-		"bootz ${imgaddr} - ${fdtaddr}\0" \
-	"devseboot=" \
-		"run devargs;" \
-		"run loadsimage;" \
-		"bootm ${imgaddr}\0" \
+		CMD_BOOT_IMAGE \
 	"devbootrcv=" \
 		"run devargs;" \
 		"run loadrcvfdt;" \
 		"run loadrcvimage;" \
-		"bootz ${imgaddr} - ${fdtaddr}\0" \
+		CMD_BOOT_IMAGE \
 	"devboot_usb=" \
 		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
 		"usb start; " \
@@ -346,7 +344,7 @@
 		"run loadfdt;" \
 		"run loadimage;" \
 		"run fdtresize;" \
-		"bootz ${imgaddr} - ${fdtaddr}\0" \
+		CMD_BOOT_IMAGE \
 	"devboot_mp=" \
 		"set bootpart 1; " \
 		"echo booting from ${bootinf} ${bootdev}:${bootpart}...;" \
@@ -356,7 +354,7 @@
 		"run loadfdt;" \
 		"run loadimage;" \
 		"run fdtresize;" \
-		"bootz ${imgaddr} - ${fdtaddr}\0"
+		CMD_BOOT_IMAGE
 
 #define CONFIG_KERNEL_INDEX			"kernel_index"
 #define CONFIG_RECOVERY_INDEX			"recovery_index"
@@ -365,11 +363,7 @@
 #define CONFIG_ZERO_BOOTDELAY_CHECK             1
 
 #ifndef CONFIG_CSRVISOR_SUPPORT
-#ifdef CONFIG_SECURE_BOOT
-#define CONFIG_BOOTCOMMAND	"run devseboot"
-#else
 #define CONFIG_BOOTCOMMAND	"run devboot"
-#endif
 #else
 #ifdef ATLAS7_PXP
 #define CONFIG_BOOTCOMMAND	"set bootinf mmc;set bootpart 1;"\
@@ -377,11 +371,7 @@
 #else
 #define CONFIG_BOOTCOMMAND    "run loadcsrvisor;runcv ${filesize}"
 #endif
-#ifdef CONFIG_SECURE_BOOT
-#define CONFIG_BOOTCOMMAND2			"run devseboot"
-#else
 #define CONFIG_BOOTCOMMAND2			"run devboot"
-#endif
 #endif
 
 
