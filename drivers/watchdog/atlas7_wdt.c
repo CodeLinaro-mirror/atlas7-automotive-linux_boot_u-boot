@@ -21,8 +21,8 @@
 #include <asm/arch/timer.h>
 #include <asm/arch/clkc.h>
 
-/* Hardware timeout in ms */
-#define WDT_HW_TIMEOUT 15000
+/* Hardware timeout in seconds */
+#define WDT_HW_TIMEOUT 25
 
 #define A7DA_CPU_CLK_26M	0
 #define A7DA_CLK_STABLE BIT(0)
@@ -53,7 +53,7 @@ void hw_watchdog_disable(void)
 
 static void atlas7_wdt_set_timeout(unsigned int timeout)
 {
-	timeout *= CONFIG_IO_CLK_FREQ / 1000;
+	timeout *= CONFIG_IO_CLK_FREQ;
 	hw_watchdog_disable();
 	/* set watchdog counter initial value */
 	writel(0, ATLAS7_WATCHDOG_COUNTER);
