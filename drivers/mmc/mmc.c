@@ -951,6 +951,9 @@ static int mmc_startup(struct mmc *mmc)
 		}
 
 		switch (ext_csd[EXT_CSD_REV]) {
+		case 0:
+			mmc->version = MMC_VERSION_4;
+			break;
 		case 1:
 			mmc->version = MMC_VERSION_4_1;
 			break;
@@ -966,6 +969,15 @@ static int mmc_startup(struct mmc *mmc)
 		case 6:
 			mmc->version = MMC_VERSION_4_5;
 			break;
+#ifdef CONFIG_ARCH_ATLAS7
+		/*
+		 * 5.0 version EMMC is treated as 4.5, because we only
+		 * support 4.x EMMC
+		 */
+		default:
+			mmc->version = MMC_VERSION_4_5;
+			break;
+#endif
 		}
 
 		/*
