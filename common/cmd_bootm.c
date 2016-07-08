@@ -1064,7 +1064,11 @@ int do_bootd(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 {
 	int rcode = 0;
 
+#ifdef CONFIG_CSRVISOR_SUPPORT
+	if (run_command(getenv("bootcmd2"), flag) < 0)
+#else
 	if (run_command(getenv("bootcmd"), flag) < 0)
+#endif
 		rcode = 1;
 	return rcode;
 }
