@@ -260,8 +260,11 @@ static void sirfsoc_apply_boot_config(void)
 	}
 
 	os_type = sirfsoc_get_boot_config("os_type");
-	if (!os_type)
-		panic("!!os type is invalid!!");
+	if (!os_type) {
+		printf("!!os type is invalid, shutdown!!");
+		udelay(2000);
+		sirfsoc_board_shutdown();
+	}
 
 	if (!strcmp(os_type, "linux")) {
 		/* Just linux change the root part and resume part num */
