@@ -759,6 +759,8 @@ const  struct NOCFW_T g_nocfw_tbl[] = {
 	{0x1082109C, 0x00010000},
 	{0x10822054, 0x00000800},/*dram sec*/
 	{0x10822054, 0x00001000},/*dram reg*/
+	{0x18812050, 0x00000004},
+	{0x1881205C, 0x00000004}, /*disable for SPI NOR */
 	{0x18812060, 0x0001b86a},
 	{0x18812084, 0x0001f8ee}, /*disable for KAS */
 	{0x18101060, 0x00000002}, /*disable for A7 */
@@ -954,9 +956,9 @@ int board_late_init(void)
 	sect_size = 512;
 #if defined(CONFIG_ARCH_ATLAS7)
 	board_set_rwm();
+	board_config_nocfw();
 	if (!is_recovery() && is_indepdent())
 		board_config_ext_nocfw();
-	board_config_nocfw();
 	if (is_resume_required())
 		setenv("bootcmd2", "resume");
 #endif
@@ -1193,7 +1195,6 @@ int board_late_init(void)
 		sirfsoc_board_ipc2m3(A7DA_M3_HOLD);
 		printf("SRCV: Hold M3 before recovery independent mode\n");
 	}
-
 #else
 	sirfsoc_check_boot_status();
 #endif
