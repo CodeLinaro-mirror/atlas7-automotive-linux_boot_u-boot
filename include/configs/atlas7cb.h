@@ -281,6 +281,7 @@
 		"mem=${meminfo} " \
 		"console=ttySiRF1 " \
 		"lpj=7995392 " \
+		"quiet " \
 		"root=/dev/${bootinf}blk${rootdev}p${rootpart} " \
 		"rfkill.default_state=0 " \
 		"clk_ignore_unused " \
