@@ -1594,7 +1594,8 @@ int do_run (cmd_tbl_t * cmdtp, int flag, int argc, char * const argv[])
 		}
 
 		if (run_command(arg, flag) != 0)
-#if defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_PRIMAII)
+#if (defined(CONFIG_ARCH_ATLASVI) || defined(CONFIG_ARCH_PRIMAII) || \
+		defined(CONFIG_ARCH_ATLAS7))
 		{
 			sirfsoc_cmd_err_handler(arg);
 			return 1;
