@@ -24,6 +24,8 @@ _sirf_monitor_vectors:
 
 	.align	5
 _sirf_secure_monitor:
+	ldr	r0, =CONFIG_CSRVISOR_PADDR
+	mcr	p15, 0, r0, c12, c0, 1	@ set MVBAR to csrvisor
 #define SCR_BIT_0_NS                  0b0000001
 #define SCR_BIT_5_AW_MODIFY_ENABLE    0b0100000
 #define SCR_NS  SCR_BIT_0_NS | SCR_BIT_5_AW_MODIFY_ENABLE
