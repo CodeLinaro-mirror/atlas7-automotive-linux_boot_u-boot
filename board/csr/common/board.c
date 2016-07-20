@@ -253,21 +253,20 @@ static void sirfsoc_apply_boot_config(void)
 
 	idx = getenv_ulong(CONFIG_KERNEL_INDEX, 10, 0);
 	if ((idx != 1) && (idx != 2)) {
-		idx = simple_strtoul(
-			sirfsoc_get_boot_config(CONFIG_KERNEL_INDEX),
-			NULL, 10);
+		str = sirfsoc_get_boot_config(CONFIG_KERNEL_INDEX);
+		if (str)
+			idx = simple_strtoul(str, NULL, 10);
 		setenv_ulong(CONFIG_KERNEL_INDEX, idx);
 	}
 
 	os_type = sirfsoc_get_boot_config("os_type");
-	if (!os_type) {
-		printf("!!os type is invalid, shutdown!!");
-		udelay(2000);
-		sirfsoc_board_shutdown();
-	}
+	if (!os_type)
+		printf("Warning: os_type configuration does not exist!\n");
 
-	if (!strcmp(os_type, "linux")) {
-		/* Just linux change the root part and resume part num */
+	if (os_type && !strcmp(os_type, "linux")) {
+		/*
+		 * Just linux change the root part and resume part num
+		 */
 		sprintf(tmp, "%d", CONFIG_LINUX_ROOT_PARTITION);
 		setenv("rootpart", tmp);
 		sprintf(tmp, "%s-v%d", "/zImage", idx);
@@ -294,7 +293,8 @@ static void sirfsoc_apply_boot_config(void)
 	sprintf(tmp, "%s-v%d", "/rcv_dtb", idx);
 	setenv("rcvfdtfile", tmp);
 
-	setenv("os_type", os_type);
+	if (os_type)
+		setenv("os_type", os_type);
 }
 
 #ifdef CONFIG_ARCH_ATLAS7
@@ -338,14 +338,15 @@ static void sirfsoc_apply_xtal_config(void)
 
 static void sirfsoc_change_image_index(char *idx_name)
 {
-	int idx;
+	int idx = 1;
 	char *str;
 
 	str = sirfsoc_get_boot_config(idx_name);
-	if (!str)
-		return;
+	if (str)
+		idx = simple_strtoul(str, NULL, 10);
+	else
+		printf("Warning: %s configuration does not exist\n", idx_name);
 
-	idx = simple_strtoul(str, NULL, 10);
 	setenv_ulong(idx_name, (idx == 1) ? 2 : 1);
 }
 
