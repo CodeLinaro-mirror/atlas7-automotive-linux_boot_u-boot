@@ -767,5 +767,10 @@ int usb_gadget_register_driver(struct usb_gadget_driver *driver)
 
 int usb_gadget_unregister_driver(struct usb_gadget_driver *driver)
 {
+	if (controller.epts)
+		free(controller.epts);
+	if (controller.items_mem)
+		free(controller.items_mem);
+
 	return 0;
 }
