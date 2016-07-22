@@ -1188,6 +1188,9 @@ int board_late_init(void)
 			setenv("bootcmd2", "run devboot_usb");
 		}
 	} else {
+		/* enable qspi for A7 at dependment mode */
+		if (!is_indepdent())
+			board_config_ext_nocfw();
 		sirfsoc_check_boot_status();
 	}
 	if (is_indepdent() && is_recovery()) {
