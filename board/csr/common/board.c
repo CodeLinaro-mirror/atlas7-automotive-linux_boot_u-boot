@@ -1197,6 +1197,10 @@ int board_late_init(void)
 		/* Hold M3 before recovery */
 		sirfsoc_board_ipc2m3(A7DA_M3_HOLD);
 		printf("SRCV: Hold M3 before recovery independent mode\n");
+#define M3_IN_HOLD 0x11223344
+		/* handshake with CM3 to make sure M3 in hold mode */
+		while (readl(A7DA_IPC_CONTENT) != M3_IN_HOLD)
+			;
 		/* enable qspi for A7*/
 		board_config_ext_nocfw();
 	}
