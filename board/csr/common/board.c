@@ -525,26 +525,86 @@ static void a7_set_dmac_default_owner(void)
 #define GAIN_ERR_GAIN2_REG			(0x560 >> 5)
 #define GAIN_ERR_BITS_MASK			0xfff
 
+#define GAIN_ERR_BITS_LOW_MASK				0xffff
+#define GAIN_ERR_BITS_HIGH_MASK				0xffff0000
+#define GAIN_ERR_BITS_HIGH_offset			16
+
+
+#define GAIN_ERR_GAIN23_CH1_2_REG			(0x560 >> 5)
+#define GAIN_ERR_GAIN45_CH1_2_REG			(0x580 >> 5)
+#define GAIN_ERR_GAIN67_CH1_2_REG			(0x5a0 >> 5)
+#define GAIN_ERR_GAIN01_CH3_4_5_6_REG			(0x5c0 >> 5)
+#define GAIN_ERR_GAIN23_CH3_4_5_6_REG			(0x5e0 >> 5)
+#define GAIN_ERR_GAIN45_CH3_4_5_6_REG			(0x600 >> 5)
+#define GAIN_ERR_GAIN67_CH3_4_5_6_REG			(0x620 >> 5)
 static void ft_board_fixup_adc(void *blob)
 {
 #ifdef CONFIG_ARCH_ATLAS7
 	int offset;
 	int err = 0;
 	unsigned long adc_offset0, adc_offset2;
-	unsigned long adc_gain0, adc_gain2;
-
+	unsigned long temp;
+	unsigned long adc_gain2_ch_1_2, adc_gain3_ch_1_2,
+		adc_gain4_ch_1_2, adc_gain5_ch_1_2,
+		adc_gain6_ch_1_2, adc_gain7_ch_1_2;
+	unsigned long adc_gain0_ch_3_4_5_6, adc_gain1_ch_3_4_5_6,
+		adc_gain2_ch_3_4_5_6, adc_gain3_ch_3_4_5_6,
+		adc_gain4_ch_3_4_5_6, adc_gain5_ch_3_4_5_6,
+		adc_gain6_ch_3_4_5_6, adc_gain7_ch_3_4_5_6;
 	char *compatible = "sirf,atlas7-adc";
 
-	read_OTP_word(GAIN_ERR_GAIN0_REG, &adc_gain0);
-	read_OTP_word(GAIN_ERR_GAIN2_REG, &adc_gain2);
+
+	/*
+	 *Gain error values for channel 1 and 2
+	 */
+	read_OTP_word(GAIN_ERR_GAIN23_CH1_2_REG, &temp);
+	adc_gain2_ch_1_2 = temp & GAIN_ERR_BITS_LOW_MASK;
+	adc_gain3_ch_1_2 = (temp & GAIN_ERR_BITS_HIGH_MASK)
+		>> GAIN_ERR_BITS_HIGH_offset;
+
+
+	read_OTP_word(GAIN_ERR_GAIN45_CH1_2_REG, &temp);
+	adc_gain4_ch_1_2 = temp & GAIN_ERR_BITS_LOW_MASK;
+	adc_gain5_ch_1_2 = (temp & GAIN_ERR_BITS_HIGH_MASK)
+		>> GAIN_ERR_BITS_HIGH_offset;
+
+
+	read_OTP_word(GAIN_ERR_GAIN67_CH1_2_REG, &temp);
+	adc_gain6_ch_1_2 = temp & GAIN_ERR_BITS_LOW_MASK;
+	adc_gain7_ch_1_2 = (temp & GAIN_ERR_BITS_HIGH_MASK)
+		>> GAIN_ERR_BITS_HIGH_offset;
+
+	/*
+	 *Gain error values for channel 3, 4, 5 and 6
+	 */
+	read_OTP_word(GAIN_ERR_GAIN01_CH3_4_5_6_REG, &temp);
+	adc_gain0_ch_3_4_5_6 = temp & GAIN_ERR_BITS_LOW_MASK;
+	adc_gain1_ch_3_4_5_6 = (temp & GAIN_ERR_BITS_HIGH_MASK)
+		>> GAIN_ERR_BITS_HIGH_offset;
+
+	read_OTP_word(GAIN_ERR_GAIN23_CH3_4_5_6_REG, &temp);
+	adc_gain2_ch_3_4_5_6 = temp & GAIN_ERR_BITS_LOW_MASK;
+	adc_gain3_ch_3_4_5_6 = (temp & GAIN_ERR_BITS_HIGH_MASK)
+		>> GAIN_ERR_BITS_HIGH_offset;
+
+
+	read_OTP_word(GAIN_ERR_GAIN45_CH3_4_5_6_REG, &temp);
+	adc_gain4_ch_3_4_5_6 = temp & GAIN_ERR_BITS_LOW_MASK;
+	adc_gain5_ch_3_4_5_6 = (temp & GAIN_ERR_BITS_HIGH_MASK)
+		>> GAIN_ERR_BITS_HIGH_offset;
+
+
+	read_OTP_word(GAIN_ERR_GAIN67_CH3_4_5_6_REG, &temp);
+	adc_gain6_ch_3_4_5_6 = temp & GAIN_ERR_BITS_LOW_MASK;
+	adc_gain7_ch_3_4_5_6 = (temp & GAIN_ERR_BITS_HIGH_MASK)
+		>> GAIN_ERR_BITS_HIGH_offset;
+
 	read_OTP_word(OFFSET_ERR_GAIN0_REG, &adc_offset0);
 	read_OTP_word(OFFSET_ERR_GAIN2_REG, &adc_offset2);
 
 	adc_offset0 &= OFFSET_ERR_BITS_MASK;
 	adc_offset2 &= OFFSET_ERR_BITS_MASK;
-	adc_gain0 &= GAIN_ERR_BITS_MASK;
-	adc_gain2 &= GAIN_ERR_BITS_MASK;
-	debug("%x-%x-%x-%x\n", adc_gain0, adc_gain2, adc_offset0, adc_offset2);
+	debug("%x-%x\n", adc_offset0, adc_offset2);
 	offset = fdt_node_offset_by_compatible(blob, -1, compatible);
 
 	if (offset < 0)
@@ -552,8 +612,36 @@ static void ft_board_fixup_adc(void *blob)
 
 	err |= fdt_setprop_cell(blob, offset, "cali-offset0", adc_offset0);
 	err |= fdt_setprop_cell(blob, offset, "cali-offset2", adc_offset2);
-	err |= fdt_setprop_cell(blob, offset, "cali-gain0", adc_gain0);
-	err |= fdt_setprop_cell(blob, offset, "cali-gain2", adc_gain2);
+
+	err |= fdt_setprop_cell(blob, offset,
+			"cali-gain2-ch1-2", adc_gain2_ch_1_2);
+	err |= fdt_setprop_cell(blob, offset,
+			"cali-gain3-ch1-2", adc_gain3_ch_1_2);
+	err |= fdt_setprop_cell(blob, offset,
+			"cali-gain4-ch1-2", adc_gain4_ch_1_2);
+	err |= fdt_setprop_cell(blob, offset,
+			"cali-gain5-ch1-2", adc_gain5_ch_1_2);
+	err |= fdt_setprop_cell(blob, offset,
+			"cali-gain6-ch1-2", adc_gain6_ch_1_2);
+	err |= fdt_setprop_cell(blob, offset,
+			"cali-gain7-ch1-2", adc_gain7_ch_1_2);
+
+	err |= fdt_setprop_cell(blob, offset,
+			"cali-gain0-ch3-4-5-6", adc_gain0_ch_3_4_5_6);
+	err |= fdt_setprop_cell(blob, offset,
+			"cali-gain1-ch3-4-5-6", adc_gain1_ch_3_4_5_6);
+	err |= fdt_setprop_cell(blob, offset,
+			"cali-gain2-ch3-4-5-6", adc_gain2_ch_3_4_5_6);
+	err |= fdt_setprop_cell(blob, offset,
+			"cali-gain3-ch3-4-5-6", adc_gain3_ch_3_4_5_6);
+	err |= fdt_setprop_cell(blob, offset,
+			"cali-gain4-ch3-4-5-6", adc_gain4_ch_3_4_5_6);
+	err |= fdt_setprop_cell(blob, offset,
+			"cali-gain5-ch3-4-5-6", adc_gain5_ch_3_4_5_6);
+	err |= fdt_setprop_cell(blob, offset,
+			"cali-gain6-ch3-4-5-6", adc_gain6_ch_3_4_5_6);
+	err |= fdt_setprop_cell(blob, offset,
+			"cali-gain7-ch3-4-5-6", adc_gain7_ch_3_4_5_6);
 
 	if (err)
 		printf("unable to set adc val for %s\n", compatible);
