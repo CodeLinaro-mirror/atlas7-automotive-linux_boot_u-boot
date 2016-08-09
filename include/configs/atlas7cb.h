@@ -112,6 +112,7 @@
 #define PHYS_DRAM_BASE		CONFIG_SYS_SDRAM_BASE
 #define PHYS_DRAM_SIZE		(SDRAM_SIZE * 0x100000)
 #define ATLAS7_DDR_800MHZ 1
+#define CONFIG_DO_NOT_RELOCATE	1
 /* Mach Type */
 #include <asm/mach-types.h>
 

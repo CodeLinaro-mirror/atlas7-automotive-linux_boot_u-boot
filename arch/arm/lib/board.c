@@ -1,4 +1,6 @@
 /*
+ * Copyright (c) 2016, The Linux Foundation. All rights reserved.
+ *
  * (C) Copyright 2002-2006
  * Wolfgang Denk, DENX Software Engineering, wd@denx.de.
  *
@@ -370,10 +372,12 @@ void board_init_f(ulong bootflag)
 	 * reserve memory for U-Boot code, data & bss
 	 * round down to next 4 kB limit
 	 */
+#ifndef CONFIG_DO_NOT_RELOCATE
 	addr -= gd->mon_len;
 	addr &= ~(4096 - 1);
 
 	debug("Reserving %ldk for U-Boot at: %08lx\n", gd->mon_len >> 10, addr);
+#endif
 
 #ifndef CONFIG_SPL_BUILD
 	/*
@@ -453,9 +457,15 @@ void board_init_f(ulong bootflag)
 	display_dram_config();	/* and display it */
 #endif
 
+#ifndef CONFIG_DO_NOT_RELOCATE
 	gd->relocaddr = addr;
 	gd->start_addr_sp = addr_sp;
 	gd->reloc_off = addr - (ulong)&_start;
+#else
+	gd->relocaddr = &_start;
+	gd->start_addr_sp = addr_sp;
+	gd->reloc_off = 0;
+#endif
 	debug("relocation Offset is: %08lx\n", gd->reloc_off);
 	if (new_fdt) {
 		memcpy(new_fdt, gd->fdt_blob, fdt_size);
