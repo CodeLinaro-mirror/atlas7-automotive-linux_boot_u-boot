@@ -773,9 +773,11 @@ struct NOCFW_T {
 const  struct NOCFW_T g_nocfw_tbl[] = {
 	{0x18812054, 0x00000002},
 	{0x18812054, 0x00000008},
+	{0x18812054, 0x00000010},
 	{0x18812054, 0x00000020},
 	{0x18812054, 0x00000040},
 	{0x18812054, 0x00000080},
+	{0x18812054, 0x00000200},
 	{0x18812054, 0x00000800},
 	{0x18812054, 0x00001000},
 	{0x18812054, 0x00002000},
@@ -853,7 +855,7 @@ const  struct NOCFW_T g_nocfw_tbl[] = {
 	{0x18812054, 0x00000004}, /*qspi secure*/
 	{0x18812060, 0x00000004}, /*disable qspi for A7*/
 	{0x18812060, 0x0001b86a},
-	{0x18812084, 0x0001f8ee}, /*disable for KAS */
+	{0x18812084, 0x0001fafe}, /*disable for KAS */
 	{0x18101060, 0x00000002}, /*disable for A7 */
 	{0x18101078, 0x00016000}, /*disable for M3 */
 	{0x18101084, 0x00016002}, /*disable for KAS */
@@ -863,7 +865,9 @@ const  struct NOCFW_T g_nocfw_tbl[] = {
 
 const  struct NOCFW_T g_nocfw_ext_tbl[] = {
 	{0x18812050, 0x00000004},
+	{0x18812054, 0x00000100}, /*ioc_rtc secure*/
 	{0x1881205C, 0x00000004}, /*enable qspi for A7 */
+	{0x18812084, 0x00000100}, /*ioc_rtc disable for KAS */
 };
 
 
