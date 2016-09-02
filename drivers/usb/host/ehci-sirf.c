@@ -45,6 +45,7 @@ static void sirf_gpio_output(int group, int index, int value)
 }
 #endif
 
+#ifndef CONFIG_ARCH_ATLAS7
 static void usbcd_pad_share(int action)
 {
 #ifdef CONFIG_ARCH_MARCO
@@ -77,6 +78,7 @@ static void usbcd_pad_share(int action)
 		clrbits_le32(USB_REG(USBPHY_PROGRAM), USBPHY_POR);
 	}
 }
+#endif
 
 static inline void usbcd_start_controller(void)
 {
