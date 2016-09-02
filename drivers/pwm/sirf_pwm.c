@@ -1,6 +1,7 @@
 #include <asm/io.h>
 #include <asm/arch/board.h>
 #include <asm/arch/pwm.h>
+#include <common.h>
 
 #define SIRF_PWM_BASE					0x18630000
 

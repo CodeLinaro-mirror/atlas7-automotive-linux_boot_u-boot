@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2015, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2015-2016, The Linux Foundation. All rights reserved.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 and
@@ -16,5 +16,7 @@
 
 int read_OTP_word(unsigned long offset, unsigned long *val);
 int write_OTP_word(unsigned long offset, unsigned long val);
+int sirfsoc_svm_config(void);
+void atlas7_otp_get_svm(u32 *svm);
 
 #endif

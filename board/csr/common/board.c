@@ -26,6 +26,8 @@
 #include <asm/arch/cpu.h>
 #include <asm/arch/i2c.h>
 #include <asm/arch/ipc.h>
+#include <watchdog.h>
+#include <exports.h>
 
 #ifdef CONFIG_ARCH_ATLAS7
 #include <asm/arch/ioctop.h>
@@ -313,7 +315,7 @@ static void sirfsoc_apply_xtal_config(void)
 	char *str_xtal;
 	/* if there is a valid xtal config, do fix */
 	str_xtal = sirfsoc_get_boot_config("xtal");
-	if (str_xtal && strict_strtoul(str_xtal, 16, &val) == 0) {
+	if (str_xtal && strict_strtoul(str_xtal, 16, (ulong *)&val) == 0) {
 		need_fix = 1;
 	} else {
 		int hwver;
@@ -604,7 +606,7 @@ static void ft_board_fixup_adc(void *blob)
 
 	adc_offset0 &= OFFSET_ERR_BITS_MASK;
 	adc_offset2 &= OFFSET_ERR_BITS_MASK;
-	debug("%x-%x\n", adc_offset0, adc_offset2);
+	debug("%x-%x\n", (u32)adc_offset0, (u32)adc_offset2);
 	offset = fdt_node_offset_by_compatible(blob, -1, compatible);
 
 	if (offset < 0)
@@ -710,7 +712,7 @@ static void board_set_rwm(void)
 	uint32_t rwm_config, rwm_index, ret;
 	struct cpu_rwm_init_data *cpu_rwm;
 
-	ret = read_OTP_word(63, &rwm_config);
+	ret = read_OTP_word(63, (ulong *)&rwm_config);
 	if (ret != 0) {
 		debug("svm:Failed to  read from OTP\n");
 		return;
@@ -867,7 +869,7 @@ const  struct NOCFW_T g_nocfw_ext_tbl[] = {
 
 static void board_config_nocfw(void)
 {
-	struct NOCFW_T *entry;
+	const struct NOCFW_T *entry;
 	int i;
 
 	for (i = 0; i < ARRAY_SIZE(g_nocfw_tbl); i++) {
@@ -878,7 +880,7 @@ static void board_config_nocfw(void)
 
 static void board_config_ext_nocfw(void)
 {
-	struct NOCFW_T *entry;
+	const struct NOCFW_T *entry;
 	int i;
 
 	for (i = 0; i < ARRAY_SIZE(g_nocfw_ext_tbl); i++) {
@@ -925,7 +927,7 @@ int board_init(void)
 	uart_boot_ack();
 	a7_set_dmac_default_owner();
 	read_OTP_word(OTP_FEATURES_SKU, &chip_info);
-	printf("CHIP SKU Info: 0x%04X\n", chip_info >> 18);
+	printf("CHIP SKU Info: 0x%04X\n", (u32)(chip_info >> 18));
 
 	boot_media = readl(ATLAS7_BOOTMODE_REG);
 #else
@@ -1897,7 +1899,7 @@ void fdt_fixup_cpu_freq(void *blob)
 	if (err)
 		return;
 	chip_info >>= 24;
-	printf("chip id: %x\n", chip_info);
+	printf("chip id: %x\n", (u32)chip_info);
 	if (
 		(chip_info != ATLAS7_DUAL_RMVB_1G) &&
 		(chip_info != ATLAS7_DUAL_1G_I) &&
@@ -1909,7 +1911,7 @@ void fdt_fixup_cpu_freq(void *blob)
 		printf("find /cpu error\n");
 		return;
 	}
-	prop = fdt_getprop(blob, offset, "operating-points", &len);
+	prop = (u32 *)fdt_getprop(blob, offset, "operating-points", &len);
 	if (!prop) {
 		printf("getprop operating-points fail\n");
 		return;
@@ -1921,9 +1923,10 @@ void fdt_fixup_cpu_freq(void *blob)
 		printf("set operating-points err %d\n", err);
 }
 
+#ifndef CONFIG_SVM_SUPPORT
 static void fdt_fixup_svm(void *blob)
 {
-	int offset, ret;
+	int offset;
 	int err = 0;
 	char *compatible = "sirf,sirf-sysctl";
 	u32 svm;
@@ -1936,9 +1939,10 @@ static void fdt_fixup_svm(void *blob)
 	err =  fdt_appendprop_cell(blob, offset, "svm", svm);
 	if (err < 0) {
 		printf("svm setprop error\n");
-		return false;
+		return;
 	}
 }
+#endif
 #endif
 void ft_board_setup(void *blob, bd_t *bd)
 {

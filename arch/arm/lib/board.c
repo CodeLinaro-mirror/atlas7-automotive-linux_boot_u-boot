@@ -122,6 +122,7 @@ static int display_banner(void)
 	return (0);
 }
 
+#ifndef CONFIG_ARCH_ATLAS7
 /*
  * WARNING: this code looks "cleaner" than the PowerPC version, but
  * has the disadvantage that you either get nothing, or everything.
@@ -152,6 +153,7 @@ static int display_dram_config(void)
 
 	return (0);
 }
+#endif
 
 #if defined(CONFIG_HARD_I2C) || defined(CONFIG_SYS_I2C)
 static int init_func_i2c(void)
@@ -462,7 +464,7 @@ void board_init_f(ulong bootflag)
 	gd->start_addr_sp = addr_sp;
 	gd->reloc_off = addr - (ulong)&_start;
 #else
-	gd->relocaddr = &_start;
+	gd->relocaddr = (ulong)&_start;
 	gd->start_addr_sp = addr_sp;
 	gd->reloc_off = 0;
 #endif

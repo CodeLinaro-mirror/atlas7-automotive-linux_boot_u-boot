@@ -16,6 +16,9 @@
 #include <asm/arch/regulator.h>
 #include <asm/arch/regulator_pwm.h>
 #include <asm/arch/pwm.h>
+#include <stdarg.h>
+#include <exports.h>
+#include "dxotprw.h"
 
 #define BIT(x)		(1 << (x))
 
@@ -158,7 +161,7 @@ out:
 
 void atlas7_otp_get_svm(u32 *svm)
 {
-	read_OTP_word(OTP_SVM_ADD, svm);
+	read_OTP_word(OTP_SVM_ADD, (ulong *)svm);
 }
 
 
