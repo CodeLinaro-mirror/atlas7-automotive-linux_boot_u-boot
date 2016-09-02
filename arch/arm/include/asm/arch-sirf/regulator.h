@@ -13,20 +13,20 @@
 
 #ifndef __SIRF_REGULATOR_H
 #define __SIRF_REGULATOR_H
-struct regulator_ops {
-	 int (*set_voltage)(struct regulator *, unsigned int);
-	 int (*get_voltage)(struct regulator *);
-	 /* enable/disable regulator */
-	 int (*enable)(struct regulator *);
-	 int (*disable)(struct regulator *);
-};
-
 struct regulator {
 	 const char *name;
 	 int id;
 	 unsigned long volt;
 	 struct regulator_ops *reg_ops;
 	 void *reg_data;	 /* regulator_dev data */
+};
+
+struct regulator_ops {
+	 int (*set_voltage)(struct regulator *, unsigned int);
+	 int (*get_voltage)(struct regulator *);
+	 /* enable/disable regulator */
+	 int (*enable)(struct regulator *);
+	 int (*disable)(struct regulator *);
 };
 
 int regulator_set_voltage(struct regulator *, int voltage);
