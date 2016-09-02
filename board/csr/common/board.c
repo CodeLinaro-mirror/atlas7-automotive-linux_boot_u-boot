@@ -1890,14 +1890,18 @@ void fdt_fixup_cpu_freq(void *blob)
 	unsigned long chip_info;
 	int len, err;
 #define ATLAS7_DUAL_RMVB_1G	0x9
-#define ATLAS7_DUAL_1G		0xC
+#define ATLAS7_DUAL_1G_I	0xC
+#define ATLAS7_DUAL_1G_A	0x4
 
 	err = read_OTP_word(OTP_FEATURES_SKU, &chip_info);
 	if (err)
 		return;
 	chip_info >>= 24;
 	printf("chip id: %x\n", chip_info);
-	if (chip_info != ATLAS7_DUAL_RMVB_1G && chip_info != ATLAS7_DUAL_1G)
+	if (
+		(chip_info != ATLAS7_DUAL_RMVB_1G) &&
+		(chip_info != ATLAS7_DUAL_1G_I) &&
+		(chip_info != ATLAS7_DUAL_1G_A))
 		return;
 
 	offset = fdt_path_offset(blob, "/cpus/cpu");
