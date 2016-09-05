@@ -1884,7 +1884,11 @@ struct sku_config {
 #define SKU_JPEG	((0x1 << 10) | (0x1 << 11))
 #define SKU_MULTIMEDIA	(0x3FF << 16)
 
-struct sku_config skus[] = {
+#define SKU_VIP		(0x1 << 1)
+#define SKU_CPU1G	(0x1 << 2)
+#define SKU_LVDS	(0x1 << 3)
+
+struct sku_config otpc[] = {
 	{ SKU_3D, fdt_fixup_3d },
 	{ SKU_GNSS, fdt_fixup_gnss },
 	{ SKU_BT, fdt_fixup_bt },
@@ -1898,22 +1902,7 @@ void fdt_fixup_cpu_freq(void *blob)
 	u32 *prop;
 	int offset;
 	fdt32_t tmp;
-	unsigned long chip_info;
 	int len, err;
-#define ATLAS7_DUAL_RMVB_1G	0x9
-#define ATLAS7_DUAL_1G_I	0xC
-#define ATLAS7_DUAL_1G_A	0x4
-
-	err = read_OTP_word(OTP_FEATURES_SKU, &chip_info);
-	if (err)
-		return;
-	chip_info >>= 24;
-	printf("chip id: %x\n", (u32)chip_info);
-	if (
-		(chip_info != ATLAS7_DUAL_RMVB_1G) &&
-		(chip_info != ATLAS7_DUAL_1G_I) &&
-		(chip_info != ATLAS7_DUAL_1G_A))
-		return;
 
 	offset = fdt_path_offset(blob, "/cpus/cpu");
 	if (offset < 0) {
@@ -1931,6 +1920,48 @@ void fdt_fixup_cpu_freq(void *blob)
 	if (err < 0)
 		printf("set operating-points err %d\n", err);
 }
+
+void fdt_fixup_vip(void *blob)
+{
+	int offset = -1, ret;
+	int i;
+	char *compatible[] = { "sirf,atlas7-cvd-vip", "sirf,atlas7-vip-ts"};
+
+	for (i = 0; i < 2; i++) {
+		do {
+			offset = fdt_node_offset_by_compatible(blob,
+				offset, compatible);
+			if (offset < 0)
+				break;
+
+			ret = fdt_setprop_string(blob, offset,
+						"status", "disabled");
+		} while (offset != -1);
+	}
+}
+
+void fdt_fixup_lvds(void *blob)
+{
+	int offset, ret;
+	int i;
+	char *compatible[] = {"sirf,atlas7-lvdsc", "lvds-panel"};
+
+	for (i = 0; i < 2; i++) {
+		offset = fdt_node_offset_by_compatible(blob, -1, compatible[i]);
+		if (offset < 0)
+			continue;
+
+		ret = fdt_setprop_string(blob, offset, "status", "disabled");
+		if (ret)
+			printf("unable to set status for %s\n", compatible[i]);
+	}
+}
+
+struct sku_config skus[] = {
+	{ SKU_VIP, fdt_fixup_vip },
+	{ SKU_LVDS, fdt_fixup_lvds },
+	{ SKU_CPU1G, fdt_fixup_cpu_freq },
+};
 
 #ifndef CONFIG_SVM_SUPPORT
 static void fdt_fixup_svm(void *blob)
@@ -1960,6 +1991,7 @@ void ft_board_setup(void *blob, bd_t *bd)
 	int err = 0;
 	int i;
 	unsigned long config;
+	unsigned long chip_info;
 
 	root_node = 0;
 	ft_board_sd_setup(blob);
@@ -1999,16 +2031,24 @@ void ft_board_setup(void *blob, bd_t *bd)
 	if (err < 0)
 		printf("set hw ver compatible failed\n");
 
-	fdt_fixup_cpu_freq(blob);
+	err = read_OTP_word(OTP_FEATURES_SKU, &chip_info);
+	if (err)
+		return;
+	printf("chip id: %x\n", (u32)(chip_info >> 24));
+
+	for (i = 0; i < sizeof(skus) / sizeof(skus); i++) {
+		if ((skus[i].mask & chip_info) == skus[i].mask)
+			skus[i].fdt_fixup(blob);
+	}
 
 	err = read_OTP_word(OTP_FEATURES_OFS, &config);
 	if (err < 0) {
 		printf("read OTP features failed\n");
 		return;
 	}
-	for (i = 0; i < sizeof(skus) / sizeof(skus[0]); i++) {
-		if ((skus[i].mask & config) == skus[i].mask)
-			skus[i].fdt_fixup(blob);
+	for (i = 0; i < sizeof(otpc) / sizeof(otpc[0]); i++) {
+		if ((otpc[i].mask & config) == otpc[i].mask)
+			otpc[i].fdt_fixup(blob);
 	}
 
 #endif
