@@ -237,6 +237,7 @@
 #define CONFIG_DEFAULT_DEVICE_TREE	atlas7cb
 
 #define CONFIG_RSA
+#define CONFIG_DX_SHA1
 #define CONFIG_FIT
 #define CONFIG_FIT_SIGNATURE
 #define CMD_BOOT_IMAGE	"bootm ${imgaddr}\0"

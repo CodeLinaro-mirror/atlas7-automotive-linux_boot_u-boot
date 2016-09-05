@@ -61,6 +61,7 @@
 /*
  * SHA-1 context setup
  */
+__attribute__((weak))
 void sha1_starts (sha1_context * ctx)
 {
 	ctx->total[0] = 0;
@@ -230,6 +231,7 @@ static void sha1_process(sha1_context *ctx, const unsigned char data[64])
 /*
  * SHA-1 process buffer
  */
+__attribute__((weak))
 void sha1_update(sha1_context *ctx, const unsigned char *input,
 		 unsigned int ilen)
 {
@@ -277,6 +279,7 @@ static const unsigned char sha1_padding[64] = {
 /*
  * SHA-1 final digest
  */
+__attribute__((weak))
 void sha1_finish (sha1_context * ctx, unsigned char output[20])
 {
 	unsigned long last, padn;

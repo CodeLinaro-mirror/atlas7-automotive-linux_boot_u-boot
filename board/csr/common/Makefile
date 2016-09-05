@@ -23,3 +23,4 @@ obj-y += cmd_resume.o
 obj-y += svm.o
 obj-$(CONFIG_CMD_VALIDATION) += cmd_validation.o
 obj-$(CONFIG_CMD_DXOTP) += cmd_dxotp.o dxotprw.o
+obj-$(CONFIG_DX_SHA1) += dxsha1.o
