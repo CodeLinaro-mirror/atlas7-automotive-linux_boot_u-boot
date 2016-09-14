@@ -1051,8 +1051,9 @@ int board_late_init(void)
 	sect_size = 512;
 #if defined(CONFIG_ARCH_ATLAS7)
 	board_set_rwm();
+#ifdef CONFIG_NOCFW_ENABLE
 	board_config_nocfw();
-
+#endif
 	if (is_resume_required())
 		setenv("bootcmd2", "resume");
 #endif
@@ -1282,9 +1283,11 @@ int board_late_init(void)
 			setenv("bootcmd2", "run devboot_usb");
 		}
 	} else {
+#ifdef CONFIG_NOCFW_ENABLE
 		/* enable qspi for A7 at dependment mode */
 		if (!is_indepdent())
 			board_config_ext_nocfw();
+#endif
 		sirfsoc_check_boot_status();
 	}
 	if (is_indepdent() && is_recovery()) {
@@ -1295,8 +1298,10 @@ int board_late_init(void)
 		/* handshake with CM3 to make sure M3 in hold mode */
 		while (readl(A7DA_IPC_CONTENT) != M3_IN_HOLD)
 			;
+#ifdef CONFIG_NOCFW_ENABLE
 		/* enable qspi for A7*/
 		board_config_ext_nocfw();
+#endif
 	}
 #else
 	sirfsoc_check_boot_status();
@@ -1960,7 +1965,9 @@ void ft_board_setup(void *blob, bd_t *bd)
 	ft_board_sd_setup(blob);
 	fdt_fixup_nand(blob);
 #ifdef CONFIG_ARCH_ATLAS7
+#ifndef CONFIG_NOCFW_ENABLE
 	fdt_fixup_qspi(blob);
+#endif
 #ifndef CONFIG_SVM_SUPPORT
 	fdt_fixup_svm(blob);
 #endif

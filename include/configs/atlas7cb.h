@@ -363,6 +363,7 @@
 #define CONFIG_BOOTDELAY		        0
 #define CONFIG_BOOT_TIMEOUT			20
 #define CONFIG_ZERO_BOOTDELAY_CHECK             1
+#define CONFIG_NOCFW_ENABLE	1
 
 #ifndef CONFIG_CSRVISOR_SUPPORT
 #define CONFIG_BOOTCOMMAND	"run devboot"
