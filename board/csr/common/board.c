@@ -865,7 +865,6 @@ const  struct NOCFW_T g_nocfw_tbl[] = {
 
 const  struct NOCFW_T g_nocfw_ext_tbl[] = {
 	{0x18812050, 0x00000004},
-	{0x18812054, 0x00000100}, /*ioc_rtc secure*/
 	{0x1881205C, 0x00000004}, /*enable qspi for A7 */
 	{0x18812084, 0x00000100}, /*ioc_rtc disable for KAS */
 };
