@@ -1996,7 +1996,7 @@ void ft_board_setup(void *blob, bd_t *bd)
 	ft_board_sd_setup(blob);
 	fdt_fixup_nand(blob);
 #ifdef CONFIG_ARCH_ATLAS7
-#ifndef CONFIG_NOCFW_ENABLE
+#ifdef CONFIG_NOCFW_ENABLE
 	fdt_fixup_qspi(blob);
 #endif
 #ifndef CONFIG_SVM_SUPPORT
