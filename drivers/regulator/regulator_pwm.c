@@ -36,8 +36,8 @@ static int dev_pm_opp_get_dutycycle(u32 volt_uv)
 static int sirf_reg_pwm_set_voltage(struct regulator *regulator,
 	unsigned int voltage_uv)
 {
-	u32 dutycycle;
-	u32 duty_ns, period_ns;
+	int dutycycle;
+	int duty_ns, period_ns;
 	struct pwm_regulator_data *pwm_reg = regulator->reg_data;
 	struct pwm_device *pwm = pwm_reg->pwm;
 
