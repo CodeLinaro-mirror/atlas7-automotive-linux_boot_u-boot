@@ -299,45 +299,6 @@ static void sirfsoc_apply_boot_config(void)
 		setenv("os_type", os_type);
 }
 
-#ifdef CONFIG_ARCH_ATLAS7
-#define ATLAS7_PWRC_XTAL_REG		0x3064
-#define ATLAS7_PWRC_XTALLDO_MUX		0x3068
-#define XTAL_DEF_VAL			0x200900
-#define INTC_BASE			0x10220000
-#define INTC_DEVID_OFS			0x48
-#define INTC_DEV_ID_B1			0xb1
-#define INTC_DEV_ID_B2			0xb2
-
-static void sirfsoc_apply_xtal_config(void)
-{
-	u32 val;
-	int need_fix = 0;
-	char *str_xtal;
-	/* if there is a valid xtal config, do fix */
-	str_xtal = sirfsoc_get_boot_config("xtal");
-	if (str_xtal && strict_strtoul(str_xtal, 16, (ulong *)&val) == 0) {
-		need_fix = 1;
-	} else {
-		int hwver;
-
-		printf("Warning: valid BT xtal config doesn't exist\n");
-		/*
-		 * even though there is no valid xtal for B1, do fix bytes
-		 * default value
-		 */
-		hwver = readl(INTC_BASE + INTC_DEVID_OFS) & 0xff;
-		if (hwver == INTC_DEV_ID_B1 || hwver == INTC_DEV_ID_B2) {
-			need_fix = 1;
-			val = XTAL_DEF_VAL;
-		}
-	}
-	if (!need_fix)
-		return;
-	sirfsoc_rtc_iobrg_writel(val, ATLAS7_PWRC_XTAL_REG);
-	sirfsoc_rtc_iobrg_writel(0x303f80, ATLAS7_PWRC_XTALLDO_MUX);
-}
-#endif
-
 static void sirfsoc_change_image_index(char *idx_name)
 {
 	int idx = 1;
@@ -428,6 +389,51 @@ static void sirfsoc_check_boot_status(void)
 		}
 	}
 }
+
+#ifdef CONFIG_ARCH_ATLAS7
+#define ATLAS7_PWRC_XTAL_REG		0x3064
+#define ATLAS7_PWRC_XTALLDO_MUX	0x3068
+#define XTAL_DEF_VAL			0x200900
+#define INTC_BASE				0x10220000
+#define INTC_DEVID_OFS			0x48
+#define INTC_DEV_ID_A0			0xa0
+#define INTC_DEV_ID_A1			0xa1
+#define INTC_DEV_ID_B0			0xb0
+#define INTC_DEV_ID_B1			0xb1
+#define INTC_DEV_ID_B2			0xb2
+#define INTC_DEV_ID_B3			0xb3
+
+static void sirfsoc_apply_xtal_config(void)
+{
+	u32 val;
+	int need_fix = 0;
+	char *str_xtal;
+	/* if there is a valid xtal config, do fix */
+	str_xtal = sirfsoc_get_boot_config("xtal");
+	if (str_xtal && strict_strtoul(str_xtal, 16, &val) == 0) {
+		need_fix = 1;
+	} else {
+		int hwver;
+
+		printf("Warning: valid BT xtal config doesn't exist\n");
+		/*
+		 * even though there is no valid xtal for B1, do fix bytes
+		 * default value
+		 */
+		hwver = readl(INTC_BASE + INTC_DEVID_OFS) & 0xff;
+		if (hwver == INTC_DEV_ID_B1 || hwver == INTC_DEV_ID_B2 ||
+		    hwver == INTC_DEV_ID_B3) {
+			need_fix = 1;
+			val = XTAL_DEF_VAL;
+		}
+	}
+	if (!need_fix)
+		return;
+	sirfsoc_rtc_iobrg_writel(val, ATLAS7_PWRC_XTAL_REG);
+	sirfsoc_rtc_iobrg_writel(0x303f80, ATLAS7_PWRC_XTALLDO_MUX);
+}
+#endif
+
 #endif
 
 #if defined(CONFIG_SECURE_RECOVERY)
@@ -2007,12 +2013,6 @@ void ft_board_setup(void *blob, bd_t *bd)
 	if (!ft_board_fixup_lcd(blob))
 		printf("To fix the lcd fdt wrong\n");
 #ifdef CONFIG_ARCH_ATLAS7
-#define INTC_BASE		0x10220000
-#define INTC_DEVID_OFS		0x48
-#define INTC_DEV_ID_A0	0xa0
-#define INTC_DEV_ID_A1	0xa1
-#define INTC_DEV_ID_B0	0xb0
-#define INTC_DEV_ID_B1	0xb1
 
 	hwver = readl(INTC_BASE + INTC_DEVID_OFS) & 0xff;
 	if (hwver == INTC_DEV_ID_A0)
@@ -2027,6 +2027,12 @@ void ft_board_setup(void *blob, bd_t *bd)
 	else if (hwver == INTC_DEV_ID_B1)
 		err = fdt_appendprop_string(blob, root_node,
 						"compatible", "sirf,atlas7-b1");
+	else if (hwver == INTC_DEV_ID_B2)
+		err = fdt_appendprop_string(blob, root_node,
+						"compatible", "sirf,atlas7-b2");
+	else if (hwver == INTC_DEV_ID_B3)
+		err = fdt_appendprop_string(blob, root_node,
+						"compatible", "sirf,atlas7-b3");
 	if (err < 0)
 		printf("set hw ver compatible failed\n");
 
