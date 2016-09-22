@@ -410,7 +410,8 @@ static void sirfsoc_apply_xtal_config(void)
 	char *str_xtal;
 	/* if there is a valid xtal config, do fix */
 	str_xtal = sirfsoc_get_boot_config("xtal");
-	if (str_xtal && strict_strtoul(str_xtal, 16, &val) == 0) {
+	if (str_xtal &&
+	    strict_strtoul(str_xtal, 16, (unsigned long *)&val) == 0) {
 		need_fix = 1;
 	} else {
 		int hwver;
@@ -1928,19 +1929,22 @@ void fdt_fixup_cpu_freq(void *blob)
 
 void fdt_fixup_vip(void *blob)
 {
-	int offset = -1, ret;
+	int offset = -1, ret = 0;
 	int i;
 	char *compatible[] = { "sirf,atlas7-cvd-vip", "sirf,atlas7-vip-ts"};
 
 	for (i = 0; i < 2; i++) {
 		do {
 			offset = fdt_node_offset_by_compatible(blob,
-				offset, compatible);
+				offset, compatible[i]);
 			if (offset < 0)
 				break;
 
 			ret = fdt_setprop_string(blob, offset,
 						"status", "disabled");
+			if (ret)
+				printf("unable to set status for %s\n",
+				       compatible[i]);
 		} while (offset != -1);
 	}
 }
