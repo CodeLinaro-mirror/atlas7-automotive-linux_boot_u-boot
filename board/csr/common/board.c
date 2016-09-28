@@ -77,6 +77,15 @@ struct cpu_rwm_init_data {
 
 #define sirf_read_boot_status	readl
 #define sirf_write_boot_status	writel
+
+#define INTC_BASE				0x10220000
+#define INTC_DEVID_OFS			0x48
+#define INTC_DEV_ID_A0			0xa0
+#define INTC_DEV_ID_A1			0xa1
+#define INTC_DEV_ID_B0			0xb0
+#define INTC_DEV_ID_B1			0xb1
+#define INTC_DEV_ID_B2			0xb2
+#define INTC_DEV_ID_B3			0xb3
 #else
 #define sirf_read_boot_status	sirfsoc_cpu_iobrg_readl
 #define sirf_write_boot_status	sirfsoc_cpu_iobrg_writel
@@ -394,14 +403,6 @@ static void sirfsoc_check_boot_status(void)
 #define ATLAS7_PWRC_XTAL_REG		0x3064
 #define ATLAS7_PWRC_XTALLDO_MUX	0x3068
 #define XTAL_DEF_VAL			0x200900
-#define INTC_BASE				0x10220000
-#define INTC_DEVID_OFS			0x48
-#define INTC_DEV_ID_A0			0xa0
-#define INTC_DEV_ID_A1			0xa1
-#define INTC_DEV_ID_B0			0xb0
-#define INTC_DEV_ID_B1			0xb1
-#define INTC_DEV_ID_B2			0xb2
-#define INTC_DEV_ID_B3			0xb3
 
 static void sirfsoc_apply_xtal_config(void)
 {
