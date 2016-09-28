@@ -1784,6 +1784,9 @@ static void fdt_fixup_3d(void *blob)
 	offset = fdt_path_offset(blob, "/noc/gpum/gpum/bw_probe/sgx");
 	if (offset > 0)
 		fdt_del_node(blob, offset);
+
+	/*block access by noc register firewall*/
+	writel(0x00000020, 0x13001060);
 }
 
 static void fdt_fixup_gnss(void *blob)
@@ -1812,6 +1815,9 @@ static void fdt_fixup_bt(void *blob)
 	ret = fdt_setprop_string(blob, offset, "status", "disabled");
 	if (ret)
 		printf("unable to set status for %s\n", compatible);
+
+	/*block access by noc register firewall*/
+	writel(0x00000001, 0x10E6001C);
 }
 
 static void fdt_fixup_eth(void *blob)
@@ -1834,6 +1840,9 @@ static void fdt_fixup_eth(void *blob)
 	offset = fdt_path_offset(blob, "/noc/gnssm/gnssm/bw_probe/eth0");
 	if (offset > 0)
 		fdt_del_node(blob, offset);
+
+	/*block access by noc register firewall*/
+	writel(0x00000004, 0x18101060);
 }
 
 static void fdt_fixup_jpeg(void *blob)
@@ -1854,6 +1863,9 @@ static void fdt_fixup_jpeg(void *blob)
 	offset = fdt_path_offset(blob, "/noc/mediam/mediam/qos/jpeg");
 	if (offset > 0)
 		fdt_del_node(blob, offset);
+
+	/*block access by noc register firewall*/
+	writel(0x00000004, 0x170a1060);
 }
 
 static void fdt_fixup_multimedia(void *blob)
@@ -1877,6 +1889,10 @@ static void fdt_fixup_multimedia(void *blob)
 	offset = fdt_path_offset(blob, "/noc/mediam/mediam/bw_probe/vxd");
 	if (offset > 0)
 		fdt_del_node(blob, offset);
+
+	/*block access by noc register firewall*/
+	writel(0x00008000, 0x170a1060);
+
 }
 #define OTP_FEATURES_OFS	0x21
 struct sku_config {
