@@ -26,6 +26,12 @@
 #define request_hwlock()        while (!readl(A7DA_PWRC_TESTANDSET_0))
 #define release_hwlock()         writel(1, A7DA_PWRC_TESTANDSET_0)
 
+#define PWRC_IS_CLOCK_LATE_INITIALIZED()	\
+	(0 != (readl(A7DA_PWRC_SCRATCH_PAD11) & BIT(29)))
+#define PWRC_SET_CLOCK_LATE_INITIALIZED()             \
+	writel(readl(A7DA_PWRC_SCRATCH_PAD11) | BIT(29), \
+			A7DA_PWRC_SCRATCH_PAD11)
+
 #define PWRC_IS_CLOCK_INITIALIZED()	\
 	(0 != (readl(A7DA_PWRC_SCRATCH_PAD11) & BIT(30)))
 #define PWRC_SET_CLOCK_INITIALIZED()	\

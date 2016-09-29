@@ -581,10 +581,17 @@ static int ddr_init_internal(void)
 int ddr_init(void)
 {
 	int ercd = 0;
+	unsigned int ldo_cfg;
+
 	request_hwlock();
 
-	if (PWRC_IS_DDR_INITIALIZED())
+	if (PWRC_IS_DDR_INITIALIZED()) {
+		/* Take over the DDR LDO control and enable internal DDR LDO*/
+		ldo_cfg = sirfsoc_rtc_iobrg_unsafe_readl(PWRC_DDR_LDO_CONFIG);
+		sirfsoc_rtc_iobrg_unsafe_writel(ldo_cfg | 0x1,
+						PWRC_DDR_LDO_CONFIG);
 		goto out;
+	}
 	ercd = ddr_init_internal();
 
 	if (!ercd)

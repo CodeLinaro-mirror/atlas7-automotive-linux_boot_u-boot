@@ -81,7 +81,6 @@ struct PLLVAL {
 #define SEL_SYS0_D20    6   /* PRE-SEL 6 */
 #define SEL_SYS1_D17    7   /* PRE-SEL 7 */
 
-
 const  struct PLLVAL g_pll_tbl[] = {
 	/* base,divf,divr,sse,ssdiv,ssmod,ssdepth,divq1,divq2,divq3,en */
 	{CLKC_CPUPLL_AB_FREQ, 60, 0, 0, 0, 0, 0, 2, 0, 0, 0x7},
@@ -262,28 +261,37 @@ static void clk_src_init(void)
 /* clk_src_late_init() will be called in 2nd stage */
 void clk_src_late_init(void)
 {
-	/* ioclk */
-	writel(3, CLKC_IO_CLK_SEL);
+	request_hwlock();
 
-	/* sdphy01 clock sel */
-	writel(9 << SYS0_SFT, CLKC_SDPHY01_CLK_CFG);
-	writel(SYS0_EN, CLKC_SDPHY01_CLK_DIVENA);
-	writel(SEL_SYS0, CLKC_SDPHY01_CLK_SEL);
+	if (!PWRC_IS_CLOCK_LATE_INITIALIZED()) {
+		/* ioclk */
+		writel(3, CLKC_IO_CLK_SEL);
 
-	/* sdphy23 clock sel */
-	writel(11 << SYS1_SFT, CLKC_SDPHY23_CLK_CFG);
-	writel(SYS1_EN, CLKC_SDPHY23_CLK_DIVENA);
-	writel(SEL_SYS1, CLKC_SDPHY23_CLK_SEL);
+		/* sdphy01 clock sel */
+		writel(9 << SYS0_SFT, CLKC_SDPHY01_CLK_CFG);
+		writel(SYS0_EN, CLKC_SDPHY01_CLK_DIVENA);
+		writel(SEL_SYS0, CLKC_SDPHY01_CLK_SEL);
 
-	/* sdphy45 clock sel */
-	writel(15 << SYS1_SFT, CLKC_SDPHY45_CLK_CFG);
-	writel(SYS1_EN, CLKC_SDPHY45_CLK_DIVENA);
-	writel(SEL_SYS1, CLKC_SDPHY45_CLK_SEL);
+		/* sdphy23 clock sel */
+		writel(11 << SYS1_SFT, CLKC_SDPHY23_CLK_CFG);
+		writel(SYS1_EN, CLKC_SDPHY23_CLK_DIVENA);
+		writel(SEL_SYS1, CLKC_SDPHY23_CLK_SEL);
 
-	/* sdphy67 clock sel */
-	writel(9 << SYS0_SFT, CLKC_SDPHY67_CLK_CFG);
-	writel(SYS0_EN, CLKC_SDPHY67_CLK_DIVENA);
-	writel(SEL_SYS0, CLKC_SDPHY67_CLK_SEL);
+		/* sdphy45 clock sel */
+		writel(15 << SYS1_SFT, CLKC_SDPHY45_CLK_CFG);
+		writel(SYS1_EN, CLKC_SDPHY45_CLK_DIVENA);
+		writel(SEL_SYS1, CLKC_SDPHY45_CLK_SEL);
+
+		/* sdphy67 clock sel */
+		writel(9 << SYS0_SFT, CLKC_SDPHY67_CLK_CFG);
+		writel(SYS0_EN, CLKC_SDPHY67_CLK_DIVENA);
+		writel(SEL_SYS0, CLKC_SDPHY67_CLK_SEL);
+
+		PWRC_SET_CLOCK_LATE_INITIALIZED();
+	}
+
+	release_hwlock();
+
 }
 
 void clock_init(void)
@@ -292,11 +300,12 @@ void clock_init(void)
 	pll_init();
 	clk_src_init();
 
-	if (PWRC_IS_CLOCK_INITIALIZED())	{
+	if (PWRC_IS_CLOCK_INITIALIZED()) {
 		release_hwlock();
 		return;
 	}
-		/* init the necesary clocks used in uboot stg1 */
+
+	/* init the necesary clocks used in uboot stg1 */
 	writel(CLKC_ROOT_CLK_EN0_SET_SDPHY01 |
 			CLKC_ROOT_CLK_EN0_SET_MEDIAM_IO |
 			CLKC_ROOT_CLK_EN0_SET_VDIFM_IO,
