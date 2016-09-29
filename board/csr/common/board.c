@@ -2062,7 +2062,7 @@ void ft_board_setup(void *blob, bd_t *bd)
 		return;
 	printf("chip id: %x\n", (u32)(chip_info >> 24));
 
-	for (i = 0; i < sizeof(skus) / sizeof(skus); i++) {
+	for (i = 0; i < sizeof(skus) / sizeof(skus[0]); i++) {
 		if ((skus[i].mask & chip_info) == skus[i].mask)
 			skus[i].fdt_fixup(blob);
 	}
