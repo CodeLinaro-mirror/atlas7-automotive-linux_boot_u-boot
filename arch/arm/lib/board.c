@@ -47,6 +47,10 @@
 #include <miiphy.h>
 #endif
 
+#ifdef CONFIG_STACK_PROTECT
+#include <stack_protect.h>
+#endif
+
 DECLARE_GLOBAL_DATA_PTR;
 
 ulong monitor_flash_len;
@@ -529,6 +533,9 @@ void board_init_r(gd_t *id, ulong dest_addr)
 	ulong flash_size;
 #endif
 
+#ifdef CONFIG_STACK_PROTECT
+	 __stack_chk_guard_setup();
+#endif
 	gd->flags |= GD_FLG_RELOC;	/* tell others: relocation done */
 	bootstage_mark_name(BOOTSTAGE_ID_START_UBOOT_R, "board_init_r");
 

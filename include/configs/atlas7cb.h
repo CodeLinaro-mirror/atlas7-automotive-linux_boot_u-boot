@@ -57,6 +57,8 @@
 /* Enable Static Voltage Management (SVM) */
 #define CONFIG_SVM_SUPPORT		1
 
+/* Enable stack protect */
+#define CONFIG_STACK_PROTECT		1
 
 #ifdef CONFIG_CSRVISOR_SUPPORT
 #define CONFIG_CSRVISOR_PADDR		0x04000000

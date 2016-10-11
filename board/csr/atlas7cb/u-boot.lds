@@ -67,7 +67,9 @@ SECTIONS
 	{
 		*(.__rel_dyn_start)
 	}
-
+	.rel.plt : {
+		*(.plt)
+	}
 	.rel.dyn : {
 		*(.rel*)
 	}

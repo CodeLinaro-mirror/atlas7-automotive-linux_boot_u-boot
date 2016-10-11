@@ -8,6 +8,7 @@
 #include <asm/arch/cpu.h>
 #include <asm/arch/board.h>
 #include <asm/arch/pwrc.h>
+#include <stack_protect.h>
 
 #define modify_reg(a, and_value, or_value) { \
 	writel((readl(a) & and_value) | or_value, a); \
@@ -311,6 +312,7 @@ void clk_src_late_init(void)
 
 	release_hwlock();
 
+	rng_setup();
 }
 
 void clock_init(void)

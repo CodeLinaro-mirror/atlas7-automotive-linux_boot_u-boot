@@ -521,7 +521,12 @@ ifdef BUILD_TAG
 KBUILD_CFLAGS += -DBUILD_TAG='"$(BUILD_TAG)"'
 endif
 
+#countermeasure
+ifeq ($(CONFIG_STACK_PROTECT),)
 KBUILD_CFLAGS += $(call cc-option,-fno-stack-protector)
+else
+KBUILD_CPPFLAGS  +=  $(call cc-option, -fstack-protector-strong)
+endif
 
 KBUILD_CFLAGS	+= -g
 # $(KBUILD_AFLAGS) sets -g, which causes gcc to pass a suitable -g<format>
@@ -722,6 +727,11 @@ ALL-y += u-boot-nodtb-tegra.bin
 endif
 endif
 endif
+
+#countermeasure
+LDFLAGS_FINAL += -z noexecstack
+LDFLAGS_FINAL += -z relro
+LDFLAGS_FINAL += -z now
 
 LDFLAGS_u-boot += $(LDFLAGS_FINAL)
 ifneq ($(CONFIG_SYS_TEXT_BASE),)
