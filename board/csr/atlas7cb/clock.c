@@ -158,8 +158,17 @@ static void clk_src_init(void)
 	writel(4, CLKC_CPU_CLK_SEL);
 
 	/* already initialized by M3, so return without futher action*/
-	if (PWRC_IS_CLOCK_INITIALIZED())
+	if (PWRC_IS_CLOCK_INITIALIZED()) {
+		/* sdphy01 clock sel */
+		writel(19 << SYS0_SFT, CLKC_SDPHY01_CLK_CFG);
+		writel(SYS0_EN, CLKC_SDPHY01_CLK_DIVENA);
+		writel(SEL_SYS0, CLKC_SDPHY01_CLK_SEL);
+		/* sdphy23 clock sel */
+		writel(23 << SYS1_SFT, CLKC_SDPHY23_CLK_CFG);
+		writel(SYS1_EN, CLKC_SDPHY23_CLK_DIVENA);
+		writel(SEL_SYS1, CLKC_SDPHY23_CLK_SEL);
 		return;
+	}
 
 	/* usb phy clock sel */
 	writel(49 << SYS1_SFT, CLKC_USBPHY_CLK_CFG);
@@ -288,6 +297,16 @@ void clk_src_late_init(void)
 		writel(SEL_SYS0, CLKC_SDPHY67_CLK_SEL);
 
 		PWRC_SET_CLOCK_LATE_INITIALIZED();
+	} else {
+		/* sdphy01 clock sel */
+		writel(9 << SYS0_SFT, CLKC_SDPHY01_CLK_CFG);
+		writel(SYS0_EN, CLKC_SDPHY01_CLK_DIVENA);
+		writel(SEL_SYS0, CLKC_SDPHY01_CLK_SEL);
+
+		/* sdphy23 clock sel */
+		writel(11 << SYS1_SFT, CLKC_SDPHY23_CLK_CFG);
+		writel(SYS1_EN, CLKC_SDPHY23_CLK_DIVENA);
+		writel(SEL_SYS1, CLKC_SDPHY23_CLK_SEL);
 	}
 
 	release_hwlock();
