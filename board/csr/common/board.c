@@ -1817,6 +1817,9 @@ static void fdt_fixup_bt(void *blob)
 	if (ret)
 		printf("unable to set status for %s\n", compatible);
 
+	offset = fdt_path_offset(blob, "/noc/btm");
+	if (offset > 0)
+		fdt_del_node(blob, offset);
 	/*block access by noc register firewall*/
 	writel(0x00000001, 0x10E6001C);
 }
@@ -1907,9 +1910,9 @@ struct sku_config {
 #define SKU_JPEG	((0x1 << 10) | (0x1 << 11))
 #define SKU_MULTIMEDIA	(0x3FF << 16)
 
-#define SKU_VIP		(0x1 << 1)
+#define SKU_LVDS	(0x1 << 1)
 #define SKU_CPU1G	(0x1 << 2)
-#define SKU_LVDS	(0x1 << 3)
+#define SKU_VIP		(0x1 << 3)
 
 struct sku_config otpc[] = {
 	{ SKU_3D, fdt_fixup_3d },
