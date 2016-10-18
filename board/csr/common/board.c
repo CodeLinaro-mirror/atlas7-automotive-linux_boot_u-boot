@@ -1962,6 +1962,11 @@ void fdt_fixup_vip(void *blob)
 			if (ret)
 				printf("unable to set status for %s\n",
 				       compatible[i]);
+			/*block access by noc register firewall*/
+			if (i == 0)
+				writel(0x00000001, 0x10ED2060);
+			else
+				writel(0x00200000, 0x13292060);
 		} while (offset != -1);
 	}
 }
@@ -1980,6 +1985,9 @@ void fdt_fixup_lvds(void *blob)
 		ret = fdt_setprop_string(blob, offset, "status", "disabled");
 		if (ret)
 			printf("unable to set status for %s\n", compatible[i]);
+		/*block access by noc register firewall only for first node*/
+		if (i == 0)
+			writel(0x00200000, 0x10ED2060);
 	}
 }
 
