@@ -876,7 +876,15 @@ const  struct NOCFW_T g_nocfw_ext_tbl[] = {
 	{0x1881205C, 0x00000004}, /*enable qspi for A7 */
 	{0x18812084, 0x00000100}, /*ioc_rtc disable for KAS */
 };
-
+static int is_flash_nor_mode(void)
+{
+	if (getenv_yesno("flash_nor") == 1) {
+		printf("is flash nor mode: 1\n");
+		return 1;
+	}
+	printf("is flash nor mode: 0\n");
+	return 0;
+}
 
 static void board_config_nocfw(void)
 {
@@ -1059,7 +1067,10 @@ int board_late_init(void)
 #if defined(CONFIG_ARCH_ATLAS7)
 	board_set_rwm();
 #ifdef CONFIG_NOCFW_ENABLE
-	board_config_nocfw();
+#ifndef CONFIG_PRODUCT_MODE
+	if (!is_flash_nor_mode())
+#endif
+		board_config_nocfw();
 #endif
 	if (is_resume_required())
 		setenv("bootcmd2", "resume");
@@ -1307,6 +1318,9 @@ int board_late_init(void)
 			;
 #ifdef CONFIG_NOCFW_ENABLE
 		/* enable qspi for A7*/
+#ifndef CONFIG_PRODUCT_MODE
+	if (is_flash_nor_mode())
+#endif
 		board_config_ext_nocfw();
 #endif
 	}
@@ -2035,7 +2049,10 @@ void ft_board_setup(void *blob, bd_t *bd)
 	fdt_fixup_nand(blob);
 #ifdef CONFIG_ARCH_ATLAS7
 #ifdef CONFIG_NOCFW_ENABLE
-	fdt_fixup_qspi(blob);
+#ifndef CONFIG_PRODUCT_MODE
+	if (!is_flash_nor_mode())
+#endif
+		fdt_fixup_qspi(blob);
 #endif
 #ifndef CONFIG_SVM_SUPPORT
 	fdt_fixup_svm(blob);

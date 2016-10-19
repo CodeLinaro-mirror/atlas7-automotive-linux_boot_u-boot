@@ -78,6 +78,9 @@
 #define SMP_WAKEMAGIC_VALUE	0x3CAF5D62
 #endif
 
+/* define Product mode for disable the function that flash nor */
+#define CONFIG_PRODUCT_MODE
+
 #define CONFIG_ARM_GIC_BASE_ADDRESS 0x10300000
 
 /* Serial */
