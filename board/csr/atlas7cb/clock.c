@@ -248,7 +248,14 @@ static void clk_src_init(void)
 
 	/* below modules use pre-sel clock */
 	writel(4, CLKC_VDEC_CLK_SEL);
-	writel(4, CLKC_KAS_CLK_SEL);
+
+#define INTC_BASE				0x10220000
+#define INTC_DEVID_OFS			0x48
+#define INTC_DEV_ID_B3			0xb3
+	if ((readl(INTC_BASE + INTC_DEVID_OFS) & 0xff) == INTC_DEV_ID_B3)
+		writel(5, CLKC_KAS_CLK_SEL);
+	else
+		writel(4, CLKC_KAS_CLK_SEL);
 	writel(4, CLKC_SDR_CLK_SEL);
 	writel(4, CLKC_NOCR_CLK_SEL);
 	writel(4, CLKC_NOCD_CLK_SEL);
