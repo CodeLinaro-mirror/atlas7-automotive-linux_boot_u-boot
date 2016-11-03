@@ -567,7 +567,11 @@ void board_init_r(gd_t *id, ulong dest_addr)
 #endif
 
 	/* The Malloc area is immediately below the monitor copy in DRAM */
+#ifndef CONFIG_DO_NOT_RELOCATE
 	malloc_start = dest_addr - TOTAL_MALLOC_LEN;
+#else
+	malloc_start = (ulong)gd->bd + sizeof(bd_t);
+#endif
 	mem_malloc_init (malloc_start, TOTAL_MALLOC_LEN);
 
 #ifdef CONFIG_ARCH_EARLY_INIT_R
