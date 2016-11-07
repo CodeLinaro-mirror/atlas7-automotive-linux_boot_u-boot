@@ -1318,9 +1318,6 @@ int board_late_init(void)
 			;
 #ifdef CONFIG_NOCFW_ENABLE
 		/* enable qspi for A7*/
-#ifndef CONFIG_PRODUCT_MODE
-	if (is_flash_nor_mode())
-#endif
 		board_config_ext_nocfw();
 #endif
 	}
