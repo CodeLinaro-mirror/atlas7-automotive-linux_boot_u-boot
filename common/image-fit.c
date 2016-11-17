@@ -240,32 +240,17 @@ static void fit_image_print_data(const void *fit, int noffset, const char *p,
 
 	debug("%s  %s node:    '%s'\n", p, type,
 	      fit_get_name(fit, noffset, NULL));
-	printf("%s  %s algo:    ", p, type);
 	if (fit_image_hash_get_algo(fit, noffset, &algo)) {
 		printf("invalid/unsupported\n");
 		return;
 	}
-	printf("%s", algo);
 	keyname = fdt_getprop(fit, noffset, "key-name-hint", NULL);
 	required = fdt_getprop(fit, noffset, "required", NULL) != NULL;
-	if (keyname)
-		printf(":%s", keyname);
-	if (required)
-		printf(" (required)");
-	printf("\n");
 
 	ret = fit_image_hash_get_value(fit, noffset, &value,
 					&value_len);
-	printf("%s  %s value:   ", p, type);
-	if (ret) {
+	if (ret)
 		printf("unavailable\n");
-	} else {
-		for (i = 0; i < value_len; i++)
-			printf("%02x", value[i]);
-		printf("\n");
-	}
-
-	debug("%s  %s len:     %d\n", p, type, value_len);
 
 	/* Signatures have a time stamp */
 	if (IMAGE_ENABLE_TIMESTAMP && keyname) {
@@ -337,11 +322,6 @@ void fit_image_print(const void *fit, int image_noffset, const char *p)
 
 	/* Mandatory properties */
 	ret = fit_get_desc(fit, image_noffset, &desc);
-	printf("%s  Description:  ", p);
-	if (ret)
-		printf("unavailable\n");
-	else
-		printf("%s\n", desc);
 
 	if (IMAGE_ENABLE_TIMESTAMP) {
 		time_t timestamp;
@@ -355,42 +335,19 @@ void fit_image_print(const void *fit, int image_noffset, const char *p)
 	}
 
 	fit_image_get_type(fit, image_noffset, &type);
-	printf("%s  Type:         %s\n", p, genimg_get_type_name(type));
 
 	fit_image_get_comp(fit, image_noffset, &comp);
-	printf("%s  Compression:  %s\n", p, genimg_get_comp_name(comp));
 
 	ret = fit_image_get_data(fit, image_noffset, &data, &size);
-
-#ifndef USE_HOSTCC
-	printf("%s  Data Start:   ", p);
-	if (ret) {
-		printf("unavailable\n");
-	} else {
-		void *vdata = (void *)data;
-
-		printf("0x%08lx\n", (ulong)map_to_sysmem(vdata));
-	}
-#endif
-
-	printf("%s  Data Size:    ", p);
-	if (ret)
-		printf("unavailable\n");
-	else
-		genimg_print_size(size);
 
 	/* Remaining, type dependent properties */
 	if ((type == IH_TYPE_KERNEL) || (type == IH_TYPE_STANDALONE) ||
 	    (type == IH_TYPE_RAMDISK) || (type == IH_TYPE_FIRMWARE) ||
-	    (type == IH_TYPE_FLATDT)) {
+	    (type == IH_TYPE_FLATDT))
 		fit_image_get_arch(fit, image_noffset, &arch);
-		printf("%s  Architecture: %s\n", p, genimg_get_arch_name(arch));
-	}
 
-	if ((type == IH_TYPE_KERNEL) || (type == IH_TYPE_RAMDISK)) {
+	if ((type == IH_TYPE_KERNEL) || (type == IH_TYPE_RAMDISK))
 		fit_image_get_os(fit, image_noffset, &os);
-		printf("%s  OS:           %s\n", p, genimg_get_os_name(os));
-	}
 
 	if ((type == IH_TYPE_KERNEL) || (type == IH_TYPE_STANDALONE) ||
 	    (type == IH_TYPE_FIRMWARE) || (type == IH_TYPE_RAMDISK)) {
@@ -908,7 +865,6 @@ static int fit_image_check_hash(const void *fit, int noffset, const void *data,
 		*err_msgp = "Can't get hash algo property";
 		return -1;
 	}
-	printf("%s", algo);
 
 	if (IMAGE_ENABLE_IGNORE) {
 		fit_image_hash_get_ignore(fit, noffset, &ignore);
@@ -1434,12 +1390,10 @@ int fit_image_select(const void *fit, int rd_noffset, int verify)
 	fit_image_print(fit, rd_noffset, "   ");
 
 	if (verify) {
-		puts("   Verifying Hash Integrity ... ");
 		if (!fit_image_verify(fit, rd_noffset)) {
 			puts("Bad Data Hash\n");
 			return -EACCES;
 		}
-		puts("OK\n");
 	}
 
 	return 0;
@@ -1490,7 +1444,6 @@ int fit_image_load(bootm_headers_t *images, const char *prop_name, ulong addr,
 	fit = map_sysmem(addr, 0);
 	fit_uname = fit_unamep ? *fit_unamep : NULL;
 	fit_uname_config = fit_uname_configp ? *fit_uname_configp : NULL;
-	printf("## Loading %s from FIT Image at %08lx ...\n", prop_name, addr);
 
 	bootstage_mark(bootstage_id + BOOTSTAGE_SUB_FORMAT);
 	if (!fit_check_format(fit)) {
@@ -1523,19 +1476,16 @@ int fit_image_load(bootm_headers_t *images, const char *prop_name, ulong addr,
 			return -ENOENT;
 		}
 		fit_uname_config = fdt_get_name(fit, cfg_noffset, NULL);
-		printf("   Using '%s' configuration\n", fit_uname_config);
 		if (image_type == IH_TYPE_KERNEL) {
 			/* Remember (and possibly verify) this config */
 			images->fit_uname_cfg = fit_uname_config;
 			if (IMAGE_ENABLE_VERIFY && images->verify) {
-				puts("   Verifying Hash Integrity ... ");
 				if (!fit_config_verify(fit, cfg_noffset)) {
 					puts("Bad Data Hash\n");
 					bootstage_error(bootstage_id +
 						BOOTSTAGE_SUB_HASH);
 					return -EACCES;
 				}
-				puts("OK\n");
 			}
 			bootstage_mark(BOOTSTAGE_ID_FIT_CONFIG);
 		}
@@ -1549,8 +1499,6 @@ int fit_image_load(bootm_headers_t *images, const char *prop_name, ulong addr,
 		bootstage_error(bootstage_id + BOOTSTAGE_SUB_SUBNODE);
 		return -ENOENT;
 	}
-
-	printf("   Trying '%s' %s subimage\n", fit_uname, prop_name);
 
 	ret = fit_image_select(fit, noffset, images->verify);
 	if (ret) {
@@ -1641,9 +1589,6 @@ int fit_image_load(bootm_headers_t *images, const char *prop_name, ulong addr,
 			printf("Error: %s overwritten\n", prop_name);
 			return -EXDEV;
 		}
-
-		printf("   Loading %s from 0x%08lx to 0x%08lx\n",
-		       prop_name, data, load);
 
 		dst = map_sysmem(load, len);
 		memmove(dst, buf, len);

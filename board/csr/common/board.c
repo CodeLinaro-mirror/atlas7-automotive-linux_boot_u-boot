@@ -882,7 +882,6 @@ static int is_flash_nor_mode(void)
 		printf("is flash nor mode: 1\n");
 		return 1;
 	}
-	printf("is flash nor mode: 0\n");
 	return 0;
 }
 

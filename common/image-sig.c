@@ -99,7 +99,6 @@ static int fit_image_setup_verify(struct image_sign_info *info,
 	info->algo = image_get_sig_algo(algo_name);
 	info->fdt_blob = gd_fdt_blob();
 	info->required_keynode = required_keynode;
-	printf("%s:%s", algo_name, info->keyname);
 
 	if (!info->algo) {
 		*err_msgp = "Unknown signature algorithm";
@@ -161,7 +160,6 @@ static int fit_image_verify_sig(const void *fit, int image_noffset,
 			if (ret) {
 				puts("- ");
 			} else {
-				puts("+ ");
 				verified = 1;
 				break;
 			}

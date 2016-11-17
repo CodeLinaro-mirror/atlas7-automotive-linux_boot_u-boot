@@ -236,6 +236,7 @@
 
 /* Secure boot - kernel image signature checking */
 /* #define CONFIG_SECURE_BOOT -- default disabled */
+#define CONFIG_SECURE_BOOT
 #ifdef CONFIG_SECURE_BOOT
 #define CONFIG_OF_CONTROL
 #define CONFIG_OF_SEPARATE
