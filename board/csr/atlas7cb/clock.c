@@ -88,7 +88,7 @@ const  struct PLLVAL g_pll_tbl[] = {
 	{CLKC_SYS0_BTPLL_AB_FREQ, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0x3},
 	{CLKC_SYS1_USBPLL_AB_FREQ, 45, 0, 1, 709, 249, 0, 0, 0, 0, 0x3},
 	{CLKC_SYS2_ETHPLL_AB_FREQ, 124, 1, 0, 0, 0, 0, 0, 0, 0, 0x0},
-	{CLKC_SYS3_SSCPLL_AB_FREQ, 116, 3, 1, 176, 105, 3, 0, 0, 0, 0x3},
+	{CLKC_SYS3_SSCPLL_AB_FREQ, 45, 0, 1, 463, 241, 0, 0, 0, 0, 0x3},
 };
 
 void pll_init(void)
@@ -209,9 +209,9 @@ static void clk_src_init(void)
 	writel(SEL_SYS1, CLKC_NAND_CLK_SEL);
 
 	/* DISP0 clock sel */
-	writel(3 << SYS1_SFT, CLKC_DISP0_CLK_CFG);
-	writel(SYS1_EN, CLKC_DISP0_CLK_DIVENA);
-	writel(SEL_SYS1, CLKC_DISP0_CLK_SEL);
+	writel(5 << SYS3_SFT, CLKC_DISP0_CLK_CFG);
+	writel(SYS3_EN, CLKC_DISP0_CLK_DIVENA);
+	writel(SEL_SYS3, CLKC_DISP0_CLK_SEL);
 
 	/* DISP1 clock sel */
 	writel(3 << SYS1_SFT, CLKC_DISP1_CLK_CFG);
