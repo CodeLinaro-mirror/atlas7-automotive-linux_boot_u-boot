@@ -1226,6 +1226,8 @@ int board_late_init(void)
 			bdev = get_dev("nand", 0);
 			devn = 0;
 			printf("DRAM_BOOT:recovery nand as devn=%d\n", devn);
+			if (get_dev("mmc", 0))
+				has_sd2 = true;
 		}
 		if (boot_mode == ATLAS6_BOOTMODE_SD0) {
 			setenv("bootinf", "mmc");
@@ -1300,6 +1302,9 @@ int board_late_init(void)
 			setenv("bootcmd", "run loadcsrvisor_usb");
 			setenv("bootcmd2", "run devboot_usb");
 		}
+		/* For NAND MP, SD2 device NO. is always 0 */
+		if (boot_mode == 0x0 || boot_mode == 0x6)
+			setenv("bootdev", "0");
 	} else {
 #ifdef CONFIG_NOCFW_ENABLE
 		/* enable qspi for A7 at dependment mode */
