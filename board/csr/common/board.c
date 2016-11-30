@@ -779,6 +779,7 @@ struct NOCFW_T {
  *16	0x18850000–0x18857FFF		rtcm_m3_reg_hub/timer
  */
 const  struct NOCFW_T g_nocfw_tbl[] = {
+	{0x10253f08, 0x000000ff},
 	{0x18812054, 0x00000002},
 	{0x18812054, 0x00000008},
 	{0x18812054, 0x00000010},
